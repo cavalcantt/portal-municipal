@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../ajuda/ajuda.dart';
 import '../tema/tokens.dart';
+import 'movimento.dart';
 
 /// Esqueleto de toda tela de módulo: título, ações, botão "Como funciona" e o
 /// conteúdo rolando, com largura máxima para não esticar em telas grandes.
@@ -39,11 +40,12 @@ class TelaPadrao extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Cabecalho(titulo: titulo, subtitulo: subtitulo, acoes: acoes, passos: passos),
+                      Entrada(child: _Cabecalho(titulo: titulo, subtitulo: subtitulo, acoes: acoes, passos: passos)),
                       const SizedBox(height: Espaco.gg),
+                      // cada bloco entra um pouco depois do anterior
                       for (final (i, f) in filhos.indexed) ...[
                         if (i > 0) const SizedBox(height: Espaco.g),
-                        f,
+                        Entrada(atraso: Duration(milliseconds: 60 * (i < 8 ? i + 1 : 8)), child: f),
                       ],
                     ],
                   ),
@@ -97,7 +99,9 @@ class _Cabecalho extends StatelessWidget {
   }
 }
 
-/// Grade que se ajusta à largura: 1 coluna no celular até [maxColunas] no largo.
+/// Grade que se ajusta à largura: 1 coluna no celular até [maxColunas] no
+/// largo. Os cartões de uma mesma fileira ficam sempre com a mesma altura
+/// (a do maior), para nenhum ficar maior ou menor que o vizinho.
 class Grade extends StatelessWidget {
   const Grade({super.key, required this.filhos, this.maxColunas = 4, this.larguraMinima = 240});
   final List<Widget> filhos;
@@ -109,11 +113,28 @@ class Grade extends StatelessWidget {
     builder: (context, c) {
       final colunas = (c.maxWidth / larguraMinima).floor().clamp(1, maxColunas);
       const gap = Espaco.g;
-      final largura = (c.maxWidth - gap * (colunas - 1)) / colunas;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [for (final f in filhos) SizedBox(width: largura, child: f)],
+      final linhas = <Widget>[];
+      for (var i = 0; i < filhos.length; i += colunas) {
+        final fileira = filhos.sublist(i, (i + colunas).clamp(0, filhos.length));
+        linhas.add(
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var k = 0; k < colunas; k++) ...[
+                  if (k > 0) const SizedBox(width: gap),
+                  Expanded(child: k < fileira.length ? fileira[k] : const SizedBox()),
+                ],
+              ],
+            ),
+          ),
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, l) in linhas.indexed) ...[if (i > 0) const SizedBox(height: gap), l],
+        ],
       );
     },
   );

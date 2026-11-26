@@ -48,6 +48,23 @@ void main() {
     expect(semAjuda, isEmpty);
   });
 
+  test('padrões de layout: texto inteiro, modal padrão, sem borda colorida', () {
+    final erros = <String>[];
+    for (final pasta in ['${raiz.path}/modulos', '${raiz.path}/apps/portal_prefeitura/lib', '${raiz.path}/pacotes/nucleo_ui/lib']) {
+      for (final f in dartsDe(Directory(pasta))) {
+        final s = f.readAsStringSync();
+        final nome = f.uri.pathSegments.last;
+        if (s.contains('TextOverflow.ellipsis')) erros.add('$nome corta texto com "..." (use texto inteiro)');
+        if (s.contains('Border(left:')) erros.add('$nome usa faixa colorida (use Pulso para alerta)');
+        // modal só pela mostrarModal / mostrarCadastroEmPassos (o núcleo_ui é quem as define)
+        if (!f.path.contains('nucleo_ui') && RegExp(r'showDialog<|showDialog\(|showModalBottomSheet').hasMatch(s)) {
+          erros.add('$nome abre modal fora do padrão (use mostrarModal)');
+        }
+      }
+    }
+    expect(erros, isEmpty);
+  });
+
   test('nenhum arquivo passa de 450 linhas (dividir por assunto)', () {
     final grandes = <String>[];
     for (final pasta in ['pacotes', 'modulos', 'apps']) {

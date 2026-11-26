@@ -23,6 +23,9 @@ class FilaVagasNotifier extends Notifier<List<PedidoVaga>> {
     return state.where((p) => p.situacao == SituacaoPedido.encaixado).length - antes;
   }
 
+  /// Novo pedido de vaga (feito na Secretaria ou vindo do app da família).
+  void adicionar(PedidoVaga p) => state = [...state, p];
+
   /// Confirma a matrícula de um pedido que já tem vaga.
   void matricular(String id) => state = [
     for (final p in state) p.id == id ? p.copyWith(situacao: SituacaoPedido.matriculado) : p,

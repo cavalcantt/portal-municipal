@@ -84,7 +84,7 @@ class _Menu extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(m.nomeCompleto, style: t.titleMedium, overflow: TextOverflow.ellipsis),
+                        Text(m.nomeCompleto, style: t.titleMedium),
                         Text('Portal de gestão', style: t.bodySmall),
                       ],
                     ),
@@ -141,8 +141,8 @@ class _Menu extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(u.nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis),
-                          Text(u.unidade ?? u.cargo.rotulo, style: t.bodySmall, overflow: TextOverflow.ellipsis),
+                          Text(u.nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                          Text(u.unidade ?? u.cargo.rotulo, style: t.bodySmall),
                         ],
                       ),
                     ),
@@ -160,14 +160,21 @@ class _Menu extends ConsumerWidget {
     );
   }
 
-  void _mostrarModulo(BuildContext context, ModuloId id) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      icon: Icon(id.iconeAtivo),
-      title: Text(id.nome),
-      content: Text('${descricaoModulos[id]}\n\nEste módulo pode ser liberado no contrato da prefeitura.'),
-      actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Entendi'))],
+  void _mostrarModulo(BuildContext context, ModuloId id) => mostrarModal<void>(
+    context,
+    titulo: id.nome,
+    subtitulo: 'Módulo disponível para contratar',
+    conteudo: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(id.iconeAtivo, size: 56, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(height: Espaco.g),
+        Text(descricaoModulos[id] ?? '', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: Espaco.m),
+        const DicaSistema(texto: 'Este módulo pode ser liberado no contrato da prefeitura. Ele entra no mesmo login e com os mesmos dados.'),
+      ],
     ),
+    acoes: (context) => [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Entendi'))],
   );
 }
 

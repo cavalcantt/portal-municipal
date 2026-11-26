@@ -1,0 +1,170 @@
+import 'package:flutter/material.dart';
+
+import '../tema/tokens.dart';
+import 'cartoes.dart';
+import 'movimento.dart';
+
+/// O cartão simples, a peça padrão das listas: avatar ou ícone, título e
+/// apoio à esquerda; status e ação à direita. Usado no lugar de tabela.
+///
+/// Regras: elevação 1,5 sem borda colorida; texto sempre inteiro (quebra a
+/// linha, nunca "..."); alerta é um ponto pulsando, não uma faixa vermelha.
+class CartaoItem extends StatelessWidget {
+  const CartaoItem({
+    super.key,
+    required this.titulo,
+    this.subtitulo,
+    this.inicio,
+    this.etiquetas = const [],
+    this.direita,
+    this.detalhe,
+    this.onTap,
+    this.alerta,
+  });
+
+  final String titulo;
+  final String? subtitulo;
+
+  /// Avatar ou ícone à esquerda.
+  final Widget? inicio;
+
+  /// Etiquetas pequenas embaixo do subtítulo (ex.: "TEA", "Bolsa Família").
+  final List<Widget> etiquetas;
+
+  /// Valor ou status à direita (ex.: frequência, botão "Matricular").
+  final Widget? direita;
+
+  /// Conteúdo extra embaixo (ex.: barra de progresso).
+  final Widget? detalhe;
+  final VoidCallback? onTap;
+
+  /// Cor do ponto de alerta pulsando ao lado do título (nulo = sem alerta).
+  final Color? alerta;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Toque(
+      onTap: onTap,
+      child: Superficie(
+        padding: const EdgeInsets.symmetric(horizontal: Espaco.g + 2, vertical: Espaco.g),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (inicio != null) ...[inicio!, const SizedBox(width: Espaco.m)],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Flexible(child: Text(titulo, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
+                          if (alerta != null) ...[
+                            const SizedBox(width: Espaco.p),
+                            Padding(padding: const EdgeInsets.only(top: 6), child: Pulso(cor: alerta!)),
+                          ],
+                        ],
+                      ),
+                      if (subtitulo != null) ...[
+                        const SizedBox(height: 2),
+                        Text(subtitulo!, style: t.bodySmall),
+                      ],
+                      if (etiquetas.isNotEmpty) ...[
+                        const SizedBox(height: Espaco.p),
+                        Wrap(spacing: 6, runSpacing: 6, children: etiquetas),
+                      ],
+                    ],
+                  ),
+                ),
+                if (direita != null) ...[const SizedBox(width: Espaco.m), direita!],
+                if (onTap != null && direita == null) const Icon(Icons.chevron_right_rounded, color: Cores.textoFraco),
+              ],
+            ),
+            if (detalhe != null) ...[const SizedBox(height: Espaco.m), detalhe!],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lista de [CartaoItem] com entrada em sequência, estado vazio e
+/// "Mostrar mais" para listas longas. Espaço fixo entre os cartões.
+class ListaCartoes<T> extends StatefulWidget {
+  const ListaCartoes({
+    super.key,
+    required this.itens,
+    required this.cartao,
+    this.vazio,
+    this.porPagina = 30,
+  });
+
+  final List<T> itens;
+  final Widget Function(T item) cartao;
+  final Widget? vazio;
+  final int porPagina;
+
+  @override
+  State<ListaCartoes<T>> createState() => _ListaCartoesState<T>();
+}
+
+class _ListaCartoesState<T> extends State<ListaCartoes<T>> {
+  late int _limite = widget.porPagina;
+
+  @override
+  void didUpdateWidget(ListaCartoes<T> old) {
+    super.didUpdateWidget(old);
+    if (old.itens.length != widget.itens.length) _limite = widget.porPagina;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.itens.isEmpty) return widget.vazio ?? const SizedBox.shrink();
+    final visiveis = widget.itens.take(_limite).toList();
+    final resto = widget.itens.length - visiveis.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EntradaEmSequencia(espaco: Espaco.m, filhos: [for (final i in visiveis) widget.cartao(i)]),
+        if (resto > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: Espaco.g),
+            child: Center(
+              child: OutlinedButton(
+                onPressed: () => setState(() => _limite += widget.porPagina),
+                child: Text('Mostrar mais ($resto)'),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Dica do sistema: aparece quando há algo a melhorar, com uma ação.
+class DicaSistema extends StatelessWidget {
+  const DicaSistema({super.key, required this.texto, this.acao, this.aoAgir});
+  final String texto;
+  final String? acao;
+  final VoidCallback? aoAgir;
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = Theme.of(context).colorScheme.primary;
+    return Superficie(
+      padding: const EdgeInsets.symmetric(horizontal: Espaco.g + 2, vertical: Espaco.m),
+      child: Row(
+        children: [
+          Icon(Icons.tips_and_updates_outlined, color: cor, size: 20),
+          const SizedBox(width: Espaco.m),
+          Expanded(child: Text(texto, style: Theme.of(context).textTheme.bodyMedium)),
+          if (acao != null && aoAgir != null) TextButton(onPressed: aoAgir, child: Text(acao!)),
+        ],
+      ),
+    );
+  }
+}

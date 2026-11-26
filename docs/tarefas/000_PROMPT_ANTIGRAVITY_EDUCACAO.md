@@ -1,0 +1,91 @@
+# Prompt para o Antigravity: terminar o módulo Educação
+
+> Copie tudo abaixo da linha e cole no Antigravity, com a pasta `Downloads\portal_municipal` aberta.
+
+---
+
+Você vai terminar o **módulo Educação** do Portal Municipal, um sistema de gestão para prefeituras de cidades pequenas (Guararapes, Auriflama, General Salgado, em SP). Ele precisa **cobrir o edital de Guararapes inteiro**, porque na licitação a empresa só passa na prova de conceito se demonstrar **pelo menos 80% dos itens**. O diferencial é ser **mais bonito, mais fácil, mais automático e mais tecnológico** que os concorrentes.
+
+## Antes de escrever qualquer código, leia nesta ordem
+
+1. `AGENTS.md`: as regras do projeto. **Siga todas**, principalmente a seção 3, de padrões de design.
+2. `docs/REQUISITOS_EDITAIS.md`: o que as prefeituras pedem e as áreas do módulo.
+3. `docs/LEIS_UX.md`: as leis de UX que guiam o layout.
+4. `docs/editais/guararapes_pe056_2026.csv`: os 1.547 itens do edital (separados por `;`). As colunas `modulo` e `subgrupo` dizem o assunto, `obrigatorio` diz se é obrigatório e `requisito` traz o texto do item.
+5. Os modelos prontos (copie o jeito de fazer):
+   - **Tela de lista com filtros:** `modulos/educacao/lib/src/telas/vagas_tela.dart`
+   - **Cadastro em passos com preenchimento rápido:** `modulos/educacao/lib/src/widgets/novo_pedido.dart`
+   - **Painel com indicadores e gráficos:** `modulos/educacao/lib/src/telas/painel_tela.dart`
+   - **Regras de negócio fora da tela:** `modulos/educacao/lib/src/dominio/rede.dart`
+   - **Dados de exemplo com semente fixa:** `modulos/educacao/lib/src/dados/demo.dart`
+6. As skills de design e de teste, em `C:\Users\Cavalcanti\Downloads\cinic_solutions\.agents\skills\`. Leia o `SKILL.md` de `ui-ux-pro-max`, `impeccable` e `flutter-add-widget-test`.
+
+## Regras que não podem ser quebradas (os testes conferem)
+
+- Módulo só usa `nucleo` e `nucleo_ui`. Nunca importa outro módulo.
+- Toda tela usa `TelaPadrao` com `passos:` (o "Como funciona") e marca as partes com `AlvoAjuda`.
+- **Texto sempre inteiro:** proibido `TextOverflow.ellipsis`.
+- **Sem borda colorida.** Alerta usa `CartaoItem(alerta: cor)` ou `Aviso`, que pulsam.
+- **Modal só pela `mostrarModal`** ou pela `mostrarCadastroEmPassos`. Proibido `showDialog` e `showModalBottomSheet` direto.
+- Listas com `ListaCartoes` + `CartaoItem`. `TabelaDados` só para lançar notas, chamada ou comparar muitas colunas.
+- Toda tela com informação tem `BarraFiltros` (busca, período quando houver data, no máximo 4 filtros rápidos e o resto no multifiltro).
+- Formulário grande vira `mostrarCadastroEmPassos` com **Preenchimento rápido**.
+- Arquivo com no máximo 450 linhas.
+- Código e textos em português simples.
+
+## O que fazer (uma branch por tarefa: `antigravity/NNN-nome`)
+
+Cada tarefa abaixo vira **uma tela (ou poucas) no menu do módulo**, cobrindo os assuntos do edital entre parênteses. Para cada uma:
+1. Leia no CSV os itens daqueles assuntos.
+2. Crie o modelo em `dominio/`, os dados de exemplo em `dados/` e a tela em `telas/`.
+3. Registre a tela no grupo certo em `lib/educacao.dart`.
+4. Escreva um teste de widget que abre a tela e confere o principal.
+5. Rode `flutter analyze` (zero avisos) e `cd apps/portal_prefeitura && flutter test` (tudo verde).
+6. Faça o commit.
+
+| Nº | Tela | Grupo do menu | Assuntos do edital | Automação e tecnologia que deve ter |
+|---|---|---|---|---|
+| 010 | **Mapa da rede** (no painel) | Painel | Geolocalização, Cadastramento de Endereços | Mapa com `flutter_map` + OpenStreetMap: escolas, alunos por bairro, pedidos de vaga e risco de evasão em cores |
+| 011 | **Risco de evasão** | Painel | Monitoramento da Frequência Escolar | Nota de risco por aluno (frequência, notas, faltas seguidas, transporte), lista dos maiores riscos com o motivo |
+| 012 | **Frequência e busca ativa** | Vida escolar | Monitoramento da Frequência, Diário de Classe (frequência) | Ficha de busca ativa em passos (contato, visita, Conselho Tutelar), aviso automático à família |
+| 013 | **Cadastro do aluno** | Vida escolar | Cadastro de Aluno, Coleta de Turma | Cadastro em passos com Preenchimento rápido e **leitura de documento por OCR** (ML Kit no celular; no web, enviar a imagem) |
+| 014 | **Diário de classe** | Vida escolar | Diário de Classe Online, Supervisão do Diário | Chamada e notas em `TabelaDados` (digitação em sequência), conteúdo e ocorrências; supervisão com pendências |
+| 015 | **Rendimento e histórico** | Vida escolar | Rendimento Escolar, Histórico Escolar, Certificado | Fechamento do bimestre e do ano; histórico com prévia antes de imprimir |
+| 016 | **Documentos escolares** | Vida escolar | Documentos Escolares Diversos | Declarações e transferências geradas sozinhas, com **QR code de validação** e prévia antes de imprimir |
+| 017 | **Calendário letivo** | Vida escolar | Calendário Escolar | Conta automática dos dias letivos (mínimo de 200) e alerta se faltar |
+| 018 | **Portfólio infantil** | Educação infantil | Portfólio Infantil | Registros com foto por campo de experiência (BNCC) |
+| 019 | **PEI e currículo adaptado** | Inclusão | Necessidades Especiais, Currículo Adaptado | Metas do PEI ligadas ao PTI da saúde, evolução por meta |
+| 020 | **Professores e lotação** | Pessoas | Perfil do Professor, Lotação Docente e Não Docente, Acúmulo de Cargo | Lotação sugerida pela carga horária |
+| 021 | **Atribuição de aulas** | Pessoas | Atribuição Classes/Turmas, Substituição de Suporte Pedagógico | Classificação automática por pontuação |
+| 022 | **Frequência dos servidores** | Pessoas | Controle de Frequência dos Servidores, Protocolo/Atestados | Atestado com OCR; "Ficha 100" com prévia |
+| 023 | **Seleção e remoção** | Pessoas | Processo Seletivo Externo, Cadastro Reserva, Concurso de Remoção | Classificação automática e convocação |
+| 024 | **Formação continuada** | Pessoas | Formação Continuada | Certificado com QR code |
+| 025 | **Transporte escolar** | Apoio ao aluno | Transporte Escolar | **Rotas no mapa**, alunos por rota, presença no ônibus por QR ou NFC |
+| 026 | **Alimentação escolar** | Apoio ao aluno | Alimentação Escolar | Cardápio por faixa etária, estoque por escola, alerta de alergia |
+| 027 | **Uniformes e material** | Apoio ao aluno | Uniformes Escolares, Material Escolar | Entrega por aluno com QR |
+| 028 | **Biblioteca** | Apoio ao aluno | Biblioteca | Empréstimo por QR, atrasos com aviso |
+| 029 | **Almoxarifado e patrimônio** | Unidades | Almoxarifado e Patrimônios, Controle de Patrimônio | Etiqueta de patrimônio com **QR e NFC**, pedidos das escolas |
+| 030 | **Manutenção e espaços** | Unidades | Manutenção Predial, Agendamento de Espaços Físicos, Telefonia, Suporte de TI, Infraestrutura | Chamado com foto e local no mapa; agenda de espaços sem conflito |
+| 031 | **Qualidade dos serviços** | Unidades | Avaliação de Qualidade de Serviços | Avaliação por formulário curto, ranking dos serviços |
+| 032 | **Supervisão escolar** | Pedagógico | Supervisão Escolar, Planejamento | Visitas com roteiro, termos e pendências |
+| 033 | **Avaliações e simulados** | Pedagógico | Avaliação/Apuração de Simulados, Gestão de Avaliações | Correção por leitura do gabarito (foto) e resultado por habilidade |
+| 034 | **Conselhos e comitês** | Pedagógico | Acompanhamento dos Conselhos/Comitês | Atas com assinatura |
+| 035 | **Comunicação e eventos** | Comunidade | Comunicado Escolar, Controle de Eventos, Portal de Eventos, Reunião de Pais, APM | Comunicado que chega no app da família; inscrição em evento com QR |
+| 036 | **VAAR e Educacenso** | Dados | VAAR, Educacenso | Conferência automática dos dados que trazem recurso federal, com o que falta corrigir |
+| 037 | **Relatórios** | Dados | (todos os relatórios) | Todo relatório com **prévia antes de imprimir** e uma "leitura do relatório" que aponta o que importa |
+| 038 | **Perfis e acessos** | Administração | Gerenciamento de Perfil de Acessos, Acesso das Unidades | Perfis por cargo e por escola |
+| 039 | **Reconhecimento facial** | Vida escolar | Reconhecimento Facial e Registro de Frequência | Só com consentimento do responsável (LGPD, menores); presença automática na entrada |
+
+Comece pelas tarefas **010 a 017**: são as que mais aparecem nos editais e as que mais impressionam na demonstração.
+
+## Visual
+
+- Clean, claro, com elevação leve (`Sombras.leve`) e uma cor principal.
+- Movimento em tudo que a pessoa toca (os componentes do `nucleo_ui` já fazem isso).
+- Use os ícones 3D de `docs/arte/001_icones_3d_modulos.md` quando estiverem prontos em `assets/3d/`.
+- Antes de criar um componente novo, veja se já existe em `pacotes/nucleo_ui`. Se precisar de um, crie lá (nunca dentro do módulo), no mesmo estilo.
+
+## Ao terminar cada tarefa
+
+- Marque no CSV (`docs/editais/guararapes_pe056_2026.csv`) a coluna `situacao` dos itens atendidos (`atende` ou `parcial`), e na coluna `onde` o arquivo da tela.
+- Escreva no fim deste arquivo uma linha: `NNN · feito · o que ficou de fora`.

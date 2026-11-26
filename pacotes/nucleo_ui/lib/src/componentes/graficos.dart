@@ -61,8 +61,8 @@ class BarrasHorizontais extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: 180,
-                  child: Text(item.rotulo, style: t.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  width: 220,
+                  child: Text(item.rotulo, style: t.bodyMedium),
                 ),
                 const SizedBox(width: Espaco.m),
                 Expanded(

@@ -33,7 +33,44 @@ lib/src/widgets/         peças usadas só neste módulo
 6. Regra de negócio fica em `dominio/`, nunca dentro do `build` de uma tela.
 7. **Nunca colocar chave, senha ou token no repositório.** Chaves entram por `--dart-define`.
 
-## 3. Padrões de desenvolvimento
+## 3. Padrões de design (o que faz o sistema ser melhor que os outros)
+
+### Cartões
+- **Cartão simples em vez de grade.** Listas são feitas de `CartaoItem` dentro de `ListaCartoes`. Tabela ou grade (`TabelaDados`) só quando for muito necessário: comparar muitas colunas ou digitar em sequência (lançar notas e chamada).
+- **Elevação 1,5 (`Sombras.leve`), sem borda.** Nada de borda colorida, faixa lateral ou fundo chamativo. Visual clean.
+- **Mesmo tamanho:** espaço fixo entre os cartões (`Espaco.m` nas listas, `Espaco.g` na grade) e, numa fileira, todos com a altura do maior (a `Grade` já faz).
+- **Texto sempre inteiro.** Proibido cortar com "..." (`TextOverflow.ellipsis`): o texto quebra a linha e o cartão cresce. O teste de arquitetura confere.
+- **Alerta pulsa:** algo que pede atenção ganha o `Pulso` (ponto que pulsa) no `CartaoItem(alerta:)` ou o `Aviso`. Nada de borda vermelha.
+- **Etiqueta (tag) só para coisa rápida**, no máximo 2 ou 3 por cartão. O resto vai no texto de apoio.
+
+### Movimento
+- Tudo entra com animação curta (aparecer subindo, em sequência, 200 a 400 ms): `Entrada` e `EntradaEmSequencia`. A `TelaPadrao` já anima os blocos.
+- Ao tocar, o cartão **afunda e volta** (`Toque`); com o mouse, sobe de leve.
+- Modal entra subindo com fade. Passos do cadastro deslizam.
+- Respeitar "reduzir movimento" do sistema (os componentes já respeitam).
+
+### Filtros
+- **Toda tela com informação tem a `BarraFiltros`:** busca (**atalho Ctrl K ou /**, Esc limpa) e **período** quando a informação tiver data.
+- **No máximo 4 filtros rápidos** (pílulas). Passou disso, vai no **multifiltro** (botão "Filtros"), que abre com pesquisa e opções agrupadas.
+
+### Modais e botões
+- **Toda modal é a `mostrarModal`:** mesmo tamanho em todo o sistema, perto de metade da tela (56% da largura e 76% da altura, entre 560 e 960 px); tela cheia no celular. Proibido `showDialog` ou `showModalBottomSheet` direto nos módulos (o teste confere).
+- **Botões padronizados pelo tema:** mesma altura (44 px), mesma largura mínima e mesmo raio. Um botão principal (`FilledButton`) por área; os outros `OutlinedButton` ou `TextButton`.
+- **Formulário grande vira cadastro em passos** (`mostrarCadastroEmPassos`), com a barra de etapas, a revisão no fim e o **Preenchimento rápido**, que completa com os valores mais comuns para a pessoa só revisar.
+
+### 3D
+- Onde der sentido, usar ilustração **3D** (renderizada no Blender ou gerada pelo Antigravity): ícone de cada módulo, tela de boas-vindas, estado vazio, conquistas. Pedidos em `docs/arte/`.
+- Mesmo estilo em tudo: 3D suave, cores da plataforma, fundo transparente, luz de cima.
+
+### Ajuda e automação
+- **Toda tela ajuda:** o "Como funciona" (passo a passo) e uma **dica do sistema** (`DicaSistema`) quando houver algo a fazer ("12 alunos sem endereço: o mapa não mostra eles").
+- As decisões de layout seguem as leis de UX de `docs/LEIS_UX.md`.
+- **Automatizar primeiro:** antes de criar um formulário, pergunte se o sistema consegue fazer sozinho (encaixar vaga, avisar a família, gerar o documento, preencher pelo OCR, sugerir a rota).
+- **Relatório sempre com prévia:** nada vai direto para a impressora. Abre a prévia (`RelatorioPrevia`), com a **leitura do relatório** em cima, onde o sistema (e depois a IA) aponta o que importa, e só então Imprimir ou Baixar PDF.
+- **Tecnologia que agrega valor, de preferência gratuita:** mapa (OpenStreetMap), QR code, NFC, OCR (ML Kit no celular), reconhecimento facial com consentimento, assinatura gov.br. A lista e onde usar cada uma está em `docs/REQUISITOS_EDITAIS.md`.
+- **Limpo:** fundo claro, cartões com elevação leve, uma cor principal (a da prefeitura) e cores de status só para status.
+
+## 4. Padrões de desenvolvimento
 
 - **Linguagem:** código, nomes e comentários em **português** (`Aluno`, `frequenciaDa`, `encaixarAutomaticamente`). Termos técnicos do Flutter ficam como são.
 - **Estado:** Riverpod 3 (`Provider`, `NotifierProvider`). **Rotas:** go_router, sempre com o caminho começando pelo módulo (`/educacao/alunos`).
@@ -48,7 +85,7 @@ lib/src/widgets/         peças usadas só neste módulo
   - tela nova → teste de widget que abre a tela e confere o principal;
   - fluxo importante (entrar, matricular) → teste de integração.
 
-## 4. Skills que usamos
+## 5. Skills que usamos
 
 As skills são manuais prontos de "como fazer bem" cada tipo de tarefa. Ficam em
 `C:\Users\Cavalcanti\Downloads\cinic_solutions\.claude\skills\` (Claude Code) e
@@ -71,11 +108,11 @@ As skills são manuais prontos de "como fazer bem" cada tipo de tarefa. Ficam em
 | **Revisão de código** | `code-review` / `ponytail-review` | Revisar uma mudança antes de juntar na `main` |
 | | `ponytail-audit` | Auditoria do projeto inteiro (bugs, código morto, o que enxugar) |
 | | `security-audit` | Segurança antes de publicar |
-| **Mapa do código** | `graphify` | Gerar o grafo do código para entender quem usa quem (ver seção 5) |
+| **Mapa do código** | `graphify` | Gerar o grafo do código para entender quem usa quem (ver seção 6) |
 | **Banco** | `supabase` / `supabase-postgres-best-practices` | Tabelas, RLS, migrações, desempenho |
 | **LGPD** | `lgpd-audit` / `lgpd-eca-digital-minors` | Dados de crianças, saúde e cidadãos |
 
-## 5. Obsidian: ver o código e a documentação como mapa
+## 6. Obsidian: ver o código e a documentação como mapa
 
 O Obsidian é **gratuito e não precisa de conta**. Ele só abre uma pasta do computador.
 
@@ -88,13 +125,13 @@ A pasta `graphify-out/` e as configurações pessoais do Obsidian (`.obsidian/wo
 
 Ao documentar uma decisão ou um fluxo novo, crie uma nota em `docs/` e ligue as notas com `[[nome-da-nota]]`.
 
-## 6. Antes de entregar
+## 7. Antes de entregar
 
 ```bash
 flutter analyze                          # na raiz: zero avisos
 cd apps/portal_prefeitura && flutter test
 ```
 
-## 7. Como dividir o trabalho entre IAs
+## 8. Como dividir o trabalho entre IAs
 
 Veja `docs/COLABORACAO.md`.

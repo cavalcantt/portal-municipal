@@ -51,3 +51,25 @@ abstract final class Quebra {
   /// Acima disso: menu lateral fixo e grade de 4 colunas.
   static const largo = 1180.0;
 }
+
+/// Sombras. O padrão dos cartões é a elevação 1,5 (entre a 1 e a 2 do
+/// Material): dá destaque sem borda e sem peso.
+abstract final class Sombras {
+  static final leve = BoxShadow.lerpList(kElevationToShadow[1], kElevationToShadow[2], .5)!;
+  static final media = kElevationToShadow[4]!;
+}
+
+/// Tamanhos padrão de peças repetidas (todas as telas usam os mesmos).
+abstract final class Medidas {
+  /// Altura de todo botão.
+  static const botao = 44.0;
+
+  /// Largura mínima de todo botão.
+  static const botaoLarguraMinima = 120.0;
+
+  /// Modal: fração da tela (largura e altura) e limites.
+  static const modalLargura = .56;
+  static const modalAltura = .76;
+  static const modalLarguraMinima = 560.0;
+  static const modalLarguraMaxima = 960.0;
+}

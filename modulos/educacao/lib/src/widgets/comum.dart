@@ -42,8 +42,8 @@ class NomeComAvatar extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis),
-              if (sub != null) Text(sub!, style: t.bodySmall, overflow: TextOverflow.ellipsis),
+              Text(nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+              if (sub != null) Text(sub!, style: t.bodySmall),
             ],
           ),
         ),

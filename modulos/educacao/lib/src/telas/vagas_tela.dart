@@ -5,49 +5,86 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/providers.dart';
 import '../dominio/modelos.dart';
 import '../widgets/comum.dart';
+import '../widgets/novo_pedido.dart';
+
+String _curto(String nome) => nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), '');
 
 /// Vagas e matrícula: fila da creche e da pré-escola, com matrícula automática.
-class VagasTela extends ConsumerWidget {
+class VagasTela extends ConsumerStatefulWidget {
   const VagasTela({super.key});
 
   static const passos = [
     PassoAjuda(
       titulo: 'Vagas e matrícula',
-      texto: 'A família pede a vaga pelo app ou na Secretaria e o pedido entra nesta fila. '
-          'Sem fila no balcão e sem papel.',
+      texto: 'A família pede a vaga pelo app ou na Secretaria e o pedido entra nesta fila. Sem fila no balcão e sem papel.',
     ),
+    PassoAjuda(alvo: 'novo', titulo: 'Novo pedido', texto: 'Cadastre um pedido em 4 passos. "Preenchimento rápido" completa os campos para você só revisar.'),
     PassoAjuda(
       alvo: 'automatica',
       titulo: 'Matrícula automática',
-      texto: 'Um toque e o sistema procura vaga para cada criança: primeiro quem tem prioridade '
-          'legal, depois por ordem de pedido. Busca turma da idade da criança, primeiro no mesmo bairro.',
+      texto: 'Um toque e o sistema procura vaga para cada criança: primeiro quem tem prioridade legal, depois por '
+          'ordem de pedido. Busca turma da idade da criança, primeiro no mesmo bairro.',
     ),
-    PassoAjuda(
-      alvo: 'fila',
-      titulo: 'Confirmar a matrícula',
-      texto: 'Os pedidos com "Vaga encontrada" mostram a escola sugerida. Confira e toque em '
-          '"Matricular". A família recebe o aviso no app.',
-    ),
+    PassoAjuda(alvo: 'filtros', titulo: 'Buscar e filtrar', texto: 'Busque pelo nome (Ctrl K), escolha o período do pedido e filtre por situação ou bairro.'),
+    PassoAjuda(alvo: 'fila', titulo: 'Confirmar a matrícula', texto: 'Com "Vaga encontrada", confira a escola sugerida e toque em "Matricular". A família recebe o aviso no app.'),
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<VagasTela> createState() => _VagasTelaState();
+}
+
+class _VagasTelaState extends ConsumerState<VagasTela> {
+  String _busca = '';
+  int _rapido = 0;
+  Periodo? _periodo;
+  Map<String, Set<String>> _multi = {};
+
+  @override
+  Widget build(BuildContext context) {
     final rede = ref.watch(redeProvider);
     final fila = ref.watch(filaVagasProvider);
     final t = Theme.of(context).textTheme;
+    final periodo = _periodo ?? Periodo.atalhos(rede.hoje).last;
+    final bairros = {for (final e in rede.escolas) e.bairro}.toList()..sort();
     int conta(SituacaoPedido s) => fila.where((p) => p.situacao == s).length;
-    final ordem = [...fila]
-      ..sort((a, b) {
+    final rapidos = [
+      (rotulo: 'Todos', filtro: (PedidoVaga _) => true),
+      (rotulo: 'Aguardando vaga', filtro: (PedidoVaga p) => p.situacao == SituacaoPedido.aguardando),
+      (rotulo: 'Vaga encontrada', filtro: (PedidoVaga p) => p.situacao == SituacaoPedido.encaixado),
+      (rotulo: 'Com prioridade', filtro: (PedidoVaga p) => p.prioridade != null),
+    ];
+    final busca = _busca.toLowerCase();
+    final soBairros = _multi['Bairro'] ?? const <String>{};
+    final lista = [
+      for (final p in fila)
+        if (rapidos[_rapido].filtro(p) &&
+            periodo.contem(p.pedidoEm) &&
+            (soBairros.isEmpty || soBairros.contains(p.bairro)) &&
+            (busca.isEmpty || p.crianca.toLowerCase().contains(busca) || p.responsavel.toLowerCase().contains(busca)))
+          p,
+    ]..sort((a, b) {
         final s = a.situacao.index.compareTo(b.situacao.index);
         if (s != 0) return -s;
         if ((a.prioridade != null) != (b.prioridade != null)) return a.prioridade != null ? -1 : 1;
         return a.pedidoEm.compareTo(b.pedidoEm);
       });
+
     return TelaPadrao(
       titulo: 'Vagas e matrícula',
       subtitulo: 'Creche e pré-escola · ${fila.length} pedidos',
-      passos: passos,
+      passos: VagasTela.passos,
       acoes: [
+        AlvoAjuda(
+          id: 'novo',
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              final p = await novoPedidoDeVaga(context, bairros: bairros, hoje: rede.hoje);
+              if (p != null) ref.read(filaVagasProvider.notifier).adicionar(p);
+            },
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('Novo pedido'),
+          ),
+        ),
         AlvoAjuda(
           id: 'automatica',
           child: FilledButton.icon(
@@ -56,7 +93,9 @@ class VagasTela extends ConsumerWidget {
                 : () {
                     final n = ref.read(filaVagasProvider.notifier).encaixar();
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(n == 0 ? 'Nenhuma vaga livre para os pedidos da fila.' : '$n crianças ganharam vaga. Confira e confirme a matrícula.'),
+                      content: Text(n == 0
+                          ? 'Nenhuma vaga livre para os pedidos da fila.'
+                          : '$n crianças ganharam vaga. Confira e confirme a matrícula.'),
                     ));
                   },
             icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
@@ -80,38 +119,48 @@ class VagasTela extends ConsumerWidget {
           ],
         ),
         AlvoAjuda(
+          id: 'filtros',
+          child: BarraFiltros(
+            dica: 'Buscar criança ou responsável',
+            aoBuscar: (v) => setState(() => _busca = v),
+            hoje: rede.hoje,
+            periodo: periodo,
+            aoMudarPeriodo: (p) => setState(() => _periodo = p),
+            rapidos: [for (final r in rapidos) FiltroRapido(r.rotulo)],
+            rapidoAtual: _rapido,
+            aoMudarRapido: (i) => setState(() => _rapido = i),
+            grupos: [GrupoFiltro('Bairro', bairros)],
+            selecionados: _multi,
+            aoMudarSelecionados: (m) => setState(() => _multi = m),
+          ),
+        ),
+        AlvoAjuda(
           id: 'fila',
-          child: Secao(
-            titulo: 'Fila de pedidos',
-            subtitulo: 'Prioridade legal primeiro, depois a data do pedido',
-            child: TabelaDados<PedidoVaga>(
-              linhas: ordem,
-              colunas: [
-                ColunaTabela('Criança', flex: 3, (p) => NomeComAvatar(p.crianca, sub: 'Resp.: ${p.responsavel} · ${p.bairro}')),
-                ColunaTabela('Pedido em', (p) => Text(Formato.data(p.pedidoEm), style: t.bodySmall)),
-                ColunaTabela('Prioridade', flex: 2, (p) => p.prioridade == null ? Text('—', style: t.bodySmall) : Etiqueta(p.prioridade!, cor: Cores.perigo)),
-                ColunaTabela('Situação', flex: 3, alinharDireita: true, (p) => switch (p.situacao) {
-                  SituacaoPedido.aguardando => const Etiqueta('Aguardando vaga', cor: Cores.alerta),
-                  SituacaoPedido.matriculado => Etiqueta('Matriculado · ${_curto(rede.escola(p.escolaSugeridaId!).nome)}', cor: Cores.sucesso),
-                  SituacaoPedido.encaixado => Wrap(
-                    spacing: Espaco.p,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(_curto(rede.escola(p.escolaSugeridaId!).nome), style: t.bodySmall),
-                      FilledButton.tonal(
-                        onPressed: () => ref.read(filaVagasProvider.notifier).matricular(p.id),
-                        child: const Text('Matricular'),
-                      ),
-                    ],
-                  ),
-                }),
-              ],
+          child: ListaCartoes<PedidoVaga>(
+            itens: lista,
+            vazio: const EstadoVazio(titulo: 'Nenhum pedido', texto: 'Troque o período, o filtro ou a busca.', icone: Icons.search_off_rounded),
+            cartao: (p) => CartaoItem(
+              inicio: Iniciais(p.crianca),
+              titulo: p.crianca,
+              subtitulo: 'Resp.: ${p.responsavel} · ${p.bairro} · pedido em ${Formato.data(p.pedidoEm)}'
+                  '${p.prioridade == null ? '' : ' · prioridade: ${p.prioridade}'}',
+              alerta: p.prioridade != null && p.situacao == SituacaoPedido.aguardando ? Cores.perigo : null,
+              direita: switch (p.situacao) {
+                SituacaoPedido.aguardando => Text('Aguardando vaga', style: t.bodySmall),
+                SituacaoPedido.matriculado => Text('Matriculado em ${_curto(rede.escola(p.escolaSugeridaId!).nome)}', style: t.bodySmall?.copyWith(color: Cores.sucesso, fontWeight: FontWeight.w600)),
+                SituacaoPedido.encaixado => Wrap(
+                  spacing: Espaco.m,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(_curto(rede.escola(p.escolaSugeridaId!).nome), style: t.bodySmall),
+                    FilledButton(onPressed: () => ref.read(filaVagasProvider.notifier).matricular(p.id), child: const Text('Matricular')),
+                  ],
+                ),
+              },
             ),
           ),
         ),
       ],
     );
   }
-
-  static String _curto(String nome) => nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), '');
 }

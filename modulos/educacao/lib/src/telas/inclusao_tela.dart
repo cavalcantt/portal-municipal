@@ -17,7 +17,7 @@ class InclusaoTela extends ConsumerStatefulWidget {
           'o plano da clínica ou da UBS (PTI) vira metas na escola (PEI).',
     ),
     PassoAjuda(alvo: 'resumo', titulo: 'Resumo', texto: 'Quantos têm PEI, quantos já têm o PTI da saúde e quantos têm profissional de apoio.'),
-    PassoAjuda(alvo: 'filtros', titulo: 'Pendências', texto: 'Use "Sem PEI" para ver quem ainda precisa do plano da escola.'),
+    PassoAjuda(alvo: 'filtros', titulo: 'Pendências e filtros', texto: 'Use "Sem PEI" para ver quem ainda precisa do plano da escola. Em "Filtros" escolha condições e escolas.'),
     PassoAjuda(alvo: 'lista', titulo: 'Evolução de cada aluno', texto: 'A barra mostra quanto das metas do PEI o aluno já alcançou.'),
   ];
 
@@ -26,17 +26,32 @@ class InclusaoTela extends ConsumerStatefulWidget {
 }
 
 class _InclusaoTelaState extends ConsumerState<InclusaoTela> {
-  bool _soSemPei = false;
-  Condicao? _condicao;
+  int _rapido = 0;
+  String _busca = '';
+  Map<String, Set<String>> _multi = {};
 
   @override
   Widget build(BuildContext context) {
     final rede = ref.watch(redeProvider);
     final t = Theme.of(context).textTheme;
     final todos = rede.inclusao;
+    String curto(String n) => n.replaceFirst(RegExp(r'^(EMEB|Creche) '), '');
+    final condicoes = _multi['Condição'] ?? const <String>{};
+    final escolas = _multi['Escola'] ?? const <String>{};
+    final b = _busca.toLowerCase();
+    bool rapido(Aluno a) => switch (_rapido) {
+      1 => !a.inclusao!.temPei,
+      2 => a.inclusao!.ptiSaude != null,
+      3 => a.inclusao!.profissionalApoio,
+      _ => true,
+    };
     final lista = [
       for (final a in todos)
-        if ((!_soSemPei || !a.inclusao!.temPei) && (_condicao == null || a.inclusao!.condicao == _condicao)) a,
+        if (rapido(a) &&
+            (condicoes.isEmpty || condicoes.contains(a.inclusao!.condicao.rotulo)) &&
+            (escolas.isEmpty || escolas.contains(curto(rede.escola(a.escolaId).nome))) &&
+            (b.isEmpty || a.nome.toLowerCase().contains(b)))
+          a,
     ]..sort((a, b) => a.inclusao!.evolucaoPei.compareTo(b.inclusao!.evolucaoPei));
     final comPei = todos.where((a) => a.inclusao!.temPei).length;
     final apoio = todos.where((a) => a.inclusao!.profissionalApoio).length;
@@ -58,40 +73,54 @@ class _InclusaoTelaState extends ConsumerState<InclusaoTela> {
         ),
         AlvoAjuda(
           id: 'filtros',
-          child: Wrap(
-            spacing: Espaco.p,
-            runSpacing: Espaco.p,
-            children: [
-              FilterChip(label: const Text('Sem PEI'), selected: _soSemPei, onSelected: (v) => setState(() => _soSemPei = v)),
-              ChoiceChip(label: const Text('Todas as condições'), selected: _condicao == null, onSelected: (_) => setState(() => _condicao = null)),
-              for (final c in rede.inclusaoPorCondicao.keys)
-                ChoiceChip(label: Text(c.rotulo), selected: _condicao == c, onSelected: (_) => setState(() => _condicao = c)),
+          child: BarraFiltros(
+            dica: 'Buscar aluno',
+            aoBuscar: (v) => setState(() => _busca = v),
+            rapidos: const [FiltroRapido('Todos'), FiltroRapido('Sem PEI'), FiltroRapido('Com PTI da saúde'), FiltroRapido('Com profissional de apoio')],
+            rapidoAtual: _rapido,
+            aoMudarRapido: (i) => setState(() => _rapido = i),
+            grupos: [
+              GrupoFiltro('Condição', [for (final c in rede.inclusaoPorCondicao.keys) c.rotulo]),
+              GrupoFiltro('Escola', [for (final e in rede.escolas) curto(e.nome)]),
             ],
+            selecionados: _multi,
+            aoMudarSelecionados: (m) => setState(() => _multi = m),
           ),
         ),
         AlvoAjuda(
           id: 'lista',
-          child: Superficie(
-            child: TabelaDados<Aluno>(
-              linhas: lista,
-              vazio: const EstadoVazio(titulo: 'Ninguém aqui', texto: 'Nenhum aluno com esse filtro.'),
-              colunas: [
-                ColunaTabela('Aluno', flex: 3, (a) => NomeComAvatar(a.nome, sub: '${rede.turma(a.turmaId).nome} · ${rede.escola(a.escolaId).nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), '')}')),
-                ColunaTabela('Condição', (a) => Etiqueta(a.inclusao!.condicao.rotulo, cor: Cores.inclusao)),
-                ColunaTabela('Plano da saúde', flex: 2, (a) => Text(a.inclusao!.ptiSaude ?? 'Não recebido', style: a.inclusao!.ptiSaude == null ? t.bodySmall : t.bodyMedium)),
-                ColunaTabela('Evolução do PEI', flex: 2, (a) {
-                  final i = a.inclusao!;
-                  if (!i.temPei) return const Etiqueta('Sem PEI', cor: Cores.alerta);
-                  return Row(
-                    children: [
-                      Expanded(child: BarraProgresso(valor: i.evolucaoPei, cor: Cores.inclusao)),
-                      const SizedBox(width: Espaco.p),
-                      Text(Formato.porcento(i.evolucaoPei, casas: 0), style: t.bodySmall),
-                    ],
-                  );
-                }),
-              ],
-            ),
+          child: ListaCartoes<Aluno>(
+            itens: lista,
+            vazio: const EstadoVazio(titulo: 'Ninguém aqui', texto: 'Nenhum aluno com esse filtro.'),
+            cartao: (a) {
+              final i = a.inclusao!;
+              return CartaoItem(
+                inicio: Iniciais(a.nome, cor: Cores.inclusao),
+                titulo: a.nome,
+                subtitulo: '${rede.turma(a.turmaId).nome} · ${rede.escola(a.escolaId).nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), '')}',
+                alerta: i.temPei ? null : Cores.alerta,
+                etiquetas: [
+                  Etiqueta(i.condicao.rotulo, cor: Cores.inclusao),
+                  if (i.ptiSaude != null) Etiqueta('PTI: ${i.ptiSaude}', cor: Cores.sucesso, icone: Icons.health_and_safety_outlined)
+                  else const Etiqueta('PTI não recebido', cor: Cores.textoSuave),
+                  if (i.profissionalApoio) const Etiqueta('Profissional de apoio', cor: Cores.info),
+                  if (i.aee) const Etiqueta('AEE', cor: Cores.info),
+                ],
+                direita: i.temPei
+                    ? SizedBox(
+                        width: 140,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text('PEI ${Formato.porcento(i.evolucaoPei, casas: 0)}', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 6),
+                            BarraProgresso(valor: i.evolucaoPei, cor: Cores.inclusao),
+                          ],
+                        ),
+                      )
+                    : const Etiqueta('Sem PEI', cor: Cores.alerta),
+              );
+            },
           ),
         ),
       ],

@@ -39,17 +39,30 @@ ThemeData temaPlataforma({Color primaria = Cores.primaria}) {
       focusedBorder: bordaCampo.copyWith(borderSide: BorderSide(color: primaria, width: 1.6)),
       hintStyle: const TextStyle(color: Cores.textoFraco),
     ),
+    // todo botão tem a mesma altura, a mesma largura mínima e o mesmo raio
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        minimumSize: const Size(Medidas.botaoLarguraMinima, Medidas.botao),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        side: const BorderSide(color: Cores.borda),
+        minimumSize: const Size(Medidas.botaoLarguraMinima, Medidas.botao),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        side: const BorderSide(color: Cores.bordaForte),
         foregroundColor: Cores.texto,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, Medidas.botao),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
       ),
     ),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../tema/tokens.dart';
+import 'movimento.dart';
 
-/// Superfície branca padrão (cartão), com borda fina em vez de sombra pesada.
+/// Superfície branca padrão (cartão): elevação 1,5, sem borda.
 class Superficie extends StatelessWidget {
   const Superficie({super.key, required this.child, this.padding = const EdgeInsets.all(Espaco.gg), this.onTap});
   final Widget child;
@@ -11,16 +12,15 @@ class Superficie extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final conteudo = Padding(padding: padding, child: child);
-    return Material(
-      color: Cores.superficie,
-      shape: RoundedRectangleBorder(
+    final caixa = DecoratedBox(
+      decoration: BoxDecoration(
+        color: Cores.superficie,
         borderRadius: BorderRadius.circular(Raio.g),
-        side: const BorderSide(color: Cores.borda),
+        boxShadow: Sombras.leve,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: onTap == null ? conteudo : InkWell(onTap: onTap, child: conteudo),
+      child: Padding(padding: padding, child: child),
     );
+    return onTap == null ? caixa : Toque(onTap: onTap, child: caixa);
   }
 }
 
@@ -137,7 +137,8 @@ class Etiqueta extends StatelessWidget {
   );
 }
 
-/// Aviso em destaque dentro de uma tela (ex.: alerta de infrequência).
+/// Aviso de algo que precisa de atenção: cartão claro com um ponto pulsando
+/// (sem fundo nem borda colorida).
 class Aviso extends StatelessWidget {
   const Aviso({super.key, required this.titulo, required this.texto, this.cor = Cores.alerta, this.icone = Icons.info_outline_rounded, this.acao});
   final String titulo;
@@ -149,25 +150,31 @@ class Aviso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(Espaco.g),
-      decoration: BoxDecoration(
-        color: cor.withValues(alpha: .07),
-        borderRadius: BorderRadius.circular(Raio.m),
-        border: Border.all(color: cor.withValues(alpha: .25)),
-      ),
+    return Superficie(
+      padding: const EdgeInsets.symmetric(horizontal: Espaco.g + 2, vertical: Espaco.g),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icone, color: cor, size: 20),
+          Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: cor.withValues(alpha: .1), borderRadius: BorderRadius.circular(Raio.m)),
+                child: Icon(icone, color: cor, size: 20),
+              ),
+              Positioned(right: -4, top: -4, child: Pulso(cor: cor, tamanho: 8)),
+            ],
+          ),
           const SizedBox(width: Espaco.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(titulo, style: t.titleMedium?.copyWith(fontSize: 14)),
+                Text(titulo, style: t.titleMedium?.copyWith(fontSize: 14.5)),
                 const SizedBox(height: 2),
-                Text(texto, style: t.bodySmall?.copyWith(color: Cores.texto)),
+                Text(texto, style: t.bodySmall),
               ],
             ),
           ),
