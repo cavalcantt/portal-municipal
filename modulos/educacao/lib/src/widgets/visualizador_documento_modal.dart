@@ -261,6 +261,7 @@ class _ConteudoVisualizador extends StatelessWidget {
 
   String _obterTituloOficial(String arquivo) {
     final lower = arquivo.toLowerCase();
+    if (lower.contains('dossiê') || lower.contains('dossie')) return 'DOSSIÊ ESCOLAR CONSOLIDADO E PRONTUÁRIO DO ALUNO';
     if (lower.contains('matrícula') || lower.contains('matricula')) return 'DECLARAÇÃO OFICIAL DE MATRÍCULA E FREQUÊNCIA';
     if (lower.contains('histórico') || lower.contains('historico')) return 'HISTÓRICO ESCOLAR UNIFICADO DO ENSINO FUNDAMENTAL';
     if (lower.contains('boletim')) return 'BOLETIM DE RENDIMENTO E AVALIAÇÃO CONTÍNUA';
@@ -274,6 +275,49 @@ class _ConteudoVisualizador extends StatelessWidget {
   Widget _construirCorpoEspecifico(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final lower = nomeArquivo.toLowerCase();
+
+    if (lower.contains('dossiê') || lower.contains('dossie')) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('PRONTUÁRIO CONSOLIDADO E DOCUMENTAÇÃO INTEGRADA', style: t.labelSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: Espaco.p),
+          Container(
+            padding: const EdgeInsets.all(Espaco.m),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(Raio.p),
+              border: Border.all(color: const Color(0xFFCBD5E1)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.folder_shared_outlined, size: 18, color: Cores.primaria),
+                    SizedBox(width: 8),
+                    Text('Composição do Prontuário Escolar Oficial (4 Pastas Integradas):',
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text('• Pasta 1: Documentos Escolares (Matrícula, Histórico do Ensino Fundamental e Boletins)',
+                    style: t.bodySmall?.copyWith(fontSize: 11)),
+                Text('• Pasta 2: Documentos Civis (Certidão de Nascimento via OCR, RG/CPF e Residência)',
+                    style: t.bodySmall?.copyWith(fontSize: 11)),
+                Text('• Pasta 3: Educação Especial & AEE (Laudo Neurológico pericial e metas do PEI 2026)',
+                    style: t.bodySmall?.copyWith(fontSize: 11)),
+                Text('• Pasta 4: Saúde e Termos (Atestado vacinal PNI e autorização de transporte escolar)',
+                    style: t.bodySmall?.copyWith(fontSize: 11)),
+                const SizedBox(height: 8),
+                const Text('Situação Geral: APTO PARA TRANSFERÊNCIA OU CONTINUIDADE DE MATRÍCULA.',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11, color: Cores.sucesso)),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
 
     if (lower.contains('histórico') || lower.contains('historico') || lower.contains('boletim')) {
       return Column(

@@ -3,9 +3,10 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dominio/modelos.dart';
 import '../dominio/rede.dart';
+import 'anexar_documento_modal.dart';
 import 'visualizador_documento_modal.dart';
 
-/// Aba de Documentações do aluno com abas de fichário trapezoidais arredondadas e visualizador oficial.
+/// Aba de Documentações do aluno com abas de fichário, anexador com OCR e dossiê consolidado.
 class AbaDocumentacoesAluno extends StatefulWidget {
   const AbaDocumentacoesAluno({
     super.key,
@@ -22,6 +23,7 @@ class AbaDocumentacoesAluno extends StatefulWidget {
 
 class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
   int _pastaSelecionada = 0;
+  final Map<String, List<({String nome, String data, String tipo, String status})>> _documentosExtras = {};
 
   @override
   Widget build(BuildContext context) {
@@ -35,10 +37,9 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
         titulo: 'Documentos Escolares',
         rotuloAba: 'Escolares',
         descricao: 'Histórico escolar, matrícula, boletins bimestrais e fichas',
-        qtd: 4,
         cor: CorPasta3D.amarela,
         etiqueta: 'Oficiais',
-        docs: [
+        docsBase: [
           (nome: 'Declaração de Matrícula 2026.pdf', data: '15/01/2026', tipo: 'PDF', status: 'Autenticado com QR Code'),
           (nome: 'Histórico Escolar Oficial.pdf', data: '20/12/2025', tipo: 'PDF', status: 'Válido'),
           (nome: 'Boletim Bimestral 1º Bimestre.pdf', data: '28/04/2026', tipo: 'PDF', status: 'Homologado'),
@@ -49,10 +50,9 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
         titulo: 'Documentos Pessoais',
         rotuloAba: 'Pessoais',
         descricao: 'Certidão de nascimento, RG, CPF e comprovante de endereço',
-        qtd: 3,
         cor: CorPasta3D.azul,
         etiqueta: 'Identificação',
-        docs: [
+        docsBase: [
           (nome: 'Certidão de Nascimento Digitalizada.pdf', data: '05/02/2024', tipo: 'PDF', status: 'Validado por OCR'),
           (nome: 'Comprovante de Residência Atualizado.pdf', data: '10/01/2026', tipo: 'PDF', status: 'Conferido'),
           (nome: 'Documento do Responsável (RG/CPF).pdf', data: '05/02/2024', tipo: 'PDF', status: 'Conferido'),
@@ -63,10 +63,9 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
           titulo: 'Laudos e Inclusão',
           rotuloAba: 'Laudos & PEI',
           descricao: 'Laudo médico pericial, PEI individualizado e PTI da saúde',
-          qtd: 3,
           cor: CorPasta3D.roxa,
           etiqueta: 'Especial',
-          docs: [
+          docsBase: [
             (nome: 'Laudo Médico Especializado (${i.condicao.rotulo}).pdf', data: '12/03/2025', tipo: 'PDF', status: 'Homologado'),
             (nome: 'Plano Educacional Individualizado (PEI).pdf', data: '10/02/2026', tipo: 'PDF', status: 'Em andamento'),
             (nome: 'Encaminhamento Multidisciplinar (PTI).pdf', data: '20/02/2026', tipo: 'PDF', status: 'Ativo'),
@@ -76,10 +75,9 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
         titulo: 'Termos e Saúde',
         rotuloAba: 'Saúde & Termos',
         descricao: 'Declaração de vacinas, autorizações e termo de imagem',
-        qtd: 2,
         cor: CorPasta3D.verde,
         etiqueta: 'Saúde',
-        docs: [
+        docsBase: [
           (nome: 'Declaração de Vacinação Atualizada.pdf', data: '15/01/2026', tipo: 'PDF', status: 'Em dia'),
           (nome: 'Termo de Autorização de Imagem e Transporte.pdf', data: '02/02/2026', tipo: 'PDF', status: 'Assinado'),
         ],
@@ -90,6 +88,8 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
       _pastaSelecionada = 0;
     }
     final pastaAtual = pastas[_pastaSelecionada];
+    final extrasDaPasta = _documentosExtras[pastaAtual.titulo] ?? const [];
+    final docsExibidos = [...extrasDaPasta, ...pastaAtual.docsBase];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -102,16 +102,17 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
           indiceSelecionado: _pastaSelecionada,
           aoSelecionar: (idx) => setState(() => _pastaSelecionada = idx),
           itens: pastas.map((p) {
+            final qtdTotal = p.docsBase.length + (_documentosExtras[p.titulo]?.length ?? 0);
             return ItemAbaPasta(
               titulo: p.rotuloAba,
-              quantidade: p.qtd,
+              quantidade: qtdTotal,
               cor: p.cor.principal,
               icone: IconePasta3D(tamanho: 22, cor: p.cor),
             );
           }).toList(),
         ),
 
-        // Corpo da Pasta Aberta (conecta com a aba ativa superior)
+        // Corpo da Pasta Aberta (conecta diretamente com a aba ativa superior)
         Expanded(
           child: Container(
             padding: const EdgeInsets.all(Espaco.m),
@@ -130,7 +131,7 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Banner informativo da pasta selecionada
+                // Banner informativo da pasta selecionada com Ações Rápidas
                 Container(
                   padding: const EdgeInsets.all(Espaco.m),
                   decoration: BoxDecoration(
@@ -178,27 +179,72 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
                           ],
                         ),
                       ),
-                      FilledButton.tonalIcon(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Documento pronto para digitalização/anexo.')),
-                          );
-                        },
-                        icon: const Icon(Icons.cloud_upload_outlined, size: 16),
-                        label: const Text('Anexar'),
+                      Wrap(
+                        spacing: Espaco.xs,
+                        children: [
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            ),
+                            onPressed: () {
+                              mostrarVisualizadorDocumentoModal(
+                                context,
+                                nomeArquivo: 'Dossiê Escolar Consolidado do Aluno.pdf',
+                                pastaNome: 'Prontuário Completo',
+                                aluno: a,
+                                rede: widget.rede,
+                                dataEnvio: 'Emissão 2026',
+                                status: 'Autenticado com QR Code e ICP-Brasil',
+                              );
+                            },
+                            icon: const Icon(Icons.folder_shared_outlined, size: 15),
+                            label: const Text('Dossiê (PDF)', style: TextStyle(fontSize: 12)),
+                          ),
+                          FilledButton.tonalIcon(
+                            style: FilledButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            ),
+                            onPressed: () {
+                              mostrarAnexarDocumentoModal(
+                                context,
+                                aluno: a,
+                                pastaPadrao: pastaAtual.titulo,
+                                aoSalvar: (pastaDestino, nomeArquivo) {
+                                  setState(() {
+                                    _documentosExtras.putIfAbsent(pastaDestino, () => []).insert(0, (
+                                      nome: nomeArquivo,
+                                      data: 'Hoje',
+                                      tipo: 'PDF',
+                                      status: 'Validado via OCR',
+                                    ));
+                                  });
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Documento "$nomeArquivo" anexado à pasta "$pastaDestino" e autenticado.'),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                            icon: const Icon(Icons.cloud_upload_outlined, size: 15),
+                            label: const Text('Anexar', style: TextStyle(fontSize: 12)),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: Espaco.m),
 
-                // Lista de Documentos
+                // Lista de Documentos da Pasta
                 Expanded(
                   child: ListView.separated(
-                    itemCount: pastaAtual.docs.length,
+                    itemCount: docsExibidos.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
-                      final doc = pastaAtual.docs[index];
+                      final doc = docsExibidos[index];
                       return ListTile(
                         dense: true,
                         leading: CircleAvatar(
@@ -217,7 +263,6 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
                         trailing: Wrap(
                           spacing: Espaco.xs,
                           children: [
-                            // Botão Visualizar Documento (abre o visualizador in-app)
                             FilledButton.tonalIcon(
                               style: FilledButton.styleFrom(
                                 visualDensity: VisualDensity.compact,
