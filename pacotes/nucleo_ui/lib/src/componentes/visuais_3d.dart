@@ -362,6 +362,7 @@ class CartaoDestaque3D extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final topoLuminoso = Color.lerp(Cores.superficie, cor, 0.07)!;
     return Entrada(
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -370,8 +371,8 @@ class CartaoDestaque3D extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [cor.withValues(alpha: 0.08), Cores.superficie],
-            stops: const [0.0, 0.55],
+            colors: [topoLuminoso, Cores.superficie],
+            stops: const [0.0, 0.6],
           ),
         ),
         child: Padding(
@@ -394,7 +395,7 @@ class CartaoDestaque3D extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(metrica!, style: t.titleLarge?.copyWith(color: cor, fontWeight: FontWeight.w800)),
-                          if (variacao != null) Etiqueta(variacao!, cor: Cores.sucesso),
+                          if (variacao != null) Etiqueta(variacao!, cor: cor),
                         ],
                       ),
                     ],
