@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "educain-app"
+  },
+  "targets": {
+    "educain-app": {
+      "hosting": {
+        "portal": [
+          "portal-municipal"
+        ]
+      }
+    }
+  }
+}
