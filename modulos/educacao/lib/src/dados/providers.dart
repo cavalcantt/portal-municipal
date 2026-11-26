@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo/nucleo.dart';
 
+import '../dominio/evasao.dart';
 import '../dominio/modelos.dart';
 import '../dominio/rede.dart';
 import 'demo.dart';
@@ -30,4 +31,74 @@ class FilaVagasNotifier extends Notifier<List<PedidoVaga>> {
   void matricular(String id) => state = [
     for (final p in state) p.id == id ? p.copyWith(situacao: SituacaoPedido.matriculado) : p,
   ];
+}
+
+/// Acompanhamento de risco de evasão e busca ativa dos alunos da rede.
+final riscoEvasaoProvider = NotifierProvider<RiscoEvasaoNotifier, List<RiscoAluno>>(RiscoEvasaoNotifier.new);
+
+class RiscoEvasaoNotifier extends Notifier<List<RiscoAluno>> {
+  @override
+  List<RiscoAluno> build() {
+    final rede = ref.watch(redeProvider);
+    final lista = [
+      for (final a in rede.alunos) calcularRiscoAluno(a, rede),
+    ]..sort((a, b) => b.pontuacao.compareTo(a.pontuacao));
+    return lista;
+  }
+
+  /// Registra notificação automática enviada à família.
+  void notificarFamilia(String alunoId) {
+    final agora = DateTime.now();
+    state = [
+      for (final r in state)
+        if (r.aluno.id == alunoId)
+          r.copyWith(
+            notificadoEm: agora,
+            statusBuscaAtiva: r.statusBuscaAtiva == StatusBuscaAtiva.pendente
+                ? StatusBuscaAtiva.contatoFamilia
+                : r.statusBuscaAtiva,
+            historico: [
+              ...r.historico,
+              RegistroBuscaAtiva(
+                id: 'notif-${DateTime.now().millisecondsSinceEpoch}',
+                data: agora,
+                status: StatusBuscaAtiva.contatoFamilia,
+                detalhe: 'Aviso automático enviado ao responsável sobre faltas e frequência.',
+                responsavel: 'Sistema EducaIn',
+              ),
+            ],
+          )
+        else
+          r,
+    ];
+  }
+
+  /// Atualiza o status da busca ativa e insere novo registro de histórico.
+  void registrarAcaoBuscaAtiva({
+    required String alunoId,
+    required StatusBuscaAtiva novoStatus,
+    required String detalhe,
+    required String responsavel,
+  }) {
+    final agora = DateTime.now();
+    state = [
+      for (final r in state)
+        if (r.aluno.id == alunoId)
+          r.copyWith(
+            statusBuscaAtiva: novoStatus,
+            historico: [
+              ...r.historico,
+              RegistroBuscaAtiva(
+                id: 'acao-${DateTime.now().millisecondsSinceEpoch}',
+                data: agora,
+                status: novoStatus,
+                detalhe: detalhe,
+                responsavel: responsavel,
+              ),
+            ],
+          )
+        else
+          r,
+    ];
+  }
 }

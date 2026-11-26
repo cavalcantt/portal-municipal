@@ -10,11 +10,14 @@ import 'src/telas/alunos_tela.dart';
 import 'src/telas/escolas_tela.dart';
 import 'src/telas/inclusao_tela.dart';
 import 'src/telas/painel_tela.dart';
+import 'src/telas/risco_evasao_tela.dart';
 import 'src/telas/vagas_tela.dart';
 
-export 'src/dados/providers.dart' show filaVagasProvider, redeProvider;
+export 'src/dados/providers.dart' show filaVagasProvider, redeProvider, riscoEvasaoProvider;
+export 'src/dominio/evasao.dart';
 export 'src/dominio/modelos.dart';
 export 'src/dominio/rede.dart';
+export 'src/telas/risco_evasao_tela.dart' show RiscoEvasaoTela;
 
 final moduloEducacao = DefinicaoModulo(
   id: ModuloId.educacao,
@@ -25,6 +28,15 @@ final moduloEducacao = DefinicaoModulo(
     construir: (_) => const PainelEducacaoTela(),
   ),
   grupos: [
+    GrupoTelas('Painel', [
+      TelaModulo(
+        caminho: '/educacao/evasao',
+        titulo: 'Risco de evasão',
+        descricao: 'Prevenção de abandono e busca ativa',
+        icone: Icons.crisis_alert_outlined,
+        construir: (_) => const RiscoEvasaoTela(),
+      ),
+    ]),
     GrupoTelas('Rede', [
       TelaModulo(
         caminho: '/educacao/escolas',

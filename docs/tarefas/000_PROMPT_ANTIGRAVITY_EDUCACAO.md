@@ -89,3 +89,5 @@ Comece pelas tarefas **010 a 017**: são as que mais aparecem nos editais e as q
 
 - Marque no CSV (`docs/editais/guararapes_pe056_2026.csv`) a coluna `situacao` dos itens atendidos (`atende` ou `parcial`), e na coluna `onde` o arquivo da tela.
 - Escreva no fim deste arquivo uma linha: `NNN · feito · o que ficou de fora`.
+
+011 · feito · tela Risco de Evasão em `modulos/educacao/lib/src/telas/risco_evasao_tela.dart` (pontuação de 0 a 100 ponderando frequência, faltas consecutivas, rendimento, Bolsa Família e transporte rural; diagnóstico com motivos detalhados; filtros rápidos e multifiltro; ficha de busca ativa em modal `mostrarModal`; aviso automático à família). Disparo de SMS/WhatsApp por gateway real a ser plugado no Supabase.
