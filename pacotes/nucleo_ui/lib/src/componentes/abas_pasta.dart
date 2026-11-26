@@ -21,27 +21,42 @@ class ItemAbaPasta {
 
 /// Barra de abas estilo Fichário / Orelhas de Pasta com cantos arredondados ("WITH ROUND CORNERS").
 /// Inspirado nas pastas físicas e divisórias de arquivo de fichário.
-/// A aba ativa conecta-se diretamente com o contêiner inferior sem linha de corte.
+/// Suporta modo pasta clara (para fichários e documentos) e modo contraste
+/// (com aba ativa escura/destaque e linha de base marcante, como no padrão visual solicitado).
 class AbasPastaFichario extends StatelessWidget {
   const AbasPastaFichario({
     super.key,
     required this.itens,
     required this.indiceSelecionado,
     required this.aoSelecionar,
-    this.corFundoAtivo = Colors.white,
-    this.corLinhaBase = const Color(0xFFE2E8F0),
+    this.modoContraste = false,
+    this.corFundoAtivo,
+    this.corTextoAtivo,
+    this.corFundoInativo,
+    this.corTextoInativo,
+    this.corLinhaBase,
     this.alturaAba = 42,
   });
 
   final List<ItemAbaPasta> itens;
   final int indiceSelecionado;
   final ValueChanged<int> aoSelecionar;
-  final Color corFundoAtivo;
-  final Color corLinhaBase;
+  final bool modoContraste;
+  final Color? corFundoAtivo;
+  final Color? corTextoAtivo;
+  final Color? corFundoInativo;
+  final Color? corTextoInativo;
+  final Color? corLinhaBase;
   final double alturaAba;
 
   @override
   Widget build(BuildContext context) {
+    final fundoAtivo = corFundoAtivo ?? (modoContraste ? const Color(0xFF0F172A) : Colors.white);
+    final textoAtivo = corTextoAtivo ?? (modoContraste ? Colors.white : Cores.texto);
+    final fundoInativo = corFundoInativo ?? (modoContraste ? Colors.white : const Color(0xFFF8FAFC));
+    final textoInativo = corTextoInativo ?? (modoContraste ? const Color(0xFF475569) : Cores.textoSuave);
+    final linhaBase = corLinhaBase ?? (modoContraste ? const Color(0xFF0F172A) : const Color(0xFFCBD5E1));
+
     return SizedBox(
       height: alturaAba,
       child: Stack(
@@ -53,8 +68,8 @@ class AbasPastaFichario extends StatelessWidget {
             right: 0,
             bottom: 0,
             child: Container(
-              height: 1.5,
-              color: corLinhaBase,
+              height: modoContraste ? 2.5 : 1.5,
+              color: linhaBase,
             ),
           ),
           // Lista horizontal de abas de pasta
@@ -69,8 +84,12 @@ class AbasPastaFichario extends StatelessWidget {
                   item: item,
                   ativa: ativa,
                   altura: alturaAba,
-                  corFundoAtivo: corFundoAtivo,
-                  corLinhaBase: corLinhaBase,
+                  corFundoAtivo: fundoAtivo,
+                  corTextoAtivo: textoAtivo,
+                  corFundoInativo: fundoInativo,
+                  corTextoInativo: textoInativo,
+                  corLinhaBase: linhaBase,
+                  modoContraste: modoContraste,
                   aoTocar: () => aoSelecionar(index),
                 );
               }),
@@ -88,7 +107,11 @@ class _OrelhaPastaItem extends StatelessWidget {
     required this.ativa,
     required this.altura,
     required this.corFundoAtivo,
+    required this.corTextoAtivo,
+    required this.corFundoInativo,
+    required this.corTextoInativo,
     required this.corLinhaBase,
+    required this.modoContraste,
     required this.aoTocar,
   });
 
@@ -96,7 +119,11 @@ class _OrelhaPastaItem extends StatelessWidget {
   final bool ativa;
   final double altura;
   final Color corFundoAtivo;
+  final Color corTextoAtivo;
+  final Color corFundoInativo;
+  final Color corTextoInativo;
   final Color corLinhaBase;
+  final bool modoContraste;
   final VoidCallback aoTocar;
 
   @override
@@ -112,47 +139,54 @@ class _OrelhaPastaItem extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          margin: const EdgeInsets.only(right: 4),
+          margin: const EdgeInsets.only(right: 6),
           child: CustomPaint(
             painter: _PintorOrelhaPasta(
               ativa: ativa,
               corFundoAtivo: corFundoAtivo,
+              corFundoInativo: corFundoInativo,
               corLinhaBase: corLinhaBase,
               corAcento: corAcento,
+              modoContraste: modoContraste,
             ),
             child: Container(
-              height: ativa ? altura : altura - 4,
-              padding: const EdgeInsets.symmetric(horizontal: 13),
+              height: ativa ? altura : altura - 3,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (item.icone != null) ...[
                     item.icone!,
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                   ],
                   Text(
                     item.titulo,
                     style: t.labelLarge?.copyWith(
-                      fontWeight: ativa ? FontWeight.w700 : FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       fontSize: 12.5,
-                      color: ativa ? Cores.texto : Cores.textoSuave,
+                      letterSpacing: 0.3,
+                      color: ativa ? corTextoAtivo : corTextoInativo,
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   // Badge com contagem
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
-                      color: ativa ? corAcento.withValues(alpha: 0.15) : const Color(0xFFE2E8F0),
+                      color: ativa
+                          ? (modoContraste ? Colors.white.withValues(alpha: 0.22) : corAcento.withValues(alpha: 0.15))
+                          : const Color(0xFFE2E8F0),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       '${item.quantidade}',
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: ativa ? corAcento : Cores.textoFraco,
+                        fontWeight: FontWeight.w800,
+                        color: ativa
+                            ? (modoContraste ? Colors.white : corAcento)
+                            : const Color(0xFF64748B),
                       ),
                     ),
                   ),
@@ -171,90 +205,93 @@ class _PintorOrelhaPasta extends CustomPainter {
   const _PintorOrelhaPasta({
     required this.ativa,
     required this.corFundoAtivo,
+    required this.corFundoInativo,
     required this.corLinhaBase,
     required this.corAcento,
+    required this.modoContraste,
   });
 
   final bool ativa;
   final Color corFundoAtivo;
+  final Color corFundoInativo;
   final Color corLinhaBase;
   final Color corAcento;
+  final bool modoContraste;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    const slant = 10.0;
+    const slant = 12.0;
     const radius = 8.0;
 
     final path = Path();
 
-    // Começa na base esquerda
+    // Começa na base esquerda com curva suave
     path.moveTo(0, h);
+    path.quadraticBezierTo(slant * 0.45, h - 1.5, slant * 0.65, h - 5.5);
 
-    // Curva de saída da base esquerda
-    path.quadraticBezierTo(slant * 0.4, h - 2, slant * 0.6, h - 6);
-
-    // Subida inclinada à esquerda até o canto superior esquerdo arredondado
-    path.lineTo(slant + 2, radius + 2);
-    path.quadraticBezierTo(slant + 4, 0, slant + radius + 4, 0);
+    // Subida inclinada à esquerda até o ombro arredondado
+    path.lineTo(slant + 1, radius + 2);
+    path.quadraticBezierTo(slant + 3, 0, slant + radius + 3, 0);
 
     // Topo plano da aba
-    path.lineTo(w - slant - radius - 4, 0);
+    path.lineTo(w - slant - radius - 3, 0);
 
-    // Canto superior direito arredondado
-    path.quadraticBezierTo(w - slant - 4, 0, w - slant - 2, radius + 2);
+    // Ombro superior direito arredondado
+    path.quadraticBezierTo(w - slant - 3, 0, w - slant - 1, radius + 2);
 
-    // Descida inclinada à direita
-    path.lineTo(w - slant * 0.6, h - 6);
-    path.quadraticBezierTo(w - slant * 0.4, h - 2, w, h);
+    // Descida inclinada à direita com curva suave na base
+    path.lineTo(w - slant * 0.65, h - 5.5);
+    path.quadraticBezierTo(w - slant * 0.45, h - 1.5, w, h);
 
     if (ativa) {
-      // Aba ativa: preenchimento sólido conectando ao corpo sem linha inferior
+      // Aba ativa: preenchimento sólido conectando ao corpo
       final fillPaint = Paint()
         ..color = corFundoAtivo
         ..style = PaintingStyle.fill;
       canvas.drawPath(path, fillPaint);
 
-      // Traço suave da borda externa
       final borderPaint = Paint()
-        ..color = corLinhaBase
+        ..color = modoContraste ? corFundoAtivo : corLinhaBase
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5;
+        ..strokeWidth = modoContraste ? 2.0 : 1.5;
 
-      // Desenha contorno apenas nos lados e topo (não na base)
+      // Contorno apenas nos lados e topo
       final borderPath = Path()
         ..moveTo(0, h)
-        ..quadraticBezierTo(slant * 0.4, h - 2, slant * 0.6, h - 6)
-        ..lineTo(slant + 2, radius + 2)
-        ..quadraticBezierTo(slant + 4, 0, slant + radius + 4, 0)
-        ..lineTo(w - slant - radius - 4, 0)
-        ..quadraticBezierTo(w - slant - 4, 0, w - slant - 2, radius + 2)
-        ..lineTo(w - slant * 0.6, h - 6)
-        ..quadraticBezierTo(w - slant * 0.4, h - 2, w, h);
+        ..quadraticBezierTo(slant * 0.45, h - 1.5, slant * 0.65, h - 5.5)
+        ..lineTo(slant + 1, radius + 2)
+        ..quadraticBezierTo(slant + 3, 0, slant + radius + 3, 0)
+        ..lineTo(w - slant - radius - 3, 0)
+        ..quadraticBezierTo(w - slant - 3, 0, w - slant - 1, radius + 2)
+        ..lineTo(w - slant * 0.65, h - 5.5)
+        ..quadraticBezierTo(w - slant * 0.45, h - 1.5, w, h);
       canvas.drawPath(borderPath, borderPaint);
 
-      // Pequena linha de acento colorido no topo da aba ativa para reforçar a identidade da pasta
-      final acentoPath = Path()
-        ..moveTo(slant + radius + 4, 1.5)
-        ..lineTo(w - slant - radius - 4, 1.5);
-      final acentoPaint = Paint()
-        ..color = corAcento
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round;
-      canvas.drawPath(acentoPath, acentoPaint);
+      if (!modoContraste) {
+        // Linha de acento sutil no topo para pasta física
+        final acentoPath = Path()
+          ..moveTo(slant + radius + 3, 1.5)
+          ..lineTo(w - slant - radius - 3, 1.5);
+        final acentoPaint = Paint()
+          ..color = corAcento
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.round;
+        canvas.drawPath(acentoPath, acentoPaint);
+      }
     } else {
-      // Aba inativa: fundo acinzentado suave com borda completa
+      // Aba inativa: fundo suave com borda arredondada completa
       final fillPaint = Paint()
-        ..color = const Color(0xFFF1F5F9)
+        ..color = corFundoInativo
         ..style = PaintingStyle.fill;
       canvas.drawPath(path, fillPaint);
 
       final borderPaint = Paint()
-        ..color = corLinhaBase
+        ..color = modoContraste ? const Color(0xFFCBD5E1) : corLinhaBase
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2;
+        ..strokeWidth = 1.3;
       canvas.drawPath(path, borderPaint);
     }
   }
@@ -263,7 +300,9 @@ class _PintorOrelhaPasta extends CustomPainter {
   bool shouldRepaint(covariant _PintorOrelhaPasta oldDelegate) {
     return oldDelegate.ativa != ativa ||
         oldDelegate.corFundoAtivo != corFundoAtivo ||
+        oldDelegate.corFundoInativo != corFundoInativo ||
         oldDelegate.corLinhaBase != corLinhaBase ||
-        oldDelegate.corAcento != corAcento;
+        oldDelegate.corAcento != corAcento ||
+        oldDelegate.modoContraste != modoContraste;
   }
 }

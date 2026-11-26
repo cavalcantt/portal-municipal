@@ -131,16 +131,11 @@ class _ConteudoLancarChamadaState extends State<_ConteudoLancarChamada> {
                     Expanded(
                       child: Text(item.nomeAluno, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                     ),
-                    SegmentedButton<TipoPresenca>(
-                      segments: const [
-                        ButtonSegment(value: TipoPresenca.presente, label: Text('P'), tooltip: 'Presente'),
-                        ButtonSegment(value: TipoPresenca.falta, label: Text('F'), tooltip: 'Falta'),
-                        ButtonSegment(value: TipoPresenca.faltaJustificada, label: Text('J'), tooltip: 'Justificada'),
-                      ],
-                      selected: {item.tipo},
-                      onSelectionChanged: (nova) {
+                    _SeletorPresencaItem(
+                      tipoAtual: item.tipo,
+                      aoMudar: (novoTipo) {
                         setState(() {
-                          _presencas[i] = item.copyWith(tipo: nova.first);
+                          _presencas[i] = item.copyWith(tipo: novoTipo);
                         });
                       },
                     ),
@@ -170,6 +165,99 @@ class _ConteudoLancarChamadaState extends State<_ConteudoLancarChamada> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Seletor fluido e tátil de presença individual (Presente, Falta, Justificada).
+class _SeletorPresencaItem extends StatelessWidget {
+  const _SeletorPresencaItem({
+    required this.tipoAtual,
+    required this.aoMudar,
+  });
+
+  final TipoPresenca tipoAtual;
+  final ValueChanged<TipoPresenca> aoMudar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildBotao(
+            tipo: TipoPresenca.presente,
+            letra: 'P',
+            tooltip: 'Presente',
+            corAtiva: Cores.sucesso,
+          ),
+          const SizedBox(width: 3),
+          _buildBotao(
+            tipo: TipoPresenca.falta,
+            letra: 'F',
+            tooltip: 'Falta',
+            corAtiva: Cores.perigo,
+          ),
+          const SizedBox(width: 3),
+          _buildBotao(
+            tipo: TipoPresenca.faltaJustificada,
+            letra: 'J',
+            tooltip: 'Falta Justificada',
+            corAtiva: Cores.alerta,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBotao({
+    required TipoPresenca tipo,
+    required String letra,
+    required String tooltip,
+    required Color corAtiva,
+  }) {
+    final ativo = tipoAtual == tipo;
+
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: () => aoMudar(tipo),
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          width: 32,
+          height: 30,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: ativo ? corAtiva : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: ativo
+                ? [
+                    BoxShadow(
+                      color: corAtiva.withValues(alpha: 0.35),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Text(
+            letra,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: ativo ? Colors.white : const Color(0xFF64748B),
+            ),
+          ),
+        ),
       ),
     );
   }

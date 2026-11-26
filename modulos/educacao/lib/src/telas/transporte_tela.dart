@@ -24,6 +24,12 @@ class TransporteEscolarTela extends ConsumerStatefulWidget {
           'capacidade ocupada e índice de pontualidade.',
     ),
     PassoAjuda(
+      alvo: 'filtros',
+      titulo: 'Buscar e Filtrar Linhas',
+      texto: 'Busque pelo prefixo, motorista ou escola atendida (Ctrl K), use os filtros rápidos '
+          'de Zona Rural, Urbana e AEE, ou ordene por lotação e alunos.',
+    ),
+    PassoAjuda(
       alvo: 'rotas',
       titulo: 'Linhas e Veículos',
       texto: 'Selecione uma rota para carregar seu trajeto no mapa, equipe responsável '
@@ -44,23 +50,58 @@ class TransporteEscolarTela extends ConsumerStatefulWidget {
 class _TransporteEscolarTelaState extends ConsumerState<TransporteEscolarTela> {
   final MapController _mapController = MapController();
   RotaTransporte? _rotaSelecionada;
-  String _filtroTipo = 'todas';
+  int _rapidoAtual = 0;
   String _busca = '';
+  String _ordenacao = 'Código / Linha';
+  Map<String, Set<String>> _multi = {};
+
+  final rapidos = const [
+    FiltroRapido('Todas as rotas'),
+    FiltroRapido('Zona Rural'),
+    FiltroRapido('Rotas Urbanas'),
+    FiltroRapido('Inclusiva AEE'),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final rotas = ref.watch(rotasTransporteProvider);
 
+    final statusFiltro = _multi['Status Operacional'] ?? const <String>{};
+    final tipoFiltro = _multi['Tipo de Rota'] ?? const <String>{};
+
     final rotasFiltradas = rotas.where((r) {
-      if (_filtroTipo == 'rural' && !r.zonaRural) return false;
-      if (_filtroTipo == 'urbana' && (r.zonaRural || r.id == 'r3')) return false;
-      if (_filtroTipo == 'inclusiva' && r.id != 'r3') return false;
+      if (_rapidoAtual == 1 && !r.zonaRural) return false;
+      if (_rapidoAtual == 2 && (r.zonaRural || r.id == 'r3')) return false;
+      if (_rapidoAtual == 3 && r.id != 'r3') return false;
+
+      if (statusFiltro.isNotEmpty && !statusFiltro.contains(r.veiculo.status.rotulo)) return false;
+      if (tipoFiltro.isNotEmpty) {
+        final tipo = r.id == 'r3' ? 'Inclusiva AEE' : (r.zonaRural ? 'Zona Rural' : 'Rotas Urbanas');
+        if (!tipoFiltro.contains(tipo)) return false;
+      }
+
       if (_busca.isNotEmpty) {
         final q = _busca.toLowerCase();
-        return r.nome.toLowerCase().contains(q) || r.codigo.toLowerCase().contains(q) || r.veiculo.motorista.toLowerCase().contains(q);
+        return r.nome.toLowerCase().contains(q) ||
+            r.codigo.toLowerCase().contains(q) ||
+            r.veiculo.motorista.toLowerCase().contains(q) ||
+            r.veiculo.prefixo.toLowerCase().contains(q);
       }
       return true;
     }).toList();
+
+    // Ordenação dinâmica
+    switch (_ordenacao) {
+      case 'Nome da rota (A-Z)':
+        rotasFiltradas.sort((a, b) => a.nome.compareTo(b.nome));
+      case 'Maior lotação (%)':
+        rotasFiltradas.sort((a, b) => b.taxaOcupacao.compareTo(a.taxaOcupacao));
+      case 'Mais alunos':
+        rotasFiltradas.sort((a, b) => b.totalAlunosEsperados.compareTo(a.totalAlunosEsperados));
+      case 'Código / Linha':
+      default:
+        rotasFiltradas.sort((a, b) => a.codigo.compareTo(b.codigo));
+    }
 
     final rotaAtiva = _rotaSelecionada ?? (rotasFiltradas.isNotEmpty ? rotasFiltradas.first : rotas.first);
     final totalAlunos = rotas.fold<int>(0, (acc, r) => acc + r.totalAlunosEsperados);
@@ -72,11 +113,7 @@ class _TransporteEscolarTelaState extends ConsumerState<TransporteEscolarTela> {
       passos: TransporteEscolarTela.passos,
       acoes: [
         OutlinedButton.icon(
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Exportação oficial da escala do transporte gerada.')),
-            );
-          },
+          onPressed: () => _exportarTransporte(context, rotasFiltradas, formato: 'PDF'),
           icon: const Icon(Icons.print_outlined, size: 18),
           label: const Text('Escala Oficial'),
         ),
@@ -120,33 +157,32 @@ class _TransporteEscolarTelaState extends ConsumerState<TransporteEscolarTela> {
         ),
         const SizedBox(height: Espaco.m),
 
-        // Barra de Filtros Rápidos e Busca
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                initialValue: _busca,
-                decoration: const InputDecoration(
-                  isDense: true,
-                  hintText: 'Buscar rota, motorista ou prefixo...',
-                  prefixIcon: Icon(Icons.search_rounded, size: 20),
-                  border: OutlineInputBorder(),
-                ),
-                onChanged: (v) => setState(() => _busca = v),
-              ),
-            ),
-            const SizedBox(width: Espaco.m),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'todas', label: Text('Todas')),
-                ButtonSegment(value: 'rural', label: Text('Rural')),
-                ButtonSegment(value: 'urbana', label: Text('Urbana')),
-                ButtonSegment(value: 'inclusiva', label: Text('AEE')),
-              ],
-              selected: {_filtroTipo},
-              onSelectionChanged: (set) => setState(() => _filtroTipo = set.first),
-            ),
-          ],
+        // Barra de Filtros Oficial da Plataforma (busca, chips rápidos, multifiltro e exportação)
+        AlvoAjuda(
+          id: 'filtros',
+          child: BarraFiltros(
+            dica: 'Buscar rota, motorista ou prefixo...',
+            aoBuscar: (v) => setState(() => _busca = v),
+            rapidos: rapidos,
+            rapidoAtual: _rapidoAtual,
+            aoMudarRapido: (i) => setState(() => _rapidoAtual = i),
+            grupos: const [
+              GrupoFiltro('Status Operacional', ['Em trânsito', 'Embarcando', 'Na escola', 'Concluída']),
+              GrupoFiltro('Tipo de Rota', ['Zona Rural', 'Rotas Urbanas', 'Inclusiva AEE']),
+            ],
+            selecionados: _multi,
+            aoMudarSelecionados: (m) => setState(() => _multi = m),
+            opcoesOrdenacao: const [
+              'Código / Linha',
+              'Nome da rota (A-Z)',
+              'Maior lotação (%)',
+              'Mais alunos',
+            ],
+            ordenacaoAtual: _ordenacao,
+            aoMudarOrdenacao: (o) => setState(() => _ordenacao = o),
+            aoExportarExcel: () => _exportarTransporte(context, rotasFiltradas, formato: 'Excel'),
+            aoExportarPdf: () => _exportarTransporte(context, rotasFiltradas, formato: 'PDF'),
+          ),
         ),
         const SizedBox(height: Espaco.m),
 
@@ -157,22 +193,28 @@ class _TransporteEscolarTelaState extends ConsumerState<TransporteEscolarTela> {
 
             final listaRotasWidget = AlvoAjuda(
               id: 'rotas',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final r in rotasFiltradas) ...[
-                    CartaoRotaTransporte(
-                      rota: r,
-                      selecionada: rotaAtiva.id == r.id,
-                      aoTocar: () {
-                        setState(() => _rotaSelecionada = r);
-                        _mapController.move(r.veiculo.coordenadaAtual, 14.2);
-                      },
+              child: rotasFiltradas.isEmpty
+                  ? const EstadoVazio(
+                      titulo: 'Nenhuma rota encontrada',
+                      texto: 'Ajuste a busca ou os filtros para visualizar as linhas de transporte.',
+                      icone: Icons.directions_bus_outlined,
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final r in rotasFiltradas) ...[
+                          CartaoRotaTransporte(
+                            rota: r,
+                            selecionada: rotaAtiva.id == r.id,
+                            aoTocar: () {
+                              setState(() => _rotaSelecionada = r);
+                              _mapController.move(r.veiculo.coordenadaAtual, 14.2);
+                            },
+                          ),
+                          const SizedBox(height: Espaco.p),
+                        ],
+                      ],
                     ),
-                    const SizedBox(height: Espaco.p),
-                  ],
-                ],
-              ),
             );
 
             final painelDetalhesWidget = AlvoAjuda(
@@ -292,6 +334,31 @@ class _TransporteEscolarTelaState extends ConsumerState<TransporteEscolarTela> {
           },
         ),
       ],
+    );
+  }
+
+  void _exportarTransporte(BuildContext context, List<RotaTransporte> lista, {required String formato}) {
+    final colunas = const ['Código', 'Linha', 'Motorista', 'Veículo', 'Tipo', 'Lotação', 'Alunos', 'Status'];
+    final linhas = [
+      for (final r in lista)
+        [
+          r.codigo,
+          r.nome,
+          r.veiculo.motorista,
+          '${r.veiculo.prefixo} (${r.veiculo.placa})',
+          r.zonaRural ? 'Zona Rural' : (r.id == 'r3' ? 'Inclusiva AEE' : 'Urbana'),
+          '${(r.taxaOcupacao * 100).toInt()}%',
+          '${r.alunosEmbarcados}/${r.totalAlunosEsperados}',
+          r.veiculo.status.rotulo,
+        ],
+    ];
+
+    mostrarPreviaExportacaoModal(
+      context,
+      titulo: 'Escala e Itinerários do Transporte Escolar',
+      subtitulo: '${lista.length} linhas de transporte escolar · Formato: $formato',
+      colunas: colunas,
+      linhas: linhas,
     );
   }
 }
