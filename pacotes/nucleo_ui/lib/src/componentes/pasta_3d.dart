@@ -185,16 +185,32 @@ class CartaoPasta3D extends StatelessWidget {
         onTap: aoTocar,
         borderRadius: BorderRadius.circular(Raio.m),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, selecionada ? -5.0 : 0.0, 0),
           padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.p),
           decoration: BoxDecoration(
-            color: selecionada ? cor.principal.withValues(alpha: 0.08) : Cores.superficie,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(Raio.m),
             border: Border.all(
               color: selecionada ? cor.principal : Cores.borda,
               width: selecionada ? 2 : 1,
             ),
-            boxShadow: selecionada ? Sombras.media : Sombras.leve,
+            boxShadow: selecionada
+                ? [
+                    BoxShadow(
+                      color: cor.principal.withValues(alpha: 0.32),
+                      blurRadius: 14,
+                      offset: const Offset(0, 7),
+                      spreadRadius: 1,
+                    ),
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : Sombras.leve,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,38 +221,49 @@ class CartaoPasta3D extends StatelessWidget {
                 children: [
                   IconePasta3D(tamanho: 34, cor: cor),
                   const Spacer(),
-                  if (etiquetaDestaque != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: cor.principal.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(Raio.p),
-                      ),
-                      child: Text(
-                        etiquetaDestaque!,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: cor.escura,
+                  if (selecionada) ...[
+                    AnimatedScale(
+                      scale: selecionada ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.elasticOut,
+                      child: Container(
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          color: cor.principal,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: cor.principal.withValues(alpha: 0.4),
+                              blurRadius: 4,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
                         ),
-                      ),
-                    )
-                  else
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Cores.fundo,
-                        borderRadius: BorderRadius.circular(Raio.p),
-                      ),
-                      child: Text(
-                        '$quantidade doc${quantidade != 1 ? 's' : ''}',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: Cores.textoFraco,
+                        child: const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 13,
                         ),
                       ),
                     ),
+                    const SizedBox(width: Espaco.xs),
+                  ],
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                    decoration: BoxDecoration(
+                      color: selecionada ? cor.principal.withValues(alpha: 0.12) : Cores.fundo,
+                      borderRadius: BorderRadius.circular(Raio.p),
+                    ),
+                    child: Text(
+                      etiquetaDestaque ?? '$quantidade doc${quantidade != 1 ? 's' : ''}',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: selecionada ? cor.escura : Cores.textoFraco,
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: Espaco.xs),

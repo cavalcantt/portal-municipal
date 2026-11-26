@@ -80,17 +80,19 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Pastas 3D com rolagem horizontal fluida
+        // Pastas 3D com rolagem horizontal fluida e respiro para elevação
         SizedBox(
-          height: 98,
+          height: 108,
           child: ListView.separated(
+            padding: const EdgeInsets.only(top: 6, bottom: 6, left: 2, right: 2),
+            clipBehavior: Clip.none,
             scrollDirection: Axis.horizontal,
             itemCount: pastas.length,
             separatorBuilder: (_, _) => const SizedBox(width: Espaco.p),
             itemBuilder: (_, idx) {
               final p = pastas[idx];
               return SizedBox(
-                width: 175,
+                width: 180,
                 child: CartaoPasta3D(
                   titulo: p.titulo,
                   quantidade: p.qtd,
