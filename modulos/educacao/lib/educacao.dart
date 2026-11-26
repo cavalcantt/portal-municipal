@@ -13,6 +13,7 @@ import 'src/telas/documentos_tela.dart';
 import 'src/telas/escolas_tela.dart';
 import 'src/telas/frequencia_tela.dart';
 import 'src/telas/inclusao_tela.dart';
+import 'src/telas/mapa_tela.dart';
 import 'src/telas/painel_tela.dart';
 import 'src/telas/rendimento_tela.dart';
 import 'src/telas/risco_evasao_tela.dart';
@@ -31,6 +32,7 @@ export 'src/telas/calendario_tela.dart' show CalendarioTela;
 export 'src/telas/diario_tela.dart' show DiarioTela;
 export 'src/telas/documentos_tela.dart' show DocumentosTela;
 export 'src/telas/frequencia_tela.dart' show FrequenciaTela;
+export 'src/telas/mapa_tela.dart' show MapaRedeTela;
 export 'src/telas/rendimento_tela.dart' show RendimentoTela;
 export 'src/telas/risco_evasao_tela.dart' show RiscoEvasaoTela;
 
@@ -44,6 +46,13 @@ final moduloEducacao = DefinicaoModulo(
   ),
   grupos: [
     GrupoTelas('Painel', [
+      TelaModulo(
+        caminho: '/educacao/mapa',
+        titulo: 'Mapa da rede',
+        descricao: 'Georreferenciamento de escolas, bairros e evasão',
+        icone: Icons.map_outlined,
+        construir: (_) => const MapaRedeTela(),
+      ),
       TelaModulo(
         caminho: '/educacao/evasao',
         titulo: 'Risco de evasão',

@@ -58,6 +58,13 @@ class PainelEducacaoTela extends ConsumerWidget {
       titulo: '${Formato.saudacao(hoje)}${usuario == null ? '' : ', ${usuario.primeiroNome}'}',
       subtitulo: 'Rede municipal de ensino · ${rede.escolas.length} unidades · atualizado ${Formato.data(hoje)}',
       passos: passos,
+      acoes: [
+        OutlinedButton.icon(
+          onPressed: () => context.go('/educacao/mapa'),
+          icon: const Icon(Icons.map_outlined, size: 18),
+          label: const Text('Mapa da rede'),
+        ),
+      ],
       filhos: [
         AlvoAjuda(
           id: 'indicadores',

@@ -61,6 +61,8 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Ana Paula Ribeiro'));
     await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -250));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Vagas e matrícula').first);
     await tester.pumpAndSettle();
     final antes = tester.widgetList(find.text('Laura Martins Ribeiro')).length;
