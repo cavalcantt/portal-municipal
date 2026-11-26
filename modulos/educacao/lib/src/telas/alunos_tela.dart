@@ -6,6 +6,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/providers.dart';
 import '../dominio/modelos.dart';
 import '../widgets/comum.dart';
+import '../widgets/novo_aluno_modal.dart';
 
 /// Filtros rápidos (no máximo 4). O resto fica no multifiltro.
 enum FiltroAlunos {
@@ -93,6 +94,28 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
       titulo: 'Alunos',
       subtitulo: '${Formato.inteiro(lista.length)} de ${Formato.inteiro(rede.totalAlunos)} alunos',
       passos: AlunosTela.passos,
+      acoes: [
+        FilledButton.icon(
+          onPressed: () async {
+            final novo = await novoAlunoModal(
+              context,
+              escolas: rede.escolas,
+              turmas: rede.turmas,
+              hoje: rede.hoje,
+            );
+            if (novo != null) {
+              ref.read(redeProvider.notifier).adicionarAluno(novo);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Aluno ${novo.nome} cadastrado com sucesso.')),
+                );
+              }
+            }
+          },
+          icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+          label: const Text('Novo aluno'),
+        ),
+      ],
       filhos: [
         AlvoAjuda(
           id: 'filtros',

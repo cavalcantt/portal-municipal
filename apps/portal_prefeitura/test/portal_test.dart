@@ -52,6 +52,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Ana Paula Ribeiro'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Saúde'), 100, scrollable: find.byType(Scrollable).first);
     expect(find.text('Saúde'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
   });

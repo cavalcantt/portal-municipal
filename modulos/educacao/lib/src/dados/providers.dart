@@ -8,7 +8,22 @@ import 'demo.dart';
 
 /// A rede da cidade. Hoje vem da demonstração; com o banco, este provider
 /// passa a ler do Supabase do município e nenhuma tela muda.
-final redeProvider = Provider<RedeEducacao>((ref) => redeDemonstracao(ref.watch(hojeProvider)));
+final redeProvider = NotifierProvider<RedeNotifier, RedeEducacao>(RedeNotifier.new);
+
+class RedeNotifier extends Notifier<RedeEducacao> {
+  @override
+  RedeEducacao build() => redeDemonstracao(ref.watch(hojeProvider));
+
+  /// Adiciona um novo aluno matriculado na rede.
+  void adicionarAluno(Aluno aluno) {
+    state = RedeEducacao(
+      escolas: state.escolas,
+      turmas: state.turmas,
+      alunos: [...state.alunos, aluno],
+      hoje: state.hoje,
+    );
+  }
+}
 
 /// Fila de pedidos de vaga (creche e pré-escola).
 final filaVagasProvider = NotifierProvider<FilaVagasNotifier, List<PedidoVaga>>(FilaVagasNotifier.new);
