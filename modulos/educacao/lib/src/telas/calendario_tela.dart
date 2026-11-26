@@ -42,6 +42,7 @@ class CalendarioTela extends ConsumerStatefulWidget {
 class _CalendarioTelaState extends ConsumerState<CalendarioTela> {
   String _busca = '';
   int _rapido = 0;
+  String _ordenacao = 'Data (cronológica)';
   Map<String, Set<String>> _multi = {};
   CalendarioEscolar? _calendarioMemoria;
 
@@ -64,9 +65,26 @@ class _CalendarioTelaState extends ConsumerState<CalendarioTela> {
       for (final e in cal.eventos)
         if (rapidos[_rapido].filtro(e) &&
             (soBimestres.isEmpty || (e.bimestre != null && soBimestres.contains('${e.bimestre}º Bimestre'))) &&
-            (busca.isEmpty || e.titulo.toLowerCase().contains(busca) || e.tipo.rotulo.toLowerCase().contains(busca)))
+            (busca.isEmpty ||
+                e.titulo.toLowerCase().contains(busca) ||
+                e.codigo.toLowerCase().contains(busca) ||
+                e.tipo.rotulo.toLowerCase().contains(busca)))
           e,
-    ]..sort((a, b) => a.data.compareTo(b.data));
+    ];
+
+    switch (_ordenacao) {
+      case 'Data (inversa)':
+        filtrados.sort((a, b) => b.data.compareTo(a.data));
+      case 'Título (A-Z)':
+        filtrados.sort((a, b) => a.titulo.compareTo(b.titulo));
+      case 'Classificação':
+        filtrados.sort((a, b) => a.tipo.rotulo.compareTo(b.tipo.rotulo));
+      case 'Código':
+        filtrados.sort((a, b) => a.codigo.compareTo(b.codigo));
+      case 'Data (cronológica)':
+      default:
+        filtrados.sort((a, b) => a.data.compareTo(b.data));
+    }
 
     return TelaPadrao(
       titulo: 'Calendário letivo',
@@ -138,7 +156,7 @@ class _CalendarioTelaState extends ConsumerState<CalendarioTela> {
         AlvoAjuda(
           id: 'filtros',
           child: BarraFiltros(
-            dica: 'Buscar feriado, dia letivo ou planejamento',
+            dica: 'Buscar por código, feriado, dia letivo ou planejamento',
             aoBuscar: (v) => setState(() => _busca = v),
             hoje: rede.hoje,
             rapidos: [for (final r in rapidos) FiltroRapido(r.rotulo)],
@@ -149,6 +167,17 @@ class _CalendarioTelaState extends ConsumerState<CalendarioTela> {
             ],
             selecionados: _multi,
             aoMudarSelecionados: (m) => setState(() => _multi = m),
+            opcoesOrdenacao: const [
+              'Data (cronológica)',
+              'Data (inversa)',
+              'Título (A-Z)',
+              'Classificação',
+              'Código',
+            ],
+            ordenacaoAtual: _ordenacao,
+            aoMudarOrdenacao: (o) => setState(() => _ordenacao = o),
+            aoExportarExcel: () => _exportarCalendario(context, filtrados, cal, formato: 'Excel (CSV)'),
+            aoExportarPdf: () => _exportarCalendario(context, filtrados, cal, formato: 'PDF'),
           ),
         ),
         AlvoAjuda(
@@ -172,7 +201,7 @@ class _CalendarioTelaState extends ConsumerState<CalendarioTela> {
                   color: e.tipo.cor,
                 ),
               ),
-              titulo: e.titulo,
+              titulo: '${e.codigo} · ${e.titulo}',
               subtitulo: '${Formato.data(e.data)}${e.bimestre != null ? ' · ${e.bimestre}º Bimestre' : ''}',
               etiquetas: [
                 Etiqueta(e.tipo.rotulo, cor: e.tipo.cor),
@@ -186,6 +215,49 @@ class _CalendarioTelaState extends ConsumerState<CalendarioTela> {
           ),
         ),
       ],
+    );
+  }
+
+  void _exportarCalendario(
+    BuildContext context,
+    List<EventoCalendario> lista,
+    CalendarioEscolar cal, {
+    required String formato,
+  }) {
+    mostrarPreviaExportacaoModal(
+      context,
+      titulo: 'Calendário Letivo Oficial',
+      subtitulo: 'Ano Letivo ${cal.ano} (${lista.length} eventos) · Formato: $formato',
+      colunas: const [
+        'Código',
+        'Data',
+        'Título / Atividade',
+        'Classificação',
+        'Bimestre',
+        'Conta p/ LDB',
+      ],
+      linhas: [
+        for (final e in lista)
+          [
+            e.codigo,
+            Formato.data(e.data),
+            e.titulo,
+            e.tipo.rotulo,
+            e.bimestre != null ? '${e.bimestre}º Bimestre' : '—',
+            e.tipo == TipoEventoCalendario.diaLetivo ? 'Sim' : 'Não',
+          ],
+      ],
+      leituraResumo: 'Total de ${cal.totalDiasLetivos} dias letivos computados. Status LDB: ${cal.cumpreMetaLegal ? 'Conforme (>= 200 dias)' : 'Abaixo do mínimo legal'}.',
+      aoBaixarExcel: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Planilha Excel do Calendário Letivo gerada com sucesso.')),
+        );
+      },
+      aoBaixarPdf: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Documento PDF do Calendário Letivo baixado com sucesso.')),
+        );
+      },
     );
   }
 

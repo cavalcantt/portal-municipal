@@ -43,6 +43,9 @@ class DiarioAula {
   final String? tarefaCasa;
   final String? ocorrencias;
   final bool pendenteSupervisao;
+
+  /// Código identificador do lançamento da aula.
+  String get codigo => 'AULA-${id.toUpperCase().replaceAll('D-', '')}';
 }
 
 /// Registro de avaliação do aluno na disciplina.

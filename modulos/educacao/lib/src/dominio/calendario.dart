@@ -31,6 +31,12 @@ class EventoCalendario {
   final String titulo;
   final TipoEventoCalendario tipo;
   final int? bimestre;
+
+  /// Código único do evento no calendário escolar.
+  String get codigo {
+    final digits = id.replaceAll(RegExp(r'[^0-9]'), '');
+    return digits.isNotEmpty ? 'CAL-${digits.padLeft(4, '0')}' : 'CAL-${id.toUpperCase()}';
+  }
 }
 
 /// Calendário anual da rede municipal com contagem dos 200 dias.

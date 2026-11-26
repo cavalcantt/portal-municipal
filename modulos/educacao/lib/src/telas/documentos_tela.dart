@@ -5,6 +5,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/providers.dart';
 import '../dominio/documento.dart';
 import '../dominio/modelos.dart';
+import '../dominio/rede.dart';
 import '../widgets/comum.dart';
 import '../widgets/previa_documento_modal.dart';
 
@@ -45,6 +46,7 @@ class DocumentosTela extends ConsumerStatefulWidget {
 class _DocumentosTelaState extends ConsumerState<DocumentosTela> {
   String _busca = '';
   int _rapido = 0;
+  String _ordenacao = 'Nome (A-Z)';
   Map<String, Set<String>> _multi = {};
 
   @override
@@ -68,10 +70,25 @@ class _DocumentosTelaState extends ConsumerState<DocumentosTela> {
             (soEscolas.isEmpty || soEscolas.contains(rede.escola(a.escolaId).nome)) &&
             (busca.isEmpty ||
                 a.nome.toLowerCase().contains(busca) ||
+                a.codigo.toLowerCase().contains(busca) ||
                 a.responsavel.toLowerCase().contains(busca) ||
                 rede.escola(a.escolaId).nome.toLowerCase().contains(busca)))
           a,
     ];
+
+    switch (_ordenacao) {
+      case 'Nome (Z-A)':
+        filtrados.sort((a, b) => b.nome.compareTo(a.nome));
+      case 'Código (RA)':
+        filtrados.sort((a, b) => a.codigo.compareTo(b.codigo));
+      case 'Data de nascimento':
+        filtrados.sort((a, b) => b.nascimento.compareTo(a.nascimento));
+      case 'Frequência':
+        filtrados.sort((a, b) => b.frequencia.compareTo(a.frequencia));
+      case 'Nome (A-Z)':
+      default:
+        filtrados.sort((a, b) => a.nome.compareTo(b.nome));
+    }
 
     return TelaPadrao(
       titulo: 'Documentos escolares',
@@ -116,7 +133,7 @@ class _DocumentosTelaState extends ConsumerState<DocumentosTela> {
         AlvoAjuda(
           id: 'filtros',
           child: BarraFiltros(
-            dica: 'Buscar aluno, responsável ou escola',
+            dica: 'Buscar aluno pelo código (RA), nome ou escola',
             aoBuscar: (v) => setState(() => _busca = v),
             hoje: rede.hoje,
             rapidos: [for (final r in rapidos) FiltroRapido(r.rotulo)],
@@ -125,6 +142,17 @@ class _DocumentosTelaState extends ConsumerState<DocumentosTela> {
             grupos: [GrupoFiltro('Escola', escolas)],
             selecionados: _multi,
             aoMudarSelecionados: (m) => setState(() => _multi = m),
+            opcoesOrdenacao: const [
+              'Nome (A-Z)',
+              'Nome (Z-A)',
+              'Código (RA)',
+              'Data de nascimento',
+              'Frequência',
+            ],
+            ordenacaoAtual: _ordenacao,
+            aoMudarOrdenacao: (o) => setState(() => _ordenacao = o),
+            aoExportarExcel: () => _exportarDocumentos(context, filtrados, rede, formato: 'Excel (CSV)'),
+            aoExportarPdf: () => _exportarDocumentos(context, filtrados, rede, formato: 'PDF'),
           ),
         ),
         AlvoAjuda(
@@ -138,7 +166,7 @@ class _DocumentosTelaState extends ConsumerState<DocumentosTela> {
             ),
             cartao: (a) => CartaoItem(
               inicio: Iniciais(a.nome),
-              titulo: a.nome,
+              titulo: '${a.codigo} · ${a.nome}',
               subtitulo: '${rede.turma(a.turmaId).nome} · ${rede.escola(a.escolaId).nome} · Resp.: ${a.responsavel}',
               etiquetas: [
                 Etiqueta('Frequência: ${Formato.porcento(a.frequencia)}', cor: corFrequencia(a.frequencia)),
@@ -185,6 +213,57 @@ class _DocumentosTelaState extends ConsumerState<DocumentosTela> {
           ),
         ),
       ],
+    );
+  }
+
+  void _exportarDocumentos(
+    BuildContext context,
+    List<Aluno> lista,
+    RedeEducacao rede, {
+    required String formato,
+  }) {
+    final infantil = lista.where((a) => a.media == null).length;
+    final fundamental = lista.length - infantil;
+    mostrarPreviaExportacaoModal(
+      context,
+      titulo: 'Documentos Escolares - Registros de Alunos',
+      subtitulo: 'Alunos aptos para expedição de declarações (${lista.length} registros) · Formato: $formato',
+      colunas: const [
+        'Código (RA)',
+        'Aluno',
+        'Nascimento',
+        'Turma',
+        'Escola',
+        'Responsável',
+        'Frequência',
+        'Bolsa Família',
+        'Transporte',
+      ],
+      linhas: [
+        for (final a in lista)
+          [
+            a.codigo,
+            a.nome,
+            Formato.data(a.nascimento),
+            rede.turma(a.turmaId).nome,
+            rede.escola(a.escolaId).nome,
+            a.responsavel,
+            Formato.porcento(a.frequencia),
+            a.bolsaFamilia ? 'Sim' : 'Não',
+            a.transporte ? 'Sim' : 'Não',
+          ],
+      ],
+      leituraResumo: 'Total de $infantil alunos na Educação Infantil e $fundamental no Ensino Fundamental aptos à emissão.',
+      aoBaixarExcel: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Planilha Excel de Documentos Escolares gerada com sucesso.')),
+        );
+      },
+      aoBaixarPdf: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Relatório PDF de Documentos Escolares baixado com sucesso.')),
+        );
+      },
     );
   }
 }

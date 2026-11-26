@@ -65,6 +65,11 @@ class BarraFiltros extends StatefulWidget {
     this.grupos = const [],
     this.selecionados = const {},
     this.aoMudarSelecionados,
+    this.opcoesOrdenacao = const [],
+    this.ordenacaoAtual,
+    this.aoMudarOrdenacao,
+    this.aoExportarExcel,
+    this.aoExportarPdf,
   }) : assert(rapidos.length <= 4, 'No máximo 4 filtros rápidos: o resto vai no multifiltro');
 
   final ValueChanged<String> aoBuscar;
@@ -83,6 +88,15 @@ class BarraFiltros extends StatefulWidget {
   /// Seleção do multifiltro: título do grupo → opções marcadas.
   final Map<String, Set<String>> selecionados;
   final ValueChanged<Map<String, Set<String>>>? aoMudarSelecionados;
+
+  /// Opções de ordenação customizáveis (ex.: 'Nome (A-Z)', 'Data recente', 'Código').
+  final List<String> opcoesOrdenacao;
+  final String? ordenacaoAtual;
+  final ValueChanged<String>? aoMudarOrdenacao;
+
+  /// Callbacks para exportação de dados.
+  final VoidCallback? aoExportarExcel;
+  final VoidCallback? aoExportarPdf;
 
   @override
   State<BarraFiltros> createState() => _BarraFiltrosState();
@@ -165,6 +179,19 @@ class _BarraFiltrosState extends State<BarraFiltros> {
                     ativo: _marcados > 0,
                     onTap: () => _abrirMultifiltro(context),
                   ),
+                if (widget.opcoesOrdenacao.isNotEmpty)
+                  BotaoFiltro(
+                    icone: Icons.sort_rounded,
+                    rotulo: widget.ordenacaoAtual == null ? 'Ordenar' : 'Ordem: ${widget.ordenacaoAtual}',
+                    ativo: widget.ordenacaoAtual != null,
+                    onTap: () => _escolherOrdenacao(context),
+                  ),
+                if (widget.aoExportarExcel != null || widget.aoExportarPdf != null)
+                  BotaoFiltro(
+                    icone: Icons.file_download_outlined,
+                    rotulo: 'Exportar',
+                    onTap: () => _mostrarMenuExportar(context),
+                  ),
               ],
             ),
             if (widget.rapidos.isNotEmpty) ...[
@@ -246,6 +273,68 @@ class _BarraFiltrosState extends State<BarraFiltros> {
           child: const Text('Aplicar'),
         ),
       ],
+    );
+  }
+
+  Future<void> _escolherOrdenacao(BuildContext context) async {
+    await mostrarModal<void>(
+      context,
+      titulo: 'Ordenar dados',
+      subtitulo: 'Escolha a ordem desejada para os registros exibidos.',
+      conteudo: (ctx) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final opc in widget.opcoesOrdenacao)
+            ListTile(
+              title: Text(opc),
+              trailing: widget.ordenacaoAtual == opc
+                  ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary)
+                  : null,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
+              onTap: () {
+                widget.aoMudarOrdenacao?.call(opc);
+                Navigator.of(ctx).pop();
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _mostrarMenuExportar(BuildContext context) async {
+    await mostrarModal<void>(
+      context,
+      titulo: 'Exportar dados',
+      subtitulo: 'Selecione o formato desejado para transporte ou impressão.',
+      conteudo: (ctx) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.aoExportarExcel != null)
+            ListTile(
+              leading: const Icon(Icons.table_view_outlined, color: Cores.sucesso),
+              title: const Text('Exportar para Excel (CSV)'),
+              subtitle: const Text('Planilha com todos os registros filtrados'),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                widget.aoExportarExcel!();
+              },
+            ),
+          if (widget.aoExportarPdf != null) ...[
+            const SizedBox(height: Espaco.p),
+            ListTile(
+              leading: const Icon(Icons.picture_as_pdf_outlined, color: Cores.perigo),
+              title: const Text('Exportar para PDF / Imprimir'),
+              subtitle: const Text('Documento oficial formatado com prévia'),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                widget.aoExportarPdf!();
+              },
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -49,6 +49,7 @@ class _DiarioTelaState extends ConsumerState<DiarioTela> {
   Map<String, Set<String>> _multi = {};
   List<DiarioAula>? _diariosMemoria;
   String? _turmaNotasId;
+  String _ordenacao = 'Data mais recente';
 
   @override
   Widget build(BuildContext context) {
@@ -75,10 +76,25 @@ class _DiarioTelaState extends ConsumerState<DiarioTela> {
             (soEscolas.isEmpty || soEscolas.contains(rede.escola(d.escolaId).nome)) &&
             (busca.isEmpty ||
                 d.conteudo.toLowerCase().contains(busca) ||
+                d.codigo.toLowerCase().contains(busca) ||
                 d.professor.toLowerCase().contains(busca) ||
                 d.disciplina.nome.toLowerCase().contains(busca)))
           d,
     ];
+
+    switch (_ordenacao) {
+      case 'Data mais antiga':
+        filtrados.sort((a, b) => a.data.compareTo(b.data));
+      case 'Disciplina (A-Z)':
+        filtrados.sort((a, b) => a.disciplina.nome.compareTo(b.disciplina.nome));
+      case 'Professor (A-Z)':
+        filtrados.sort((a, b) => a.professor.compareTo(b.professor));
+      case 'Código':
+        filtrados.sort((a, b) => a.codigo.compareTo(b.codigo));
+      case 'Data mais recente':
+      default:
+        filtrados.sort((a, b) => b.data.compareTo(a.data));
+    }
 
     final turmaSelecionada = rede.turmas.firstWhere(
       (tm) => tm.id == (_turmaNotasId ?? rede.turmas.first.id),
@@ -151,6 +167,17 @@ class _DiarioTelaState extends ConsumerState<DiarioTela> {
               grupos: [GrupoFiltro('Escola', escolas)],
               selecionados: _multi,
               aoMudarSelecionados: (m) => setState(() => _multi = m),
+              opcoesOrdenacao: const [
+                'Data mais recente',
+                'Data mais antiga',
+                'Disciplina (A-Z)',
+                'Professor (A-Z)',
+                'Código',
+              ],
+              ordenacaoAtual: _ordenacao,
+              aoMudarOrdenacao: (o) => setState(() => _ordenacao = o),
+              aoExportarExcel: () => _exportarDiarios(context, filtrados, rede, formato: 'Excel (CSV)'),
+              aoExportarPdf: () => _exportarDiarios(context, filtrados, rede, formato: 'PDF'),
             ),
           ),
           AlvoAjuda(
@@ -168,7 +195,7 @@ class _DiarioTelaState extends ConsumerState<DiarioTela> {
                   backgroundColor: Cores.primariaSuave,
                   child: Icon(Icons.menu_book_rounded, color: Cores.primaria, size: 20),
                 ),
-                titulo: '${d.disciplina.nome} · ${rede.turma(d.turmaId).nome}',
+                titulo: '${d.codigo} · ${d.disciplina.nome} · ${rede.turma(d.turmaId).nome}',
                 subtitulo: '${rede.escola(d.escolaId).nome} · Prof.: ${d.professor} · ${Formato.data(d.data)}',
                 alerta: d.pendenteSupervisao
                     ? (texto: 'Pendente supervisão', cor: Cores.alerta)
@@ -254,6 +281,55 @@ class _DiarioTelaState extends ConsumerState<DiarioTela> {
           ),
         ],
       ],
+    );
+  }
+
+  void _exportarDiarios(
+    BuildContext context,
+    List<DiarioAula> lista,
+    RedeEducacao rede, {
+    required String formato,
+  }) {
+    final pendentes = lista.where((d) => d.pendenteSupervisao).length;
+    final validadas = lista.length - pendentes;
+    mostrarPreviaExportacaoModal(
+      context,
+      titulo: 'Diário de Classe - Conteúdos e Aulas',
+      subtitulo: 'Aulas e registros pedagógicos (${lista.length} registros) · Formato: $formato',
+      colunas: const [
+        'Código',
+        'Data',
+        'Disciplina',
+        'Turma',
+        'Escola',
+        'Professor',
+        'Supervisão',
+        'Conteúdo',
+      ],
+      linhas: [
+        for (final d in lista)
+          [
+            d.codigo,
+            Formato.data(d.data),
+            d.disciplina.nome,
+            rede.turma(d.turmaId).nome,
+            rede.escola(d.escolaId).nome,
+            d.professor,
+            d.pendenteSupervisao ? 'Pendente' : 'Validado',
+            d.conteudo,
+          ],
+      ],
+      leituraResumo: 'Total de $validadas aulas validadas e $pendentes aguardando visto da supervisão.',
+      aoBaixarExcel: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Planilha Excel do Diário de Classe gerada com sucesso.')),
+        );
+      },
+      aoBaixarPdf: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Relatório PDF do Diário de Classe baixado com sucesso.')),
+        );
+      },
     );
   }
 

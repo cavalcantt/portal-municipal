@@ -5,6 +5,7 @@ library;
 export 'src/ajuda/ajuda.dart';
 export 'src/componentes/cartao_item.dart';
 export 'src/componentes/cartoes.dart';
+export 'src/componentes/exportacao.dart';
 export 'src/componentes/filtros.dart';
 export 'src/componentes/graficos.dart';
 export 'src/componentes/modal.dart';

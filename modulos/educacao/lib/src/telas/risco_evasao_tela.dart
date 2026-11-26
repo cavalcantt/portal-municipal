@@ -46,6 +46,7 @@ class RiscoEvasaoTela extends ConsumerStatefulWidget {
 class _RiscoEvasaoTelaState extends ConsumerState<RiscoEvasaoTela> {
   String _busca = '';
   int _rapido = 0;
+  String _ordenacao = 'Maior risco (crítico primeiro)';
   Map<String, Set<String>> _multi = {};
 
   @override
@@ -82,10 +83,25 @@ class _RiscoEvasaoTelaState extends ConsumerState<RiscoEvasaoTela> {
             (soEtapas.isEmpty || soEtapas.contains(r.statusBuscaAtiva.rotulo)) &&
             (busca.isEmpty ||
                 r.aluno.nome.toLowerCase().contains(busca) ||
+                r.aluno.codigo.toLowerCase().contains(busca) ||
                 r.aluno.responsavel.toLowerCase().contains(busca) ||
                 r.escola.nome.toLowerCase().contains(busca)))
           r,
     ];
+
+    switch (_ordenacao) {
+      case 'Menor risco':
+        filtrados.sort((a, b) => a.pontuacao.compareTo(b.pontuacao));
+      case 'Nome (A-Z)':
+        filtrados.sort((a, b) => a.aluno.nome.compareTo(b.aluno.nome));
+      case 'Código (RA)':
+        filtrados.sort((a, b) => a.aluno.codigo.compareTo(b.aluno.codigo));
+      case 'Frequência (menor primeiro)':
+        filtrados.sort((a, b) => a.aluno.frequencia.compareTo(b.aluno.frequencia));
+      case 'Maior risco (crítico primeiro)':
+      default:
+        filtrados.sort((a, b) => b.pontuacao.compareTo(a.pontuacao));
+    }
 
     return TelaPadrao(
       titulo: 'Risco de evasão',
@@ -130,7 +146,7 @@ class _RiscoEvasaoTelaState extends ConsumerState<RiscoEvasaoTela> {
         AlvoAjuda(
           id: 'filtros',
           child: BarraFiltros(
-            dica: 'Buscar aluno, responsável ou escola',
+            dica: 'Buscar por código (RA), aluno, responsável ou escola',
             aoBuscar: (v) => setState(() => _busca = v),
             hoje: rede.hoje,
             rapidos: [for (final r in rapidos) FiltroRapido(r.rotulo)],
@@ -142,6 +158,17 @@ class _RiscoEvasaoTelaState extends ConsumerState<RiscoEvasaoTela> {
             ],
             selecionados: _multi,
             aoMudarSelecionados: (m) => setState(() => _multi = m),
+            opcoesOrdenacao: const [
+              'Maior risco (crítico primeiro)',
+              'Menor risco',
+              'Nome (A-Z)',
+              'Código (RA)',
+              'Frequência (menor primeiro)',
+            ],
+            ordenacaoAtual: _ordenacao,
+            aoMudarOrdenacao: (o) => setState(() => _ordenacao = o),
+            aoExportarExcel: () => _exportarRisco(context, filtrados, formato: 'Excel (CSV)'),
+            aoExportarPdf: () => _exportarRisco(context, filtrados, formato: 'PDF'),
           ),
         ),
         AlvoAjuda(
@@ -155,7 +182,7 @@ class _RiscoEvasaoTelaState extends ConsumerState<RiscoEvasaoTela> {
             ),
             cartao: (r) => CartaoItem(
               inicio: Iniciais(r.aluno.nome, cor: r.nivel.cor),
-              titulo: r.aluno.nome,
+              titulo: '${r.aluno.codigo} · ${r.aluno.nome}',
               subtitulo: '${r.turma.nome} · ${r.escola.nome} · Resp.: ${r.aluno.responsavel}',
               alerta: switch (r.nivel) {
                 NivelRisco.critico => (texto: 'Risco crítico (${r.pontuacao}/100)', cor: Cores.perigo),
@@ -228,6 +255,58 @@ class _RiscoEvasaoTelaState extends ConsumerState<RiscoEvasaoTela> {
           ),
         ),
       ],
+    );
+  }
+
+  void _exportarRisco(
+    BuildContext context,
+    List<RiscoAluno> lista, {
+    required String formato,
+  }) {
+    final criticos = lista.where((r) => r.nivel == NivelRisco.critico).length;
+    final bolsa = lista.where((r) => r.aluno.bolsaFamilia && r.nivel != NivelRisco.baixo).length;
+    mostrarPreviaExportacaoModal(
+      context,
+      titulo: 'Monitoramento de Risco de Evasão e Busca Ativa',
+      subtitulo: 'Lista nominal de alunos acompanhados (${lista.length} registros) · Formato: $formato',
+      colunas: const [
+        'Código (RA)',
+        'Aluno',
+        'Turma',
+        'Escola',
+        'Pontuação',
+        'Nível de Risco',
+        'Frequência',
+        'Faltas Consec.',
+        'Bolsa Família',
+        'Busca Ativa',
+      ],
+      linhas: [
+        for (final r in lista)
+          [
+            r.aluno.codigo,
+            r.aluno.nome,
+            r.turma.nome,
+            r.escola.nome,
+            '${r.pontuacao}/100',
+            r.nivel.rotulo,
+            Formato.porcento(r.aluno.frequencia),
+            '${r.faltasConsecutivas}',
+            r.aluno.bolsaFamilia ? 'Sim' : 'Não',
+            r.statusBuscaAtiva.rotulo,
+          ],
+      ],
+      leituraResumo: 'Casos em risco crítico: $criticos. Alunos com Bolsa Família em risco de cancelamento: $bolsa.',
+      aoBaixarExcel: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Planilha Excel de Evasão Escolar gerada com sucesso.')),
+        );
+      },
+      aoBaixarPdf: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Relatório PDF de Evasão Escolar baixado com sucesso.')),
+        );
+      },
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/modelos.dart';
+import '../dominio/rede.dart';
 import '../widgets/comum.dart';
 import '../widgets/novo_aluno_modal.dart';
 
@@ -50,6 +51,7 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
   String _busca = '';
   FiltroAlunos? _filtro;
   Map<String, Set<String>> _multi = {};
+  String _ordenacao = 'Nome (A-Z)';
 
   FiltroAlunos get _filtroAtual {
     if (_filtro != null) return _filtro!;
@@ -79,15 +81,35 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
       if (situacao.contains('Recebe Bolsa Família') && !a.bolsaFamilia) return false;
       final semCondicao = a.inclusao == null || !condicoes.contains(a.inclusao!.condicao.rotulo);
       if (condicoes.isNotEmpty && semCondicao) return false;
-      return busca.isEmpty || a.nome.toLowerCase().contains(busca) || a.responsavel.toLowerCase().contains(busca);
+      return busca.isEmpty ||
+          a.nome.toLowerCase().contains(busca) ||
+          a.codigo.toLowerCase().contains(busca) ||
+          a.responsavel.toLowerCase().contains(busca);
     }
 
     final lista = [
       for (final a in rede.alunos)
         if (passa(a)) a,
     ];
-    if (filtro == FiltroAlunos.infrequentes || filtro == FiltroAlunos.bolsa) {
-      lista.sort((a, b) => a.frequencia.compareTo(b.frequencia));
+
+    switch (_ordenacao) {
+      case 'Nome (Z-A)':
+        lista.sort((a, b) => b.nome.compareTo(a.nome));
+      case 'Data de nascimento (mais recente)':
+        lista.sort((a, b) => b.nascimento.compareTo(a.nascimento));
+      case 'Data de nascimento (mais antiga)':
+        lista.sort((a, b) => a.nascimento.compareTo(b.nascimento));
+      case 'Código (RA)':
+        lista.sort((a, b) => a.codigo.compareTo(b.codigo));
+      case 'Frequência':
+        lista.sort((a, b) => a.frequencia.compareTo(b.frequencia));
+      case 'Nome (A-Z)':
+      default:
+        if (filtro == FiltroAlunos.infrequentes || filtro == FiltroAlunos.bolsa) {
+          lista.sort((a, b) => a.frequencia.compareTo(b.frequencia));
+        } else {
+          lista.sort((a, b) => a.nome.compareTo(b.nome));
+        }
     }
     final t = Theme.of(context).textTheme;
     return TelaPadrao(
@@ -143,6 +165,18 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
             ],
             selecionados: _multi,
             aoMudarSelecionados: (m) => setState(() => _multi = m),
+            opcoesOrdenacao: const [
+              'Nome (A-Z)',
+              'Nome (Z-A)',
+              'Data de nascimento (mais recente)',
+              'Data de nascimento (mais antiga)',
+              'Código (RA)',
+              'Frequência',
+            ],
+            ordenacaoAtual: _ordenacao,
+            aoMudarOrdenacao: (o) => setState(() => _ordenacao = o),
+            aoExportarExcel: () => _exportarAlunos(context, lista, rede, formato: 'Excel'),
+            aoExportarPdf: () => _exportarAlunos(context, lista, rede, formato: 'PDF'),
           ),
         ),
         AlvoAjuda(
@@ -156,7 +190,7 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
             ),
             cartao: (a) => CartaoItem(
               inicio: Iniciais(a.nome),
-              titulo: a.nome,
+              titulo: '${a.codigo} · ${a.nome}',
               subtitulo:
                   '${rede.turma(a.turmaId).nome} · ${rede.escola(a.escolaId).nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), '')} · Resp.: ${a.responsavel}',
               alerta: !a.infrequente(hoje)
@@ -238,6 +272,37 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
           ],
         ],
       ),
+    );
+  }
+
+  void _exportarAlunos(BuildContext context, List<Aluno> alunos, RedeEducacao rede, {required String formato}) {
+    mostrarPreviaExportacaoModal(
+      context,
+      titulo: 'Listagem Geral de Alunos',
+      subtitulo: '${alunos.length} alunos selecionados · Formato: $formato',
+      colunas: const ['Código / RA', 'Nome do Aluno', 'Nascimento', 'Escola', 'Turma', 'Responsável', 'Frequência'],
+      linhas: [
+        for (final a in alunos)
+          [
+            a.codigo,
+            a.nome,
+            Formato.data(a.nascimento),
+            rede.escola(a.escolaId).nome,
+            rede.turma(a.turmaId).nome,
+            a.responsavel,
+            Formato.porcento(a.frequencia),
+          ],
+      ],
+      aoBaixarExcel: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Planilha Excel (CSV) gerada com sucesso.')),
+        );
+      },
+      aoBaixarPdf: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Documento PDF enviado para download.')),
+        );
+      },
     );
   }
 }

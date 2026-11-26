@@ -47,6 +47,7 @@ class _FrequenciaTelaState extends ConsumerState<FrequenciaTela> {
   Map<String, Set<String>> _multi = {};
   DateTime? _dataSelecionada;
   List<ResumoFrequenciaTurma>? _resumosMemoria;
+  String _ordenacao = 'Chamadas pendentes primeiro';
 
   @override
   Widget build(BuildContext context) {
@@ -78,10 +79,32 @@ class _FrequenciaTelaState extends ConsumerState<FrequenciaTela> {
             (soEscolas.isEmpty || soEscolas.contains(r.escola.nome)) &&
             (busca.isEmpty ||
                 r.turma.nome.toLowerCase().contains(busca) ||
+                r.turma.codigo.toLowerCase().contains(busca) ||
                 r.turma.professor.toLowerCase().contains(busca) ||
                 r.escola.nome.toLowerCase().contains(busca)))
           r,
     ];
+
+    switch (_ordenacao) {
+      case 'Menor presença (crítica)':
+        filtrados.sort((a, b) => a.taxaPresenca.compareTo(b.taxaPresenca));
+      case 'Maior presença':
+        filtrados.sort((a, b) => b.taxaPresenca.compareTo(a.taxaPresenca));
+      case 'Turma (A-Z)':
+        filtrados.sort((a, b) => a.turma.nome.compareTo(b.turma.nome));
+      case 'Escola (A-Z)':
+        filtrados.sort((a, b) => a.escola.nome.compareTo(b.escola.nome));
+      case 'Código da turma':
+        filtrados.sort((a, b) => a.turma.codigo.compareTo(b.turma.codigo));
+      case 'Chamadas pendentes primeiro':
+      default:
+        filtrados.sort((a, b) {
+          if (a.lancamentoPendente != b.lancamentoPendente) {
+            return a.lancamentoPendente ? -1 : 1;
+          }
+          return a.taxaPresenca.compareTo(b.taxaPresenca);
+        });
+    }
 
     return TelaPadrao(
       titulo: 'Frequência escolar',
@@ -135,6 +158,18 @@ class _FrequenciaTelaState extends ConsumerState<FrequenciaTela> {
             grupos: [GrupoFiltro('Escola', escolas)],
             selecionados: _multi,
             aoMudarSelecionados: (m) => setState(() => _multi = m),
+            opcoesOrdenacao: const [
+              'Chamadas pendentes primeiro',
+              'Menor presença (crítica)',
+              'Maior presença',
+              'Turma (A-Z)',
+              'Escola (A-Z)',
+              'Código da turma',
+            ],
+            ordenacaoAtual: _ordenacao,
+            aoMudarOrdenacao: (o) => setState(() => _ordenacao = o),
+            aoExportarExcel: () => _exportarFrequencia(context, filtrados, data, formato: 'Excel'),
+            aoExportarPdf: () => _exportarFrequencia(context, filtrados, data, formato: 'PDF'),
           ),
         ),
         AlvoAjuda(
@@ -156,7 +191,7 @@ class _FrequenciaTelaState extends ConsumerState<FrequenciaTela> {
                   color: r.lancamentoPendente ? Cores.alerta : Cores.primaria,
                 ),
               ),
-              titulo: '${r.turma.nome} (${r.turma.turno.rotulo})',
+              titulo: '${r.turma.codigo} · ${r.turma.nome} (${r.turma.turno.rotulo})',
               subtitulo: '${r.escola.nome} · Professor(a): ${r.turma.professor} · ${r.totalMatriculados} matriculados',
               alerta: r.lancamentoPendente
                   ? (texto: 'Chamada pendente', cor: Cores.alerta)
@@ -218,6 +253,39 @@ class _FrequenciaTelaState extends ConsumerState<FrequenciaTela> {
           ),
         ),
       ],
+    );
+  }
+
+  void _exportarFrequencia(BuildContext context, List<ResumoFrequenciaTurma> turmas, DateTime data, {required String formato}) {
+    mostrarPreviaExportacaoModal(
+      context,
+      titulo: 'Boletim Diário de Frequência da Rede',
+      subtitulo: 'Data: ${Formato.data(data)} · ${turmas.length} turmas · Formato: $formato',
+      colunas: const ['Código', 'Turma', 'Escola', 'Professor', 'Matriculados', 'Presentes', 'Faltas', 'Taxa Presença', 'Situação'],
+      linhas: [
+        for (final r in turmas)
+          [
+            r.turma.codigo,
+            '${r.turma.nome} (${r.turma.turno.rotulo})',
+            r.escola.nome,
+            r.turma.professor,
+            '${r.totalMatriculados}',
+            '${r.totalPresentes}',
+            '${r.totalFaltas}',
+            Formato.porcento(r.taxaPresenca),
+            r.lancamentoPendente ? 'Pendente' : 'Lançado',
+          ],
+      ],
+      aoBaixarExcel: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Planilha Excel de Frequência gerada com sucesso.')),
+        );
+      },
+      aoBaixarPdf: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Boletim de Frequência baixado em PDF.')),
+        );
+      },
     );
   }
 }
