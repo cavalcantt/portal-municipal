@@ -45,10 +45,17 @@ class ItemGrafico {
 /// Barras horizontais com rótulo à esquerda e valor à direita.
 /// [linhaMeta] desenha um traço de referência (ex.: frequência mínima de 75%).
 class BarrasHorizontais extends StatelessWidget {
-  const BarrasHorizontais({super.key, required this.itens, this.linhaMeta, this.corPadrao = Cores.primaria});
+  const BarrasHorizontais({
+    super.key,
+    required this.itens,
+    this.linhaMeta,
+    this.corPadrao = Cores.primaria,
+    this.larguraRotulo = 130,
+  });
   final List<ItemGrafico> itens;
   final double? linhaMeta;
   final Color corPadrao;
+  final double larguraRotulo;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +68,7 @@ class BarrasHorizontais extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: 220,
+                  width: larguraRotulo,
                   child: Text(item.rotulo, style: t.bodyMedium),
                 ),
                 const SizedBox(width: Espaco.m),
@@ -200,4 +207,155 @@ class _PintorRosca extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorRosca old) => old.progresso != progresso || old.fatias != fatias;
+}
+
+/// Dimensão ou competência avaliada em um gráfico de radar (raio / teia).
+@immutable
+class ItemRadar {
+  const ItemRadar(this.rotulo, this.valor);
+  final String rotulo;
+
+  /// Valor de 0.0 a 1.0 (ou fração da meta).
+  final double valor;
+}
+
+/// Gráfico de teia / radar para comparar múltiplas áreas de desenvolvimento pedagógico.
+class GraficoRadar extends StatelessWidget {
+  const GraficoRadar({
+    super.key,
+    required this.itens,
+    this.tamanho = 230,
+    this.cor = Cores.primaria,
+  });
+
+  final List<ItemRadar> itens;
+  final double tamanho;
+  final Color cor;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return SizedBox.square(
+      dimension: tamanho,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 750),
+        curve: Curves.easeOutCubic,
+        builder: (_, p, _) => CustomPaint(
+          painter: _PintorRadar(itens: itens, cor: cor, progresso: p, textStyle: t.bodySmall ?? const TextStyle(fontSize: 10)),
+        ),
+      ),
+    );
+  }
+}
+
+class _PintorRadar extends CustomPainter {
+  _PintorRadar({
+    required this.itens,
+    required this.cor,
+    required this.progresso,
+    required this.textStyle,
+  });
+
+  final List<ItemRadar> itens;
+  final Color cor;
+  final double progresso;
+  final TextStyle textStyle;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (itens.isEmpty) return;
+    final center = size.center(Offset.zero);
+    final radius = (math.min(size.width, size.height) / 2) - 24;
+    final n = itens.length;
+
+    // Teia concêntrica de referência (25%, 50%, 75%, 100%)
+    for (int step = 1; step <= 4; step++) {
+      final r = radius * (step / 4);
+      final path = Path();
+      for (int i = 0; i < n; i++) {
+        final angle = -math.pi / 2 + (2 * math.pi * i / n);
+        final p = Offset(center.dx + r * math.cos(angle), center.dy + r * math.sin(angle));
+        if (i == 0) {
+          path.moveTo(p.dx, p.dy);
+        } else {
+          path.lineTo(p.dx, p.dy);
+        }
+      }
+      path.close();
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = Cores.borda.withValues(alpha: step == 4 ? .8 : .4)
+          ..strokeWidth = step == 4 ? 1.5 : 1,
+      );
+    }
+
+    // Eixos radiais
+    for (int i = 0; i < n; i++) {
+      final angle = -math.pi / 2 + (2 * math.pi * i / n);
+      final p = Offset(center.dx + radius * math.cos(angle), center.dy + radius * math.sin(angle));
+      canvas.drawLine(
+        center,
+        p,
+        Paint()
+          ..color = Cores.borda.withValues(alpha: .5)
+          ..strokeWidth = 1,
+      );
+
+      // Rótulos externos
+      final labelDist = radius + 14;
+      final labelPos = Offset(center.dx + labelDist * math.cos(angle), center.dy + labelDist * math.sin(angle));
+      final tp = TextPainter(
+        text: TextSpan(text: itens[i].rotulo, style: textStyle.copyWith(fontWeight: FontWeight.w600, color: Cores.texto)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final offset = Offset(labelPos.dx - tp.width / 2, labelPos.dy - tp.height / 2);
+      tp.paint(canvas, offset);
+    }
+
+    // Polígono de dados do aluno
+    final dataPath = Path();
+    final points = <Offset>[];
+    for (int i = 0; i < n; i++) {
+      final angle = -math.pi / 2 + (2 * math.pi * i / n);
+      final val = itens[i].valor.clamp(0.0, 1.0) * progresso;
+      final r = radius * val;
+      final p = Offset(center.dx + r * math.cos(angle), center.dy + r * math.sin(angle));
+      points.add(p);
+      if (i == 0) {
+        dataPath.moveTo(p.dx, p.dy);
+      } else {
+        dataPath.lineTo(p.dx, p.dy);
+      }
+    }
+    dataPath.close();
+
+    // Preenchimento suave e borda
+    canvas.drawPath(
+      dataPath,
+      Paint()
+        ..style = PaintingStyle.fill
+        ..color = cor.withValues(alpha: .25),
+    );
+    canvas.drawPath(
+      dataPath,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..color = cor
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Vértices com marcadores circulares
+    for (final p in points) {
+      canvas.drawCircle(p, 4.5, Paint()..color = cor);
+      canvas.drawCircle(p, 2.5, Paint()..color = Colors.white);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorRadar old) => old.progresso != progresso || old.itens != itens || old.cor != cor;
 }

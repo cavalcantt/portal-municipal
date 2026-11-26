@@ -7,6 +7,7 @@ import '../dados/providers.dart';
 import '../dominio/modelos.dart';
 import '../dominio/rede.dart';
 import '../widgets/comum.dart';
+import '../widgets/ficha_aluno_modal.dart';
 import '../widgets/novo_aluno_modal.dart';
 
 /// Filtros rápidos (no máximo 4). O resto fica no multifiltro.
@@ -226,53 +227,7 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
 
   void _ficha(BuildContext context, Aluno a) {
     final rede = ref.read(redeProvider);
-    final t = Theme.of(context).textTheme;
-    final i = a.inclusao;
-    Widget linha(String r, String v) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: 150, child: Text(r, style: t.bodySmall)),
-          Expanded(child: Text(v, style: t.bodyMedium)),
-        ],
-      ),
-    );
-    mostrarModal<void>(
-      context,
-      titulo: a.nome,
-      subtitulo: '${a.idadeEm(rede.hoje)} anos · ${rede.escola(a.escolaId).nome}',
-      acoes: (context) => [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Fechar'))],
-      conteudo: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          linha('Escola', rede.escola(a.escolaId).nome),
-          linha('Turma', '${rede.turma(a.turmaId).nome} · ${rede.turma(a.turmaId).turno.rotulo}'),
-          linha('Responsável', a.responsavel),
-          linha('Frequência no ano', Formato.porcento(a.frequencia)),
-          if (a.media != null) linha('Média do bimestre', Formato.decimal(a.media!)),
-          linha(
-            'Bolsa Família',
-            a.bolsaFamilia ? 'Sim (mínimo ${Formato.porcento(a.minimoBolsaFamilia(rede.hoje), casas: 0)})' : 'Não',
-          ),
-          linha('Transporte escolar', a.transporte ? 'Sim' : 'Não'),
-          if (i != null) ...[
-            const Divider(height: Espaco.gg),
-            Text('Educação inclusiva', style: t.titleMedium),
-            linha('Condição', '${i.condicao.rotulo}${i.temLaudo ? ' · com laudo' : ' · sem laudo'}'),
-            linha(
-              'PEI',
-              i.temPei ? 'Em andamento · ${Formato.porcento(i.evolucaoPei, casas: 0)} das metas' : 'Ainda não tem',
-            ),
-            linha('Plano da saúde (PTI)', i.ptiSaude ?? 'Não recebido'),
-            linha(
-              'Apoio',
-              [if (i.profissionalApoio) 'Profissional de apoio', if (i.aee) 'AEE'].join(' · ').ifVazio('—'),
-            ),
-          ],
-        ],
-      ),
-    );
+    mostrarFichaAlunoModal(context, aluno: a, rede: rede);
   }
 
   void _exportarAlunos(BuildContext context, List<Aluno> alunos, RedeEducacao rede, {required String formato}) {
@@ -305,8 +260,4 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
       },
     );
   }
-}
-
-extension on String {
-  String ifVazio(String alternativa) => isEmpty ? alternativa : this;
 }
