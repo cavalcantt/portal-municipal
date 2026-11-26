@@ -22,3 +22,7 @@ graphify-out/
 *.p12
 *.jks
 key.properties
+
+# Obsidian: configuracoes pessoais (o resto da pasta .obsidian pode ir no git)
+.obsidian/workspace*
+.obsidian/cache
