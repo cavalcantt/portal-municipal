@@ -4,6 +4,7 @@ Plataforma modular para prefeituras de cidades pequenas: um núcleo comum e mód
 
 - Arquitetura: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md)
 - Escopo da Educação: [`docs/ESCOPO_EDUCACAO.md`](docs/ESCOPO_EDUCACAO.md)
+- Escopo do Protocolo e GED: [`docs/ESCOPO_GED.md`](docs/ESCOPO_GED.md)
 - Regras para quem programa: [`AGENTS.md`](AGENTS.md)
 - Como dividir o trabalho entre IAs: [`docs/COLABORACAO.md`](docs/COLABORACAO.md)
 
