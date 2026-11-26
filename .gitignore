@@ -1,0 +1,24 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+pubspec_overrides.yaml
+
+# Firebase
+.firebase/
+
+# Mapa do código (gerado pelo graphify; refazer com ferramentas/mapa_codigo.sh)
+graphify-out/
+
+# Segredos: nunca no repositório
+.env
+*.env
+*.pfx
+*.p12
+*.jks
+key.properties

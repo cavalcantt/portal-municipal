@@ -1,0 +1,20 @@
+name: educacao
+description: Módulo Educação (EducaIn) — gestão da rede municipal de ensino.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: 3.4.3
+  go_router: 18.0.2
+  nucleo:
+  nucleo_ui:
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

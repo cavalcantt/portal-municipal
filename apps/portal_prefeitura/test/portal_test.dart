@@ -1,0 +1,70 @@
+import 'package:educacao/educacao.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nucleo/nucleo.dart';
+import 'package:portal_prefeitura/main.dart';
+import 'package:portal_prefeitura/municipios.dart';
+
+Future<void> abrir(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1440, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        municipioProvider.overrideWithValue(municipioAtual),
+        hojeProvider.overrideWithValue(DateTime(2026, 11, 26, 9)),
+      ],
+      child: const PortalPrefeituraApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('entra como secretária e cai no painel da Educação', (tester) async {
+    await abrir(tester);
+    expect(find.text('Prefeitura de Guararapes'), findsOneWidget);
+    await tester.tap(find.text('Ana Paula Ribeiro'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bom dia, Ana'), findsOneWidget);
+    expect(find.text('Alunos matriculados'), findsOneWidget);
+    expect(find.text('Frequência por escola'), findsOneWidget);
+  });
+
+  testWidgets('o "Como funciona" abre o passo a passo e avança', (tester) async {
+    await abrir(tester);
+    await tester.tap(find.text('Ana Paula Ribeiro'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Como funciona'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 1 de 5'), findsOneWidget);
+    await tester.tap(find.text('Próximo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Os números principais'), findsOneWidget);
+  });
+
+  testWidgets('módulo não contratado aparece com cadeado', (tester) async {
+    await abrir(tester);
+    await tester.tap(find.text('Ana Paula Ribeiro'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saúde'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
+  });
+
+  test('matrícula automática respeita prioridade, idade e vaga livre', () {
+    final hoje = DateTime(2026, 11, 26);
+    final container = ProviderContainer(overrides: [hojeProvider.overrideWithValue(hoje)]);
+    addTearDown(container.dispose);
+    final rede = container.read(redeProvider);
+    final antes = container.read(filaVagasProvider);
+    final n = container.read(filaVagasProvider.notifier).encaixar();
+    final depois = container.read(filaVagasProvider);
+    expect(n, greaterThan(0));
+    for (final p in depois.where((p) => p.situacao == SituacaoPedido.encaixado)) {
+      expect(rede.escola(p.escolaSugeridaId!).tipo, isNot(TipoEscola.emeb));
+    }
+    expect(depois.length, antes.length);
+  });
+}

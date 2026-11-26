@@ -1,0 +1,16 @@
+name: portal_municipal_workspace
+description: Plataforma municipal modular (núcleo + módulos liberados por contrato).
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+# Monorepo: cada pasta abaixo é um pacote. `flutter pub get` na raiz resolve todos.
+workspace:
+  - pacotes/nucleo
+  - pacotes/nucleo_ui
+  - modulos/educacao
+  - apps/portal_prefeitura
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
