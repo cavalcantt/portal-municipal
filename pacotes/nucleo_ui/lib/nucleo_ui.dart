@@ -9,6 +9,7 @@ export 'src/componentes/filtros.dart';
 export 'src/componentes/graficos.dart';
 export 'src/componentes/modal.dart';
 export 'src/componentes/movimento.dart';
+export 'src/componentes/selecao.dart';
 export 'src/componentes/tabela.dart';
 export 'src/componentes/tela_padrao.dart';
 export 'src/componentes/textos.dart';

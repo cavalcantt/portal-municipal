@@ -67,6 +67,10 @@ abstract final class Medidas {
   /// Largura mínima de todo botão.
   static const botaoLarguraMinima = 120.0;
 
+  /// Altura mínima do cartão de lista: todos do mesmo tamanho (só cresce
+  /// se o texto precisar de mais linhas).
+  static const cartaoLista = 112.0;
+
   /// Modal: fração da tela (largura e altura) e limites.
   static const modalLargura = .56;
   static const modalAltura = .76;

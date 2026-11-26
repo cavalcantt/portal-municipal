@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../tema/tokens.dart';
 import 'modal.dart';
+import 'selecao.dart';
 import 'textos.dart';
 
 /// Período escolhido no filtro.
@@ -29,7 +30,7 @@ class Periodo {
   }
 }
 
-/// Um grupo do multifiltro (ex.: "Escola", com as escolas como opções).
+/// Um campo do multifiltro (ex.: "Escola", com as escolas como opções).
 @immutable
 class GrupoFiltro {
   const GrupoFiltro(this.titulo, this.opcoes);
@@ -46,7 +47,10 @@ class FiltroRapido {
 }
 
 /// Barra de filtros padrão de toda tela com informação: busca (atalho Ctrl+K
-/// ou "/"), período, até 4 filtros rápidos e o multifiltro com pesquisa.
+/// ou "/"), período, até 4 filtros rápidos e o multifiltro.
+///
+/// O multifiltro abre na modal padrão com um campo por grupo (seleção
+/// múltipla com pesquisa, como uma LOV) e o período. Nada de nuvem de tags.
 class BarraFiltros extends StatefulWidget {
   const BarraFiltros({
     super.key,
@@ -112,10 +116,13 @@ class _BarraFiltrosState extends State<BarraFiltros> {
           padding: const EdgeInsets.only(right: Espaco.p),
           child: Center(
             widthFactor: 1,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: Cores.fundo, borderRadius: BorderRadius.circular(Raio.p)),
-              child: Text('Ctrl K', style: t.bodySmall?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600)),
+            child: Tooltip(
+              message: 'Atalho para buscar: Ctrl K ou /. Esc limpa.',
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(color: Cores.fundo, borderRadius: BorderRadius.circular(Raio.p)),
+                child: Text('Ctrl K', style: t.bodySmall?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600)),
+              ),
             ),
           ),
         ),
@@ -146,13 +153,13 @@ class _BarraFiltrosState extends State<BarraFiltros> {
               children: [
                 ConstrainedBox(constraints: const BoxConstraints(minWidth: 280, maxWidth: 460), child: busca),
                 if (widget.periodo != null && widget.aoMudarPeriodo != null)
-                  _BotaoFiltro(
+                  BotaoFiltro(
                     icone: Icons.calendar_month_outlined,
                     rotulo: widget.periodo!.rotulo,
                     onTap: () => _escolherPeriodo(context),
                   ),
                 if (widget.grupos.isNotEmpty)
-                  _BotaoFiltro(
+                  BotaoFiltro(
                     icone: Icons.tune_rounded,
                     rotulo: _marcados == 0 ? 'Filtros' : 'Filtros ($_marcados)',
                     ativo: _marcados > 0,
@@ -167,7 +174,7 @@ class _BarraFiltrosState extends State<BarraFiltros> {
                 runSpacing: Espaco.p,
                 children: [
                   for (final (i, r) in widget.rapidos.indexed)
-                    _Rapido(
+                    _Pilula(
                       rotulo: r.contagem == null ? r.rotulo : '${r.rotulo}  ${Formato.inteiro(r.contagem!)}',
                       ativo: widget.rapidoAtual == i,
                       cor: cor,
@@ -183,64 +190,48 @@ class _BarraFiltrosState extends State<BarraFiltros> {
   }
 
   Future<void> _escolherPeriodo(BuildContext context) async {
-    final hoje = widget.hoje ?? DateTime.now();
-    final escolhido = await showModalBottomSheet<Periodo>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Cores.superficie,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Espaco.gg, 0, Espaco.gg, Espaco.gg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Período', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: Espaco.m),
-              for (final p in Periodo.atalhos(hoje))
-                ListTile(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
-                  selected: p.rotulo == widget.periodo?.rotulo,
-                  leading: const Icon(Icons.event_outlined),
-                  title: Text(p.rotulo),
-                  subtitle: Text('${Formato.data(p.inicio)} a ${Formato.data(p.fim)}'),
-                  onTap: () => Navigator.pop(context, p),
-                ),
-              ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
-                leading: const Icon(Icons.date_range_outlined),
-                title: const Text('Escolher datas'),
-                onTap: () async {
-                  final r = await showDateRangePicker(
-                    context: context,
-                    firstDate: DateTime(hoje.year - 5),
-                    lastDate: DateTime(hoje.year + 1, 12, 31),
-                    initialDateRange: widget.periodo == null ? null : DateTimeRange(start: widget.periodo!.inicio, end: widget.periodo!.fim),
-                  );
-                  if (r != null && context.mounted) {
-                    Navigator.pop(context, Periodo(r.start, r.end, '${Formato.data(r.start)} a ${Formato.data(r.end)}'));
-                  }
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    final escolhido = await escolherPeriodo(context, hoje: widget.hoje ?? DateTime.now(), atual: widget.periodo);
     if (escolhido != null) widget.aoMudarPeriodo?.call(escolhido);
   }
 
   Future<void> _abrirMultifiltro(BuildContext context) async {
     final selecao = {for (final e in widget.selecionados.entries) e.key: {...e.value}};
+    var periodo = widget.periodo;
     await mostrarModal<void>(
       context,
       titulo: 'Filtros',
-      subtitulo: 'Marque o que quer ver. Use a busca para achar rápido.',
-      conteudo: (context) => _Multifiltro(grupos: widget.grupos, selecao: selecao),
+      subtitulo: 'Escolha o que quer ver. Cada campo tem pesquisa.',
+      conteudo: (context) => StatefulBuilder(
+        builder: (context, atualizar) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (periodo != null && widget.aoMudarPeriodo != null) ...[
+              CampoResumo(
+                rotulo: 'Período',
+                valor: periodo!.rotulo,
+                icone: Icons.calendar_month_outlined,
+                onTap: () async {
+                  final p = await escolherPeriodo(context, hoje: widget.hoje ?? DateTime.now(), atual: periodo);
+                  if (p != null) atualizar(() => periodo = p);
+                },
+              ),
+              const SizedBox(height: Espaco.g),
+            ],
+            for (final g in widget.grupos) ...[
+              CampoMultiSelecao(
+                rotulo: g.titulo,
+                opcoes: g.opcoes,
+                selecionadas: selecao[g.titulo] ?? <String>{},
+                aoMudar: (s) => atualizar(() => selecao[g.titulo] = s),
+              ),
+              const SizedBox(height: Espaco.g),
+            ],
+          ],
+        ),
+      ),
       acoes: (context) => [
         TextButton(
           onPressed: () {
-            selecao.clear();
             widget.aoMudarSelecionados?.call({});
             Navigator.pop(context);
           },
@@ -249,6 +240,7 @@ class _BarraFiltrosState extends State<BarraFiltros> {
         FilledButton(
           onPressed: () {
             widget.aoMudarSelecionados?.call(selecao);
+            if (periodo != null && periodo != widget.periodo) widget.aoMudarPeriodo?.call(periodo!);
             Navigator.pop(context);
           },
           child: const Text('Aplicar'),
@@ -258,74 +250,10 @@ class _BarraFiltrosState extends State<BarraFiltros> {
   }
 }
 
-class _Multifiltro extends StatefulWidget {
-  const _Multifiltro({required this.grupos, required this.selecao});
-  final List<GrupoFiltro> grupos;
-  final Map<String, Set<String>> selecao;
-
-  @override
-  State<_Multifiltro> createState() => _MultifiltroState();
-}
-
-class _MultifiltroState extends State<_Multifiltro> {
-  String _busca = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final cor = Theme.of(context).colorScheme.primary;
-    final b = _busca.toLowerCase();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextField(
-          autofocus: true,
-          decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'Pesquisar nos filtros'),
-          onChanged: (v) => setState(() => _busca = v),
-        ),
-        const SizedBox(height: Espaco.gg),
-        for (final g in widget.grupos) ...[
-          Builder(builder: (context) {
-            final opcoes = [for (final o in g.opcoes) if (b.isEmpty || o.toLowerCase().contains(b)) o];
-            if (opcoes.isEmpty) return const SizedBox.shrink();
-            final marcadas = widget.selecao[g.titulo] ?? <String>{};
-            return Padding(
-              padding: const EdgeInsets.only(bottom: Espaco.gg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(g.titulo, style: t.titleMedium),
-                  const SizedBox(height: Espaco.p),
-                  Wrap(
-                    spacing: Espaco.p,
-                    runSpacing: Espaco.p,
-                    children: [
-                      for (final o in opcoes)
-                        _Rapido(
-                          rotulo: o,
-                          ativo: marcadas.contains(o),
-                          cor: cor,
-                          comMarca: true,
-                          onTap: () => setState(() {
-                            final s = widget.selecao.putIfAbsent(g.titulo, () => <String>{});
-                            s.contains(o) ? s.remove(o) : s.add(o);
-                          }),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ],
-    );
-  }
-}
-
-/// Botão de filtro (período, multifiltro): leve, arredondado, com ícone.
-class _BotaoFiltro extends StatelessWidget {
-  const _BotaoFiltro({required this.icone, required this.rotulo, required this.onTap, this.ativo = false});
+/// Botão de filtro (período, multifiltro): na cor do sistema, leve e com
+/// ícone. Ativo = preenchido com a cor do sistema.
+class BotaoFiltro extends StatelessWidget {
+  const BotaoFiltro({super.key, required this.icone, required this.rotulo, required this.onTap, this.ativo = false});
   final IconData icone;
   final String rotulo;
   final VoidCallback onTap;
@@ -334,12 +262,13 @@ class _BotaoFiltro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cor = Theme.of(context).colorScheme.primary;
-    // sombra POR FORA (dentro do Material ela escurece o botão)
-    return DecoratedBox(
+    final frente = ativo ? Colors.white : cor;
+    // a cor e a sombra ficam POR FORA do Material (por dentro escurecem o botão)
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
-        color: ativo ? cor.withValues(alpha: .08) : Cores.superficie,
+        color: ativo ? cor : cor.withValues(alpha: .08),
         borderRadius: BorderRadius.circular(Raio.m),
-        boxShadow: ativo ? null : Sombras.leve,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -353,11 +282,11 @@ class _BotaoFiltro extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icone, size: 18, color: ativo ? cor : Cores.textoSuave),
+                  Icon(icone, size: 18, color: frente),
                   const SizedBox(width: Espaco.p),
-                  Text(rotulo, style: TextStyle(fontWeight: FontWeight.w600, color: ativo ? cor : Cores.texto)),
+                  Text(rotulo, style: TextStyle(fontWeight: FontWeight.w600, color: frente)),
                   const SizedBox(width: Espaco.xs),
-                  Icon(Icons.expand_more_rounded, size: 18, color: ativo ? cor : Cores.textoSuave),
+                  Icon(Icons.expand_more_rounded, size: 18, color: frente),
                 ],
               ),
             ),
@@ -368,14 +297,13 @@ class _BotaoFiltro extends StatelessWidget {
   }
 }
 
-/// Pílula selecionável (filtro rápido e opção do multifiltro).
-class _Rapido extends StatelessWidget {
-  const _Rapido({required this.rotulo, required this.ativo, required this.cor, required this.onTap, this.comMarca = false});
+/// Pílula do filtro rápido.
+class _Pilula extends StatelessWidget {
+  const _Pilula({required this.rotulo, required this.ativo, required this.cor, required this.onTap});
   final String rotulo;
   final bool ativo;
   final Color cor;
   final VoidCallback onTap;
-  final bool comMarca;
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
@@ -391,17 +319,8 @@ class _Rapido extends StatelessWidget {
         borderRadius: BorderRadius.circular(Raio.total),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (comMarca) ...[
-                Icon(ativo ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded, size: 16, color: ativo ? Colors.white : Cores.textoSuave),
-                const SizedBox(width: 6),
-              ],
-              Text(rotulo, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ativo ? Colors.white : Cores.texto)),
-            ],
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          child: Text(rotulo, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ativo ? Colors.white : Cores.texto)),
         ),
       ),
     ),

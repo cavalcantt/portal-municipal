@@ -18,7 +18,12 @@ class InclusaoTela extends ConsumerStatefulWidget {
     ),
     PassoAjuda(alvo: 'resumo', titulo: 'Resumo', texto: 'Quantos têm PEI, quantos já têm o PTI da saúde e quantos têm profissional de apoio.'),
     PassoAjuda(alvo: 'filtros', titulo: 'Pendências e filtros', texto: 'Use "Sem PEI" para ver quem ainda precisa do plano da escola. Em "Filtros" escolha condições e escolas.'),
-    PassoAjuda(alvo: 'lista', titulo: 'Evolução de cada aluno', texto: 'A barra mostra quanto das metas do PEI o aluno já alcançou.'),
+    PassoAjuda(
+      alvo: 'lista',
+      titulo: 'Evolução e pendências',
+      texto: 'A barra mostra quanto das metas do PEI o aluno já alcançou. A etiqueta "Sem PEI" pulsa em quem ainda '
+          'precisa do plano da escola.',
+    ),
   ];
 
   @override
@@ -98,7 +103,8 @@ class _InclusaoTelaState extends ConsumerState<InclusaoTela> {
                 inicio: Iniciais(a.nome, cor: Cores.inclusao),
                 titulo: a.nome,
                 subtitulo: '${rede.turma(a.turmaId).nome} · ${rede.escola(a.escolaId).nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), '')}',
-                alerta: i.temPei ? null : Cores.alerta,
+                alerta: i.temPei ? null : (texto: 'Sem PEI', cor: Cores.alerta),
+                explicacaoAlerta: 'Todo aluno com laudo precisa do Plano Educacional Individualizado feito pela escola.',
                 etiquetas: [
                   Etiqueta(i.condicao.rotulo, cor: Cores.inclusao),
                   if (i.ptiSaude != null) Etiqueta('PTI: ${i.ptiSaude}', cor: Cores.sucesso, icone: Icons.health_and_safety_outlined)
@@ -118,7 +124,7 @@ class _InclusaoTelaState extends ConsumerState<InclusaoTela> {
                           ],
                         ),
                       )
-                    : const Etiqueta('Sem PEI', cor: Cores.alerta),
+                    : null,
               );
             },
           ),

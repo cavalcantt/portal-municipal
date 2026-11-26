@@ -25,10 +25,10 @@ Você vai terminar o **módulo Educação** do Portal Municipal, um sistema de g
 - Módulo só usa `nucleo` e `nucleo_ui`. Nunca importa outro módulo.
 - Toda tela usa `TelaPadrao` com `passos:` (o "Como funciona") e marca as partes com `AlvoAjuda`.
 - **Texto sempre inteiro:** proibido `TextOverflow.ellipsis`.
-- **Sem borda colorida.** Alerta usa `CartaoItem(alerta: cor)` ou `Aviso`, que pulsam.
-- **Modal só pela `mostrarModal`** ou pela `mostrarCadastroEmPassos`. Proibido `showDialog` e `showModalBottomSheet` direto.
+- **Sem borda colorida.** Alerta é uma etiqueta com o nome do problema, que pulsa no canto superior direito do cartão: `CartaoItem(alerta: (texto: 'Sem PEI', cor: Cores.alerta), explicacaoAlerta: 'o motivo')`. Explique os alertas da tela no "Como funciona". Nunca um ponto colorido sozinho.
+- **Modal só pela `mostrarModal`** ou pela `mostrarCadastroEmPassos`. Proibido `showDialog` direto e **proibido bottom sheet** (`showModalBottomSheet`): na web é sempre modal.
 - Listas com `ListaCartoes` + `CartaoItem`. `TabelaDados` só para lançar notas, chamada ou comparar muitas colunas.
-- Toda tela com informação tem `BarraFiltros` (busca, período quando houver data, no máximo 4 filtros rápidos e o resto no multifiltro).
+- Toda tela com informação tem `BarraFiltros` (busca com Ctrl K, período quando houver data, no máximo 4 filtros rápidos). O resto vai no **multifiltro**, que é feito de **campos de seleção múltipla com pesquisa** (`GrupoFiltro` → `CampoMultiSelecao`), nunca uma nuvem de tags.
 - Formulário grande vira `mostrarCadastroEmPassos` com **Preenchimento rápido**.
 - Arquivo com no máximo 450 linhas.
 - Código e textos em português simples.

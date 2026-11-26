@@ -8,7 +8,8 @@ import 'movimento.dart';
 /// apoio à esquerda; status e ação à direita. Usado no lugar de tabela.
 ///
 /// Regras: elevação 1,5 sem borda colorida; texto sempre inteiro (quebra a
-/// linha, nunca "..."); alerta é um ponto pulsando, não uma faixa vermelha.
+/// linha, nunca "..."). Alerta é uma etiqueta que diz o que é e pulsa, no
+/// canto superior direito, na mesma linha do título (nunca um ponto sozinho).
 class CartaoItem extends StatelessWidget {
   const CartaoItem({
     super.key,
@@ -20,6 +21,7 @@ class CartaoItem extends StatelessWidget {
     this.detalhe,
     this.onTap,
     this.alerta,
+    this.explicacaoAlerta,
   });
 
   final String titulo;
@@ -38,8 +40,12 @@ class CartaoItem extends StatelessWidget {
   final Widget? detalhe;
   final VoidCallback? onTap;
 
-  /// Cor do ponto de alerta pulsando ao lado do título (nulo = sem alerta).
-  final Color? alerta;
+  /// Alerta do cartão: texto curto que diz o que é ("Sem PEI") e a cor.
+  /// Aparece como etiqueta pulsando no canto superior direito.
+  final ({String texto, Color cor})? alerta;
+
+  /// Explicação do alerta ao passar o mouse ou segurar o dedo.
+  final String? explicacaoAlerta;
 
   @override
   Widget build(BuildContext context) {
@@ -48,44 +54,49 @@ class CartaoItem extends StatelessWidget {
       onTap: onTap,
       child: Superficie(
         padding: const EdgeInsets.symmetric(horizontal: Espaco.g + 2, vertical: Espaco.g),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (inicio != null) ...[inicio!, const SizedBox(width: Espaco.m)],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Flexible(child: Text(titulo, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
-                          if (alerta != null) ...[
-                            const SizedBox(width: Espaco.p),
-                            Padding(padding: const EdgeInsets.only(top: 6), child: Pulso(cor: alerta!)),
+        child: ConstrainedBox(
+          // todos os cartões da lista com a mesma altura mínima
+          constraints: const BoxConstraints(minHeight: Medidas.cartaoLista - 2 * Espaco.g),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (inicio != null) ...[inicio!, const SizedBox(width: Espaco.m)],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(titulo, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                            ),
+                            if (alerta != null) ...[
+                              const SizedBox(width: Espaco.m),
+                              EtiquetaAlerta(alerta!.texto, cor: alerta!.cor, explicacao: explicacaoAlerta),
+                            ],
                           ],
+                        ),
+                        if (subtitulo != null) ...[const SizedBox(height: 2), Text(subtitulo!, style: t.bodySmall)],
+                        if (etiquetas.isNotEmpty) ...[
+                          const SizedBox(height: Espaco.p),
+                          Wrap(spacing: 6, runSpacing: 6, children: etiquetas),
                         ],
-                      ),
-                      if (subtitulo != null) ...[
-                        const SizedBox(height: 2),
-                        Text(subtitulo!, style: t.bodySmall),
                       ],
-                      if (etiquetas.isNotEmpty) ...[
-                        const SizedBox(height: Espaco.p),
-                        Wrap(spacing: 6, runSpacing: 6, children: etiquetas),
-                      ],
-                    ],
+                    ),
                   ),
-                ),
-                if (direita != null) ...[const SizedBox(width: Espaco.m), direita!],
-                if (onTap != null && direita == null) const Icon(Icons.chevron_right_rounded, color: Cores.textoFraco),
-              ],
-            ),
-            if (detalhe != null) ...[const SizedBox(height: Espaco.m), detalhe!],
-          ],
+                  if (direita != null) ...[const SizedBox(width: Espaco.m), direita!],
+                  if (onTap != null && direita == null)
+                    const Icon(Icons.chevron_right_rounded, color: Cores.textoFraco),
+                ],
+              ),
+              if (detalhe != null) ...[const SizedBox(height: Espaco.m), detalhe!],
+            ],
+          ),
         ),
       ),
     );
@@ -95,13 +106,7 @@ class CartaoItem extends StatelessWidget {
 /// Lista de [CartaoItem] com entrada em sequência, estado vazio e
 /// "Mostrar mais" para listas longas. Espaço fixo entre os cartões.
 class ListaCartoes<T> extends StatefulWidget {
-  const ListaCartoes({
-    super.key,
-    required this.itens,
-    required this.cartao,
-    this.vazio,
-    this.porPagina = 30,
-  });
+  const ListaCartoes({super.key, required this.itens, required this.cartao, this.vazio, this.porPagina = 30});
 
   final List<T> itens;
   final Widget Function(T item) cartao;
@@ -166,5 +171,75 @@ class DicaSistema extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Etiqueta de alerta: diz o que é e pulsa de leve (o fundo "respira").
+/// Com [explicacao], mostra o porquê ao passar o mouse.
+class EtiquetaAlerta extends StatefulWidget {
+  const EtiquetaAlerta(this.texto, {super.key, required this.cor, this.explicacao});
+  final String texto;
+  final Color cor;
+  final String? explicacao;
+
+  @override
+  State<EtiquetaAlerta> createState() => _EtiquetaAlertaState();
+}
+
+class _EtiquetaAlertaState extends State<EtiquetaAlerta> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final parado = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (parado) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final etiqueta = AnimatedBuilder(
+      animation: _c,
+      builder: (_, _) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: widget.cor.withValues(alpha: .10 + .10 * _c.value),
+          borderRadius: BorderRadius.circular(Raio.total),
+          boxShadow: [
+            BoxShadow(
+              color: widget.cor.withValues(alpha: .22 * _c.value),
+              blurRadius: 10 * _c.value,
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(color: widget.cor, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              widget.texto,
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: widget.cor),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (widget.explicacao == null) return etiqueta;
+    return Tooltip(message: widget.explicacao!, waitDuration: const Duration(milliseconds: 300), child: etiqueta);
   }
 }

@@ -26,7 +26,12 @@ class VagasTela extends ConsumerStatefulWidget {
           'ordem de pedido. Busca turma da idade da criança, primeiro no mesmo bairro.',
     ),
     PassoAjuda(alvo: 'filtros', titulo: 'Buscar e filtrar', texto: 'Busque pelo nome (Ctrl K), escolha o período do pedido e filtre por situação ou bairro.'),
-    PassoAjuda(alvo: 'fila', titulo: 'Confirmar a matrícula', texto: 'Com "Vaga encontrada", confira a escola sugerida e toque em "Matricular". A família recebe o aviso no app.'),
+    PassoAjuda(
+      alvo: 'fila',
+      titulo: 'Prioridade e matrícula',
+      texto: 'A etiqueta "Prioridade legal" pulsa nos pedidos que entram na frente da fila (passe o mouse para ver o motivo). '
+          'Com "Vaga encontrada", confira a escola e toque em "Matricular". A família recebe o aviso no app.',
+    ),
   ];
 
   @override
@@ -144,7 +149,10 @@ class _VagasTelaState extends ConsumerState<VagasTela> {
               titulo: p.crianca,
               subtitulo: 'Resp.: ${p.responsavel} · ${p.bairro} · pedido em ${Formato.data(p.pedidoEm)}'
                   '${p.prioridade == null ? '' : ' · prioridade: ${p.prioridade}'}',
-              alerta: p.prioridade != null && p.situacao == SituacaoPedido.aguardando ? Cores.perigo : null,
+              alerta: p.prioridade != null && p.situacao == SituacaoPedido.aguardando
+                  ? (texto: 'Prioridade legal', cor: Cores.perigo)
+                  : null,
+              explicacaoAlerta: p.prioridade == null ? null : 'Prioridade: ${p.prioridade}. Entra na frente da fila na matrícula automática.',
               direita: switch (p.situacao) {
                 SituacaoPedido.aguardando => Text('Aguardando vaga', style: t.bodySmall),
                 SituacaoPedido.matriculado => Text('Matriculado em ${_curto(rede.escola(p.escolaSugeridaId!).nome)}', style: t.bodySmall?.copyWith(color: Cores.sucesso, fontWeight: FontWeight.w600)),

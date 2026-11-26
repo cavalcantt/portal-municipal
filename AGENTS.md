@@ -40,7 +40,7 @@ lib/src/widgets/         peças usadas só neste módulo
 - **Elevação 1,5 (`Sombras.leve`), sem borda.** Nada de borda colorida, faixa lateral ou fundo chamativo. Visual clean.
 - **Mesmo tamanho:** espaço fixo entre os cartões (`Espaco.m` nas listas, `Espaco.g` na grade) e, numa fileira, todos com a altura do maior (a `Grade` já faz).
 - **Texto sempre inteiro.** Proibido cortar com "..." (`TextOverflow.ellipsis`): o texto quebra a linha e o cartão cresce. O teste de arquitetura confere.
-- **Alerta pulsa:** algo que pede atenção ganha o `Pulso` (ponto que pulsa) no `CartaoItem(alerta:)` ou o `Aviso`. Nada de borda vermelha.
+- **Alerta se explica e pulsa:** o alerta é uma **etiqueta com o nome do problema** ("Sem PEI", "Abaixo da frequência", "Prioridade legal") que pulsa de leve, no **canto superior direito, na mesma linha do título** (`CartaoItem(alerta: (texto: ..., cor: ...), explicacaoAlerta: ...)`). Ao passar o mouse, mostra o motivo. O "Como funciona" da tela explica o que cada alerta quer dizer. **Nunca um ponto colorido sozinho** (ninguém sabe o que ele significa) e nunca borda vermelha.
 - **Etiqueta (tag) só para coisa rápida**, no máximo 2 ou 3 por cartão. O resto vai no texto de apoio.
 
 ### Movimento
@@ -51,10 +51,13 @@ lib/src/widgets/         peças usadas só neste módulo
 
 ### Filtros
 - **Toda tela com informação tem a `BarraFiltros`:** busca (**atalho Ctrl K ou /**, Esc limpa) e **período** quando a informação tiver data.
-- **No máximo 4 filtros rápidos** (pílulas). Passou disso, vai no **multifiltro** (botão "Filtros"), que abre com pesquisa e opções agrupadas.
+- **No máximo 4 filtros rápidos** (pílulas). Passou disso, vai no **multifiltro** (botão "Filtros").
+- **O multifiltro não usa nuvem de tags.** Abre na modal padrão com **um campo por assunto** (`CampoMultiSelecao`, seleção múltipla com pesquisa, como uma LOV: mostra "Todos" ou o que está marcado e, ao tocar, abre a lista com busca, "Marcar todos" e "Limpar"). O período também fica lá dentro. Motivo (leis de Hick e da carga cognitiva): muitas opções soltas cansam e escondem o que a pessoa procura.
+- **Botões de filtro na cor do sistema** (`BotaoFiltro`): fundo azul clarinho e texto azul; preenchido de azul quando tem filtro ligado. Nada de botão cinza.
 
 ### Modais e botões
-- **Toda modal é a `mostrarModal`:** mesmo tamanho em todo o sistema, perto de metade da tela (56% da largura e 76% da altura, entre 560 e 960 px); tela cheia no celular. Proibido `showDialog` ou `showModalBottomSheet` direto nos módulos (o teste confere).
+- **Toda modal é a `mostrarModal`:** mesmo tamanho em todo o sistema, perto de metade da tela (56% da largura e 76% da altura, entre 560 e 960 px); tela cheia no celular. Proibido `showDialog` direto nos módulos (o teste confere).
+- **Na web não existe painel de baixo (bottom sheet):** é sempre a modal padrão. `showModalBottomSheet` é proibido em todo o projeto (o teste confere). Escolha de período: `escolherPeriodo`.
 - **Botões padronizados pelo tema:** mesma altura (44 px), mesma largura mínima e mesmo raio. Um botão principal (`FilledButton`) por área; os outros `OutlinedButton` ou `TextButton`.
 - **Formulário grande vira cadastro em passos** (`mostrarCadastroEmPassos`), com a barra de etapas, a revisão no fim e o **Preenchimento rápido**, que completa com os valores mais comuns para a pessoa só revisar.
 

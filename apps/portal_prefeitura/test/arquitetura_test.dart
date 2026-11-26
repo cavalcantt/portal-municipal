@@ -57,8 +57,12 @@ void main() {
         if (s.contains('TextOverflow.ellipsis')) erros.add('$nome corta texto com "..." (use texto inteiro)');
         if (s.contains('Border(left:')) erros.add('$nome usa faixa colorida (use Pulso para alerta)');
         // modal só pela mostrarModal / mostrarCadastroEmPassos (o núcleo_ui é quem as define)
-        if (!f.path.contains('nucleo_ui') && RegExp(r'showDialog<|showDialog\(|showModalBottomSheet').hasMatch(s)) {
+        if (!f.path.contains('nucleo_ui') && RegExp(r'showDialog<|showDialog\(').hasMatch(s)) {
           erros.add('$nome abre modal fora do padrão (use mostrarModal)');
+        }
+        // na web não se usa painel de baixo: é sempre a modal padrão
+        if (s.contains('showModalBottomSheet') || s.contains('DraggableScrollableSheet')) {
+          erros.add('$nome usa painel de baixo (use mostrarModal)');
         }
       }
     }

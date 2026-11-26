@@ -35,8 +35,9 @@ class AlunosTela extends ConsumerStatefulWidget {
     ),
     PassoAjuda(
       alvo: 'lista',
-      titulo: 'Ficha do aluno',
-      texto: 'Toque num aluno para ver a ficha: escola, turma, responsável, frequência e inclusão.',
+      titulo: 'Alertas e ficha do aluno',
+      texto: 'A etiqueta que pulsa no canto do cartão é um alerta: "Abaixo da frequência" ou "Bolsa Família em risco". '
+          'Passe o mouse nela para ver o motivo. Toque no aluno para abrir a ficha.',
     ),
   ];
 
@@ -135,7 +136,13 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
               titulo: a.nome,
               subtitulo:
                   '${rede.turma(a.turmaId).nome} · ${rede.escola(a.escolaId).nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), '')} · Resp.: ${a.responsavel}',
-              alerta: a.infrequente(hoje) ? (a.bolsaFamilia ? Cores.perigo : Cores.alerta) : null,
+              alerta: !a.infrequente(hoje)
+                  ? null
+                  : a.bolsaFamilia
+                  ? (texto: 'Bolsa Família em risco', cor: Cores.perigo)
+                  : (texto: 'Abaixo da frequência', cor: Cores.alerta),
+              explicacaoAlerta: 'Frequência de ${Formato.porcento(a.frequencia)}, abaixo do mínimo de '
+                  '${Formato.porcento(a.minimoBolsaFamilia(hoje), casas: 0)}. A escola precisa fazer a busca ativa.',
               etiquetas: [
                 if (a.inclusao != null) Etiqueta(a.inclusao!.condicao.rotulo, cor: Cores.inclusao),
                 if (a.bolsaFamilia) const Etiqueta('Bolsa Família', cor: Cores.info),
