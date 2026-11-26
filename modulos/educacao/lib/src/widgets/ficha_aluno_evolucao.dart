@@ -52,7 +52,7 @@ class _AbaEvolucaoAlunoState extends State<AbaEvolucaoAluno> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Seletor do tipo de gráfico adaptável
+          // Seletor fluido 3D do tipo de gráfico
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -60,14 +60,19 @@ class _AbaEvolucaoAlunoState extends State<AbaEvolucaoAluno> {
             runSpacing: Espaco.p,
             children: [
               Text('Painel de Evolução do Desenvolvimento', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-              SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 0, label: Text('Radar'), icon: Icon(Icons.hub_outlined, size: 16)),
-                  ButtonSegment(value: 1, label: Text('Barras'), icon: Icon(Icons.bar_chart_rounded, size: 16)),
-                  ButtonSegment(value: 2, label: Text('Rosca'), icon: Icon(Icons.pie_chart_outline_rounded, size: 16)),
-                ],
-                selected: {_tipoGrafico},
-                onSelectionChanged: (val) => setState(() => _tipoGrafico = val.first),
+              SizedBox(
+                width: 300,
+                child: SeletorCapsulaFluida<int>(
+                  altura: 38,
+                  valorSelecionado: _tipoGrafico,
+                  corDestaque: corMedia(media),
+                  itens: const [
+                    ItemCapsula(valor: 0, rotulo: 'Radar', icone: Icons.radar_rounded),
+                    ItemCapsula(valor: 1, rotulo: 'Barras', icone: Icons.bar_chart_rounded),
+                    ItemCapsula(valor: 2, rotulo: 'Rosca', icone: Icons.donut_large_rounded),
+                  ],
+                  aoMudar: (val) => setState(() => _tipoGrafico = val),
+                ),
               ),
             ],
           ),

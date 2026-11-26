@@ -39,11 +39,17 @@ class _ConteudoFichaAluno extends StatefulWidget {
 
 class _ConteudoFichaAlunoState extends State<_ConteudoFichaAluno> with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  int _abaAtiva = 0;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging && _tabController.index != _abaAtiva) {
+        setState(() => _abaAtiva = _tabController.index);
+      }
+    });
   }
 
   @override
@@ -64,23 +70,25 @@ class _ConteudoFichaAlunoState extends State<_ConteudoFichaAluno> with SingleTic
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Barra de Abas
-          Container(
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Cores.borda)),
-            ),
-            child: TabBar(
-              controller: _tabController,
-              labelColor: Cores.primaria,
-              unselectedLabelColor: Cores.textoFraco,
-              indicatorColor: Cores.primaria,
-              indicatorWeight: 3,
-              tabs: const [
-                Tab(icon: Icon(Icons.badge_outlined, size: 18), text: 'Visão Geral'),
-                Tab(icon: Icon(Icons.folder_open_rounded, size: 18), text: 'Documentações'),
-                Tab(icon: Icon(Icons.insights_rounded, size: 18), text: 'Evolução e Médias'),
-              ],
-            ),
+          // Barra de navegação em cápsula fluida 3D
+          SeletorCapsulaFluida<int>(
+            altura: 46,
+            valorSelecionado: _abaAtiva,
+            corDestaque: Cores.primaria,
+            itens: [
+              const ItemCapsula(valor: 0, rotulo: 'Visão Geral', icone: Icons.person_pin_rounded),
+              ItemCapsula(
+                valor: 1,
+                rotulo: 'Documentos',
+                icone: Icons.folder_special_rounded,
+                badge: a.inclusao != null ? '4' : '3',
+              ),
+              const ItemCapsula(valor: 2, rotulo: 'Evolução e Médias', icone: Icons.auto_graph_rounded),
+            ],
+            aoMudar: (idx) {
+              setState(() => _abaAtiva = idx);
+              _tabController.animateTo(idx);
+            },
           ),
           const SizedBox(height: Espaco.m),
 
