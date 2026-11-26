@@ -2,12 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dominio/modelos.dart';
+import '../dominio/rede.dart';
+import 'visualizador_documento_modal.dart';
 
-/// Aba de Documentações do aluno com pastinhas 3D e gerenciamento de arquivos.
+/// Aba de Documentações do aluno com abas de fichário trapezoidais arredondadas e visualizador oficial.
 class AbaDocumentacoesAluno extends StatefulWidget {
-  const AbaDocumentacoesAluno({super.key, required this.aluno});
+  const AbaDocumentacoesAluno({
+    super.key,
+    required this.aluno,
+    required this.rede,
+  });
 
   final Aluno aluno;
+  final RedeEducacao rede;
 
   @override
   State<AbaDocumentacoesAluno> createState() => _AbaDocumentacoesAlunoState();
@@ -26,7 +33,7 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
     final pastas = [
       (
         titulo: 'Documentos Escolares',
-        descricao: 'Histórico, matrícula, boletins e declarações',
+        descricao: 'Histórico escolar, matrícula, boletins bimestrais e fichas',
         qtd: 4,
         cor: CorPasta3D.amarela,
         etiqueta: 'Oficiais',
@@ -39,7 +46,7 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
       ),
       (
         titulo: 'Documentos Pessoais',
-        descricao: 'Certidão, RG, CPF e comprovante de endereço',
+        descricao: 'Certidão de nascimento, RG, CPF e comprovante de endereço',
         qtd: 3,
         cor: CorPasta3D.azul,
         etiqueta: 'Identificação',
@@ -52,7 +59,7 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
       if (temInclusao)
         (
           titulo: 'Laudos e Inclusão',
-          descricao: 'Laudo médico, PEI individualizado e PTI da saúde',
+          descricao: 'Laudo médico pericial, PEI individualizado e PTI da saúde',
           qtd: 3,
           cor: CorPasta3D.roxa,
           etiqueta: 'Especial',
@@ -64,7 +71,7 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
         ),
       (
         titulo: 'Termos e Saúde',
-        descricao: 'Carteira de vacinação, termo de imagem e autorizações',
+        descricao: 'Declaração de vacinas, autorizações e termo de imagem',
         qtd: 2,
         cor: CorPasta3D.verde,
         etiqueta: 'Saúde',
@@ -75,113 +82,163 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
       ),
     ];
 
-    final pastaAtual = _pastaSelecionada < pastas.length ? pastas[_pastaSelecionada] : pastas.first;
+    if (_pastaSelecionada >= pastas.length) {
+      _pastaSelecionada = 0;
+    }
+    final pastaAtual = pastas[_pastaSelecionada];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Pastas 3D com rolagem horizontal fluida e respiro para elevação
-        SizedBox(
-          height: 108,
-          child: ListView.separated(
-            padding: const EdgeInsets.only(top: 6, bottom: 6, left: 2, right: 2),
-            clipBehavior: Clip.none,
-            scrollDirection: Axis.horizontal,
-            itemCount: pastas.length,
-            separatorBuilder: (_, _) => const SizedBox(width: Espaco.p),
-            itemBuilder: (_, idx) {
-              final p = pastas[idx];
-              return SizedBox(
-                width: 180,
-                child: CartaoPasta3D(
-                  titulo: p.titulo,
-                  quantidade: p.qtd,
-                  descricao: p.descricao,
-                  selecionada: _pastaSelecionada == idx,
-                  cor: p.cor,
-                  etiquetaDestaque: p.etiqueta,
-                  aoTocar: () => setState(() => _pastaSelecionada = idx),
-                ),
-              );
-            },
-          ),
+        // Abas estilo Fichário com cantos arredondados ("WITH ROUND CORNERS")
+        AbasPastaFichario(
+          alturaAba: 42,
+          corFundoAtivo: Cores.superficie,
+          corLinhaBase: const Color(0xFFCBD5E1),
+          indiceSelecionado: _pastaSelecionada,
+          aoSelecionar: (idx) => setState(() => _pastaSelecionada = idx),
+          itens: pastas.map((p) {
+            return ItemAbaPasta(
+              titulo: p.titulo,
+              quantidade: p.qtd,
+              cor: p.cor.principal,
+              icone: IconePasta3D(tamanho: 22, cor: p.cor),
+            );
+          }).toList(),
         ),
-        const SizedBox(height: Espaco.m),
 
-        // Lista de Documentos
+        // Corpo da Pasta Aberta (conecta com a aba ativa superior)
         Expanded(
           child: Container(
             padding: const EdgeInsets.all(Espaco.m),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Cores.superficie,
-              borderRadius: BorderRadius.circular(Raio.m),
-              border: Border.all(color: Cores.borda),
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(Raio.m),
+                bottomRight: Radius.circular(Raio.m),
+              ),
+              border: Border(
+                left: BorderSide(color: Color(0xFFCBD5E1)),
+                right: BorderSide(color: Color(0xFFCBD5E1)),
+                bottom: BorderSide(color: Color(0xFFCBD5E1)),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: Espaco.p,
-                  runSpacing: Espaco.xs,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconePasta3D(tamanho: 24, cor: pastaAtual.cor),
-                        const SizedBox(width: Espaco.p),
-                        Text(
-                          '${pastaAtual.titulo} (${pastaAtual.docs.length})',
-                          style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                // Banner informativo da pasta selecionada
+                Container(
+                  padding: const EdgeInsets.all(Espaco.m),
+                  decoration: BoxDecoration(
+                    color: pastaAtual.cor.principal.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(Raio.p),
+                    border: Border.all(color: pastaAtual.cor.principal.withValues(alpha: 0.25)),
+                  ),
+                  child: Row(
+                    children: [
+                      IconePasta3D(tamanho: 44, cor: pastaAtual.cor),
+                      const SizedBox(width: Espaco.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  pastaAtual.titulo,
+                                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                const SizedBox(width: Espaco.p),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: pastaAtual.cor.principal.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    pastaAtual.etiqueta,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: pastaAtual.cor.escura,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              pastaAtual.descricao,
+                              style: t.bodySmall?.copyWith(color: Cores.textoSuave),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    FilledButton.tonalIcon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Documento pronto para upload/digitalização.')),
-                        );
-                      },
-                      icon: const Icon(Icons.cloud_upload_outlined, size: 16),
-                      label: const Text('Anexar'),
-                    ),
-                  ],
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Documento pronto para digitalização/anexo.')),
+                          );
+                        },
+                        icon: const Icon(Icons.cloud_upload_outlined, size: 16),
+                        label: const Text('Anexar'),
+                      ),
+                    ],
+                  ),
                 ),
-                const Divider(height: Espaco.m),
+                const SizedBox(height: Espaco.m),
+
+                // Lista de Documentos
                 Expanded(
                   child: ListView.separated(
                     itemCount: pastaAtual.docs.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (_, index) {
+                    itemBuilder: (context, index) {
                       final doc = pastaAtual.docs[index];
                       return ListTile(
                         dense: true,
                         leading: CircleAvatar(
-                          radius: 16,
+                          radius: 17,
                           backgroundColor: pastaAtual.cor.principal.withValues(alpha: 0.15),
                           child: Icon(Icons.picture_as_pdf_rounded, size: 18, color: pastaAtual.cor.escura),
                         ),
-                        title: Text(doc.nome, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                        subtitle: Text('Data de envio: ${doc.data} · ${doc.status}', style: const TextStyle(fontSize: 11)),
+                        title: Text(
+                          doc.nome,
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                        ),
+                        subtitle: Text(
+                          'Data de envio: ${doc.data} · ${doc.status}',
+                          style: const TextStyle(fontSize: 11),
+                        ),
                         trailing: Wrap(
                           spacing: Espaco.xs,
                           children: [
-                            IconButton(
-                              tooltip: 'Visualizar',
-                              icon: const Icon(Icons.visibility_outlined, size: 18),
+                            // Botão Visualizar Documento (abre o visualizador in-app)
+                            FilledButton.tonalIcon(
+                              style: FilledButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              ),
                               onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Abrindo prévia de ${doc.nome}')),
+                                mostrarVisualizadorDocumentoModal(
+                                  context,
+                                  nomeArquivo: doc.nome,
+                                  pastaNome: pastaAtual.titulo,
+                                  aluno: a,
+                                  rede: widget.rede,
+                                  dataEnvio: doc.data,
+                                  status: doc.status,
                                 );
                               },
+                              icon: const Icon(Icons.visibility_outlined, size: 15),
+                              label: const Text('Visualizar', style: TextStyle(fontSize: 12)),
                             ),
                             IconButton(
-                              tooltip: 'Download',
+                              tooltip: 'Baixar arquivo',
                               icon: const Icon(Icons.download_rounded, size: 18),
                               onPressed: () {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Baixando ${doc.nome}...')),
+                                  SnackBar(content: Text('Download do arquivo ${doc.nome} iniciado.')),
                                 );
                               },
                             ),

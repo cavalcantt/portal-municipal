@@ -3,6 +3,7 @@
 library;
 
 export 'src/ajuda/ajuda.dart';
+export 'src/componentes/abas_pasta.dart';
 export 'src/componentes/capsula_fluida.dart';
 export 'src/componentes/cartao_item.dart';
 export 'src/componentes/cartoes.dart';

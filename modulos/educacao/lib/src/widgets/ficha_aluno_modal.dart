@@ -99,7 +99,7 @@ class _ConteudoFichaAlunoState extends State<_ConteudoFichaAluno> with SingleTic
               controller: _tabController,
               children: [
                 _buildAbaVisaoGeral(context, a, rede, t),
-                AbaDocumentacoesAluno(aluno: a),
+                AbaDocumentacoesAluno(aluno: a, rede: rede),
                 AbaEvolucaoAluno(aluno: a),
               ],
             ),
