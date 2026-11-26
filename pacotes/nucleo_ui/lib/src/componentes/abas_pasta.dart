@@ -112,7 +112,7 @@ class _OrelhaPastaItem extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          margin: const EdgeInsets.only(right: 6),
+          margin: const EdgeInsets.only(right: 4),
           child: CustomPaint(
             painter: _PintorOrelhaPasta(
               ativa: ativa,
@@ -122,24 +122,24 @@ class _OrelhaPastaItem extends StatelessWidget {
             ),
             child: Container(
               height: ativa ? altura : altura - 4,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 13),
               alignment: Alignment.center,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (item.icone != null) ...[
                     item.icone!,
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                   ],
                   Text(
                     item.titulo,
                     style: t.labelLarge?.copyWith(
                       fontWeight: ativa ? FontWeight.w700 : FontWeight.w600,
-                      fontSize: 13,
+                      fontSize: 12.5,
                       color: ativa ? Cores.texto : Cores.textoSuave,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   // Badge com contagem
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

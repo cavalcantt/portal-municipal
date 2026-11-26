@@ -33,6 +33,7 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
     final pastas = [
       (
         titulo: 'Documentos Escolares',
+        rotuloAba: 'Escolares',
         descricao: 'Histórico escolar, matrícula, boletins bimestrais e fichas',
         qtd: 4,
         cor: CorPasta3D.amarela,
@@ -46,6 +47,7 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
       ),
       (
         titulo: 'Documentos Pessoais',
+        rotuloAba: 'Pessoais',
         descricao: 'Certidão de nascimento, RG, CPF e comprovante de endereço',
         qtd: 3,
         cor: CorPasta3D.azul,
@@ -59,6 +61,7 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
       if (temInclusao)
         (
           titulo: 'Laudos e Inclusão',
+          rotuloAba: 'Laudos & PEI',
           descricao: 'Laudo médico pericial, PEI individualizado e PTI da saúde',
           qtd: 3,
           cor: CorPasta3D.roxa,
@@ -71,6 +74,7 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
         ),
       (
         titulo: 'Termos e Saúde',
+        rotuloAba: 'Saúde & Termos',
         descricao: 'Declaração de vacinas, autorizações e termo de imagem',
         qtd: 2,
         cor: CorPasta3D.verde,
@@ -99,7 +103,7 @@ class _AbaDocumentacoesAlunoState extends State<AbaDocumentacoesAluno> {
           aoSelecionar: (idx) => setState(() => _pastaSelecionada = idx),
           itens: pastas.map((p) {
             return ItemAbaPasta(
-              titulo: p.titulo,
+              titulo: p.rotuloAba,
               quantidade: p.qtd,
               cor: p.cor.principal,
               icone: IconePasta3D(tamanho: 22, cor: p.cor),
