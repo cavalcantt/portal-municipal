@@ -11,6 +11,7 @@ Você vai terminar o **módulo Educação** do Portal Municipal, um sistema de g
 1. `AGENTS.md`: as regras do projeto. **Siga todas**, principalmente a seção 3, de padrões de design.
 2. `docs/REQUISITOS_EDITAIS.md`: o que as prefeituras pedem e as áreas do módulo.
 3. `docs/LEIS_UX.md`: as leis de UX que guiam o layout.
+3b. `docs/REFERENCIAS_VISUAIS.md`: as referências visuais escolhidas pelo Ruan (lista + detalhe, mapa com rota, 3D que explica um número, bloco de leitura por IA, etapas em trilha, comprovante bonito).
 4. `docs/editais/guararapes_pe056_2026.csv`: os 1.547 itens do edital (separados por `;`). As colunas `modulo` e `subgrupo` dizem o assunto, `obrigatorio` diz se é obrigatório e `requisito` traz o texto do item.
 5. Os modelos prontos (copie o jeito de fazer):
    - **Tela de lista com filtros:** `modulos/educacao/lib/src/telas/vagas_tela.dart`

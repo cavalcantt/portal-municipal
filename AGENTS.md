@@ -68,6 +68,7 @@ lib/src/widgets/         peças usadas só neste módulo
 ### Ajuda e automação
 - **Toda tela ajuda:** o "Como funciona" (passo a passo) e uma **dica do sistema** (`DicaSistema`) quando houver algo a fazer ("12 alunos sem endereço: o mapa não mostra eles").
 - As decisões de layout seguem as leis de UX de `docs/LEIS_UX.md`.
+- Inspiração visual: `docs/REFERENCIAS_VISUAIS.md` (o que pegar de cada referência e onde usar).
 - **Automatizar primeiro:** antes de criar um formulário, pergunte se o sistema consegue fazer sozinho (encaixar vaga, avisar a família, gerar o documento, preencher pelo OCR, sugerir a rota).
 - **Relatório sempre com prévia:** nada vai direto para a impressora. Abre a prévia (`RelatorioPrevia`), com a **leitura do relatório** em cima, onde o sistema (e depois a IA) aponta o que importa, e só então Imprimir ou Baixar PDF.
 - **Tecnologia que agrega valor, de preferência gratuita:** mapa (OpenStreetMap), QR code, NFC, OCR (ML Kit no celular), reconhecimento facial com consentimento, assinatura gov.br. A lista e onde usar cada uma está em `docs/REQUISITOS_EDITAIS.md`.
