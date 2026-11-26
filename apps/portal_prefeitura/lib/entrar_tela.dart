@@ -29,11 +29,10 @@ class EntrarTela extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(color: cor, borderRadius: BorderRadius.circular(Raio.g)),
-                    child: const Icon(Icons.account_balance_rounded, color: Colors.white, size: 28),
+                  const Emblema3D(
+                    assetNome: 'boas_vindas.png',
+                    iconeFallback: Icons.account_balance_rounded,
+                    tamanho: 72,
                   ),
                   const SizedBox(height: Espaco.g),
                   Text(m.nomeCompleto, style: t.headlineSmall),

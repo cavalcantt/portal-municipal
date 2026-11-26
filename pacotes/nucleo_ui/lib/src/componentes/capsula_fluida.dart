@@ -49,7 +49,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final totalWidth = larguraTotal ?? constraints.maxWidth;
+        final totalWidth = larguraTotal ?? (constraints.hasBoundedWidth ? constraints.maxWidth : itens.length * 168.0);
         final count = itens.isEmpty ? 1 : itens.length;
         final larguraPilula = (totalWidth - 8) / count;
 

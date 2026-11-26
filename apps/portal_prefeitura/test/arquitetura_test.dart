@@ -56,6 +56,12 @@ void main() {
         final nome = f.uri.pathSegments.last;
         if (s.contains('TextOverflow.ellipsis')) erros.add('$nome corta texto com "..." (use texto inteiro)');
         if (s.contains('Border(left:')) erros.add('$nome usa faixa colorida (use Pulso para alerta)');
+        if (s.contains('SegmentedButton')) {
+          erros.add('$nome usa SegmentedButton plano (use SeletorCapsulaFluida ou BarraFiltros)');
+        }
+        if (RegExp(r'\bTabBar\s*\(').hasMatch(s)) {
+          erros.add('$nome usa TabBar padrão do Material (use SeletorCapsulaFluida ou AbasPastaFichario)');
+        }
         // modal só pela mostrarModal / mostrarCadastroEmPassos (o núcleo_ui é quem as define)
         if (!f.path.contains('nucleo_ui') && RegExp(r'showDialog<|showDialog\(').hasMatch(s)) {
           erros.add('$nome abre modal fora do padrão (use mostrarModal)');

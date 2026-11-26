@@ -61,7 +61,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Ana Paula Ribeiro'));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -250));
+    await tester.scrollUntilVisible(find.text('Vagas e matrícula'), 150, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vagas e matrícula').first);
     await tester.pumpAndSettle();

@@ -32,6 +32,9 @@ class CartaoIndicador extends StatelessWidget {
     required this.valor,
     required this.icone,
     this.detalhe,
+    this.variacao,
+    this.variacaoPositiva = true,
+    this.emblema3d,
     this.cor = Cores.primaria,
     this.onTap,
   });
@@ -39,6 +42,9 @@ class CartaoIndicador extends StatelessWidget {
   final String rotulo;
   final String valor;
   final String? detalhe;
+  final String? variacao;
+  final bool variacaoPositiva;
+  final Widget? emblema3d;
   final IconData icone;
   final Color cor;
   final VoidCallback? onTap;
@@ -46,18 +52,20 @@ class CartaoIndicador extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final corVar = variacaoPositiva ? Cores.sucesso : Cores.perigo;
     return Superficie(
       onTap: onTap,
       padding: const EdgeInsets.all(Espaco.g + 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(color: cor.withValues(alpha: .1), borderRadius: BorderRadius.circular(Raio.m)),
-            child: Icon(icone, color: cor, size: 22),
-          ),
+          emblema3d ??
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(color: cor.withValues(alpha: .1), borderRadius: BorderRadius.circular(Raio.m)),
+                child: Icon(icone, color: cor, size: 22),
+              ),
           const SizedBox(width: Espaco.m),
           Expanded(
             child: Column(
@@ -65,7 +73,26 @@ class CartaoIndicador extends StatelessWidget {
               children: [
                 Text(rotulo, style: t.bodySmall),
                 const SizedBox(height: 2),
-                Text(valor, style: t.headlineSmall?.copyWith(fontSize: 26)),
+                Wrap(
+                  spacing: Espaco.p,
+                  runSpacing: Espaco.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(valor, style: t.headlineSmall?.copyWith(fontSize: 26)),
+                    if (variacao != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: corVar.withValues(alpha: .12),
+                          borderRadius: BorderRadius.circular(Raio.total),
+                        ),
+                        child: Text(
+                          variacao!,
+                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: corVar),
+                        ),
+                      ),
+                  ],
+                ),
                 if (detalhe != null) ...[
                   const SizedBox(height: 2),
                   Text(detalhe!, style: t.bodySmall),
@@ -187,10 +214,17 @@ class Aviso extends StatelessWidget {
 
 /// Quando uma lista não tem nada para mostrar.
 class EstadoVazio extends StatelessWidget {
-  const EstadoVazio({super.key, required this.titulo, required this.texto, this.icone = Icons.inbox_outlined});
+  const EstadoVazio({
+    super.key,
+    required this.titulo,
+    required this.texto,
+    this.icone = Icons.inbox_outlined,
+    this.ilustracao3d,
+  });
   final String titulo;
   final String texto;
   final IconData icone;
+  final Widget? ilustracao3d;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +233,7 @@ class EstadoVazio extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Espaco.xg),
       child: Column(
         children: [
-          Icon(icone, size: 40, color: Cores.textoFraco),
+          ilustracao3d ?? Icon(icone, size: 40, color: Cores.textoFraco),
           const SizedBox(height: Espaco.m),
           Text(titulo, style: t.titleMedium),
           const SizedBox(height: Espaco.xs),
