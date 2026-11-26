@@ -17,6 +17,7 @@ import 'src/telas/mapa_tela.dart';
 import 'src/telas/painel_tela.dart';
 import 'src/telas/rendimento_tela.dart';
 import 'src/telas/risco_evasao_tela.dart';
+import 'src/telas/transporte_tela.dart';
 import 'src/telas/vagas_tela.dart';
 
 export 'src/dados/providers.dart' show filaVagasProvider, redeProvider, riscoEvasaoProvider;
@@ -35,6 +36,7 @@ export 'src/telas/frequencia_tela.dart' show FrequenciaTela;
 export 'src/telas/mapa_tela.dart' show MapaRedeTela;
 export 'src/telas/rendimento_tela.dart' show RendimentoTela;
 export 'src/telas/risco_evasao_tela.dart' show RiscoEvasaoTela;
+export 'src/telas/transporte_tela.dart' show TransporteEscolarTela;
 
 final moduloEducacao = DefinicaoModulo(
   id: ModuloId.educacao,
@@ -130,6 +132,15 @@ final moduloEducacao = DefinicaoModulo(
         descricao: 'PEI da escola e PTI da saúde',
         icone: Icons.diversity_3_outlined,
         construir: (_) => const InclusaoTela(),
+      ),
+    ]),
+    GrupoTelas('Apoio ao aluno', [
+      TelaModulo(
+        caminho: '/educacao/transporte',
+        titulo: 'Transporte escolar',
+        descricao: 'Rotas no mapa, frota e presença por QR Code',
+        icone: Icons.directions_bus_outlined,
+        construir: (_) => const TransporteEscolarTela(),
       ),
     ]),
   ],
