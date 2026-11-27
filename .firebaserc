@@ -7,8 +7,12 @@
       "hosting": {
         "portal": [
           "portal-municipal"
+        ],
+        "empresas": [
+          "portal-empresas"
         ]
       }
     }
-  }
+  },
+  "etags": {}
 }
