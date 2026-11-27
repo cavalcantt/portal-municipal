@@ -153,8 +153,8 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
               mapController: _mapa.controllerPara(expandido),
               options: MapOptions(
                 initialCenter: expandido
-                    ? _mapa.centroAtual(ativo?.coordenada ?? const LatLng(-21.258, -50.474))
-                    : (ativo?.coordenada ?? const LatLng(-21.258, -50.474)),
+                    ? _mapa.centroAtual(ativo?.coordenada ?? const LatLng(-20.6858, -50.5550))
+                    : (ativo?.coordenada ?? const LatLng(-20.6858, -50.5550)),
                 initialZoom: expandido ? 14.8 : 14.3,
               ),
               children: [
@@ -278,10 +278,10 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
                 protocolo: 'OS-${hoje.year}-${200 + ref.read(manutencaoProvider).chamados.length}',
                 titulo: titCtrl.text.trim().isEmpty ? 'Vistoria predial solicitada' : titCtrl.text.trim(),
                 categoria: cat,
-                escolaNome: 'EMEB Dr. Antônio Pinto',
+                escolaNome: 'EMEF Clara Carvalho',
                 urgente: true,
                 status: 'Aberto',
-                coordenada: const LatLng(-21.2541, -50.4718),
+                coordenada: const LatLng(-20.6854, -50.5546),
                 abertoEm: hoje,
                 descricao: 'Chamado aberto com geolocalização da escola para equipe técnica.',
               ),
@@ -293,7 +293,7 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
 
   void _agendarEspaco(BuildContext context, DateTime hoje) {
     var espaco = 'Quadra Poliesportiva Coberta';
-    const escola = 'EMEB Adelmo Almeida';
+    const escola = 'EMEIF Marli Benetoli';
     var horaIni = 9;
     final finCtrl = TextEditingController(text: 'Ensaio formatura 5º ano');
 

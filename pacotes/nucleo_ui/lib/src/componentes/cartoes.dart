@@ -88,7 +88,7 @@ class CartaoIndicador extends StatelessWidget {
     this.variacao,
     this.variacaoPositiva = true,
     this.emblema3d,
-    this.cor = Cores.primaria,
+    this.cor,
     this.onTap,
   });
 
@@ -99,11 +99,12 @@ class CartaoIndicador extends StatelessWidget {
   final bool variacaoPositiva;
   final Widget? emblema3d;
   final IconData icone;
-  final Color cor;
+  final Color? cor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final c = cor ?? Theme.of(context).colorScheme.primary;
     final t = Theme.of(context).textTheme;
     final corVar = variacaoPositiva ? Cores.sucesso : Cores.perigo;
     final card = ClipRRect(
@@ -117,7 +118,7 @@ class CartaoIndicador extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color.lerp(Cores.superficie, cor, 0.055)!,
+                Color.lerp(Cores.superficie, c, 0.055)!,
                 Cores.superficie,
               ],
               stops: const [0.0, 0.52],
@@ -136,11 +137,11 @@ class CartaoIndicador extends StatelessWidget {
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color.lerp(cor, Colors.white, 0.34)!, cor],
+                          colors: [Color.lerp(c, Colors.white, 0.34)!, c],
                         ),
                         borderRadius: BorderRadius.circular(Raio.m),
                         border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1),
-                        boxShadow: Sombras.flutuante(cor),
+                        boxShadow: Sombras.flutuante(c),
                       ),
                       child: Icon(icone, color: Colors.white, size: 22),
                     ),
@@ -234,27 +235,30 @@ class Secao extends StatelessWidget {
 
 /// Etiqueta de status (ex.: "Infrequente", "Com PEI").
 class Etiqueta extends StatelessWidget {
-  const Etiqueta(this.texto, {super.key, this.cor = Cores.primaria, this.icone});
+  const Etiqueta(this.texto, {super.key, this.cor, this.icone});
   final String texto;
-  final Color cor;
+  final Color? cor;
   final IconData? icone;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: Color.lerp(Cores.superficie, cor, 0.10),
-      borderRadius: BorderRadius.circular(Raio.total),
-      border: Border.all(color: cor.withValues(alpha: 0.16)),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icone != null) ...[Icon(icone, size: 14, color: cor), const SizedBox(width: 4)],
-        Text(texto, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: cor)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final c = cor ?? Theme.of(context).colorScheme.primary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Color.lerp(Cores.superficie, c, 0.10),
+        borderRadius: BorderRadius.circular(Raio.total),
+        border: Border.all(color: c.withValues(alpha: 0.16)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icone != null) ...[Icon(icone, size: 14, color: c), const SizedBox(width: 4)],
+          Text(texto, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c)),
+        ],
+      ),
+    );
+  }
 }
 
 /// Aviso de algo que precisa de atenção: cartão claro com um ponto pulsando

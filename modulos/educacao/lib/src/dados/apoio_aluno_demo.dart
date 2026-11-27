@@ -20,15 +20,15 @@ class AlimentacaoNotifier extends Notifier<
         CardapioMerenda(id: 'c4', diaSemana: 'Quinta-feira', faixaEtaria: 'Todas as faixas', pratoPrincipal: 'Risoto nutritivo de abóbora e ervas', acompanhamento: 'Salada verde da agricultura local e banana', kcal: 540, agriculturaFamiliar: true, alergenos: ['Lactose opcional'], nutricionistaCrn: 'Dra. Lívia Mendes · CRN-3 28.410'),
       ],
       estoque: [
-        ItemEstoqueMerenda(id: 'em1', codigo: 'MER-012', nome: 'Arroz Agulhinha Tipo 1', escolaNome: 'EMEB Dr. Antônio Pinto', unidade: 'kg', saldo: 140, minimo: 60, maximo: 200, validadeDias: 120, lote: 'L26-09A'),
-        ItemEstoqueMerenda(id: 'em2', codigo: 'MER-018', nome: 'Leite Integral UHT (Zero Lactose incluso)', escolaNome: 'Creche Dona Emília', unidade: 'L', saldo: 28, minimo: 45, maximo: 120, validadeDias: 14, lote: 'L26-10C'),
-        ItemEstoqueMerenda(id: 'em3', codigo: 'MER-024', nome: 'Feijão Carioca Safra Nova', escolaNome: 'EMEB Adelmo Almeida', unidade: 'kg', saldo: 95, minimo: 40, maximo: 150, validadeDias: 90, lote: 'L26-08B'),
-        ItemEstoqueMerenda(id: 'em4', codigo: 'MER-031', nome: 'Filé de Frango Congelado IQF', escolaNome: 'EMEB Dr. Antônio Pinto', unidade: 'kg', saldo: 22, minimo: 35, maximo: 90, validadeDias: 18, lote: 'L26-11F'),
+        ItemEstoqueMerenda(id: 'em1', codigo: 'MER-012', nome: 'Arroz Agulhinha Tipo 1', escolaNome: 'EMEF Clara Carvalho', unidade: 'kg', saldo: 140, minimo: 60, maximo: 200, validadeDias: 120, lote: 'L26-09A'),
+        ItemEstoqueMerenda(id: 'em2', codigo: 'MER-018', nome: 'Leite Integral UHT (Zero Lactose incluso)', escolaNome: 'Creche São Francisco', unidade: 'L', saldo: 28, minimo: 45, maximo: 120, validadeDias: 14, lote: 'L26-10C'),
+        ItemEstoqueMerenda(id: 'em3', codigo: 'MER-024', nome: 'Feijão Carioca Safra Nova', escolaNome: 'EMEIF Marli Benetoli', unidade: 'kg', saldo: 95, minimo: 40, maximo: 150, validadeDias: 90, lote: 'L26-08B'),
+        ItemEstoqueMerenda(id: 'em4', codigo: 'MER-031', nome: 'Filé de Frango Congelado IQF', escolaNome: 'EMEF Clara Carvalho', unidade: 'kg', saldo: 22, minimo: 35, maximo: 90, validadeDias: 18, lote: 'L26-11F'),
       ],
       restricoes: [
-        RestricaoAlimentarAluno(alunoNome: 'Alice Almeida Barbosa', escolaNome: 'EMEB Dr. Antônio Pinto', turma: '5º ano A', alergia: 'Proteína do leite (APLV) e Lactose', gravidade: 'Alta · Substituição obrigatória', cardapioAlternativo: 'Leite vegetal de aveia e preparo sem manteiga/queijo'),
-        RestricaoAlimentarAluno(alunoNome: 'Enzo Gabriel Santos', escolaNome: 'Creche Dona Emília', turma: 'Maternal II', alergia: 'Doença Celíaca (Glúten)', gravidade: 'Alta · Utensílios separados', cardapioAlternativo: 'Massa de arroz e bolinho sem farinha de trigo'),
-        RestricaoAlimentarAluno(alunoNome: 'Manuela Silva Costa', escolaNome: 'EMEB Adelmo Almeida', turma: '3º ano B', alergia: 'Corante artificial e amendoim', gravidade: 'Moderada', cardapioAlternativo: 'Frutas in natura e suco integral sem aditivos'),
+        RestricaoAlimentarAluno(alunoNome: 'Alice Almeida Barbosa', escolaNome: 'EMEF Clara Carvalho', turma: '5º ano A', alergia: 'Proteína do leite (APLV) e Lactose', gravidade: 'Alta · Substituição obrigatória', cardapioAlternativo: 'Leite vegetal de aveia e preparo sem manteiga/queijo'),
+        RestricaoAlimentarAluno(alunoNome: 'Enzo Gabriel Santos', escolaNome: 'Creche São Francisco', turma: 'Maternal II', alergia: 'Doença Celíaca (Glúten)', gravidade: 'Alta · Utensílios separados', cardapioAlternativo: 'Massa de arroz e bolinho sem farinha de trigo'),
+        RestricaoAlimentarAluno(alunoNome: 'Manuela Silva Costa', escolaNome: 'EMEIF Marli Benetoli', turma: '3º ano B', alergia: 'Corante artificial e amendoim', gravidade: 'Moderada', cardapioAlternativo: 'Frutas in natura e suco integral sem aditivos'),
       ],
     );
   }
@@ -58,10 +58,10 @@ class UniformesNotifier extends Notifier<({List<ItemKitUniforme> kits, List<Entr
         ItemKitUniforme(id: 'm2', codigo: 'MAT-FIN', materialEscolar: true, nome: 'Kit Material Anos Finais + Mochila Ergonômica', etapa: '6º ao 9º ano', estoqueDisponivel: 98, entregues: 318, metaAlunos: 380),
       ],
       entregas: [
-        EntregaKitAluno(id: 'e1', protocolo: 'ENT-2026-401', alunoNome: 'Alice Almeida Barbosa', escolaNome: 'EMEB Dr. Antônio Pinto', materialEscolar: false, itens: 'Kit Verão + Agasalho + Tênis nº 33', tamanho: '10 anos', entregue: true, dataEntrega: hoje.subtract(const Duration(days: 5))),
-        const EntregaKitAluno(id: 'e2', protocolo: 'ENT-2026-402', alunoNome: 'Lucas Mateus Pereira', escolaNome: 'EMEB Adelmo Almeida', materialEscolar: false, itens: 'Kit Verão + Tênis nº 36', tamanho: '12 anos', entregue: false),
-        const EntregaKitAluno(id: 'e3', protocolo: 'ENT-2026-403', alunoNome: 'Sofia Andrade Lima', escolaNome: 'Creche Dona Emília', materialEscolar: true, itens: 'Kit Material Educação Infantil + Mochila', tamanho: 'Infantil', entregue: false),
-        EntregaKitAluno(id: 'e4', protocolo: 'ENT-2026-404', alunoNome: 'Helena Ribeiro Souza', escolaNome: 'EMEI Profª Maria Cecília', materialEscolar: true, itens: 'Kit Material Pré-escola', tamanho: 'Infantil', entregue: true, dataEntrega: hoje.subtract(const Duration(days: 2))),
+        EntregaKitAluno(id: 'e1', protocolo: 'ENT-2026-401', alunoNome: 'Alice Almeida Barbosa', escolaNome: 'EMEF Clara Carvalho', materialEscolar: false, itens: 'Kit Verão + Agasalho + Tênis nº 33', tamanho: '10 anos', entregue: true, dataEntrega: hoje.subtract(const Duration(days: 5))),
+        const EntregaKitAluno(id: 'e2', protocolo: 'ENT-2026-402', alunoNome: 'Lucas Mateus Pereira', escolaNome: 'EMEIF Marli Benetoli', materialEscolar: false, itens: 'Kit Verão + Tênis nº 36', tamanho: '12 anos', entregue: false),
+        const EntregaKitAluno(id: 'e3', protocolo: 'ENT-2026-403', alunoNome: 'Sofia Andrade Lima', escolaNome: 'Creche São Francisco', materialEscolar: true, itens: 'Kit Material Educação Infantil + Mochila', tamanho: 'Infantil', entregue: false),
+        EntregaKitAluno(id: 'e4', protocolo: 'ENT-2026-404', alunoNome: 'Helena Ribeiro Souza', escolaNome: 'EMEI Maria Olívia', materialEscolar: true, itens: 'Kit Material Pré-escola', tamanho: 'Infantil', entregue: true, dataEntrega: hoje.subtract(const Duration(days: 2))),
       ],
     );
   }
@@ -85,15 +85,15 @@ class BibliotecaNotifier extends Notifier<({List<LivroAcervo> acervo, List<Empre
     final hoje = ref.watch(hojeProvider);
     return (
       acervo: const [
-        LivroAcervo(id: 'l1', codigo: 'ISBN-85359', titulo: 'O Pequeno Príncipe (Edição Ilustrada)', autor: 'Antoine de Saint-Exupéry', categoria: 'Literatura Juvenil', escolaNome: 'EMEB Dr. Antônio Pinto', disponiveis: 6, totalExemplares: 10, emprestimosMes: 24),
-        LivroAcervo(id: 'l2', codigo: 'ISBN-85160', titulo: 'O Menino Maluquinho', autor: 'Ziraldo', categoria: 'Infantojuvenil', escolaNome: 'EMEB Adelmo Almeida', disponiveis: 8, totalExemplares: 12, emprestimosMes: 31),
-        LivroAcervo(id: 'l3', codigo: 'ISBN-85740', titulo: 'Chapeuzinho Amarelo', autor: 'Chico Buarque', categoria: 'Educação Infantil', escolaNome: 'EMEI Profª Maria Cecília', disponiveis: 5, totalExemplares: 7, emprestimosMes: 19),
-        LivroAcervo(id: 'l4', codigo: 'ISBN-85354', titulo: 'A Bolsa Amarela', autor: 'Lygia Bojunga', categoria: 'Literatura Brasileira', escolaNome: 'EMEB Dr. Antônio Pinto', disponiveis: 3, totalExemplares: 6, emprestimosMes: 14),
+        LivroAcervo(id: 'l1', codigo: 'ISBN-85359', titulo: 'O Pequeno Príncipe (Edição Ilustrada)', autor: 'Antoine de Saint-Exupéry', categoria: 'Literatura Juvenil', escolaNome: 'EMEF Clara Carvalho', disponiveis: 6, totalExemplares: 10, emprestimosMes: 24),
+        LivroAcervo(id: 'l2', codigo: 'ISBN-85160', titulo: 'O Menino Maluquinho', autor: 'Ziraldo', categoria: 'Infantojuvenil', escolaNome: 'EMEIF Marli Benetoli', disponiveis: 8, totalExemplares: 12, emprestimosMes: 31),
+        LivroAcervo(id: 'l3', codigo: 'ISBN-85740', titulo: 'Chapeuzinho Amarelo', autor: 'Chico Buarque', categoria: 'Educação Infantil', escolaNome: 'EMEI Maria Olívia', disponiveis: 5, totalExemplares: 7, emprestimosMes: 19),
+        LivroAcervo(id: 'l4', codigo: 'ISBN-85354', titulo: 'A Bolsa Amarela', autor: 'Lygia Bojunga', categoria: 'Literatura Brasileira', escolaNome: 'EMEF Clara Carvalho', disponiveis: 3, totalExemplares: 6, emprestimosMes: 14),
       ],
       emprestimos: [
-        EmprestimoBiblioteca(id: 'b1', protocolo: 'BIB-2026-112', livroTitulo: 'O Menino Maluquinho', alunoNome: 'Arthur Henrique Souza', escolaNome: 'EMEB Adelmo Almeida', dataEmprestimo: hoje.subtract(const Duration(days: 12)), dataPrevista: hoje.subtract(const Duration(days: 5)), diasAtraso: 5, avisoEnviado: false, devolvido: false),
-        EmprestimoBiblioteca(id: 'b2', protocolo: 'BIB-2026-118', livroTitulo: 'O Pequeno Príncipe (Edição Ilustrada)', alunoNome: 'Alice Almeida Barbosa', escolaNome: 'EMEB Dr. Antônio Pinto', dataEmprestimo: hoje.subtract(const Duration(days: 3)), dataPrevista: hoje.add(const Duration(days: 4)), diasAtraso: 0, avisoEnviado: false, devolvido: false),
-        EmprestimoBiblioteca(id: 'b3', protocolo: 'BIB-2026-104', livroTitulo: 'Chapeuzinho Amarelo', alunoNome: 'Helena Ribeiro Souza', escolaNome: 'EMEI Profª Maria Cecília', dataEmprestimo: hoje.subtract(const Duration(days: 9)), dataPrevista: hoje.subtract(const Duration(days: 2)), diasAtraso: 0, avisoEnviado: true, devolvido: true),
+        EmprestimoBiblioteca(id: 'b1', protocolo: 'BIB-2026-112', livroTitulo: 'O Menino Maluquinho', alunoNome: 'Arthur Henrique Souza', escolaNome: 'EMEIF Marli Benetoli', dataEmprestimo: hoje.subtract(const Duration(days: 12)), dataPrevista: hoje.subtract(const Duration(days: 5)), diasAtraso: 5, avisoEnviado: false, devolvido: false),
+        EmprestimoBiblioteca(id: 'b2', protocolo: 'BIB-2026-118', livroTitulo: 'O Pequeno Príncipe (Edição Ilustrada)', alunoNome: 'Alice Almeida Barbosa', escolaNome: 'EMEF Clara Carvalho', dataEmprestimo: hoje.subtract(const Duration(days: 3)), dataPrevista: hoje.add(const Duration(days: 4)), diasAtraso: 0, avisoEnviado: false, devolvido: false),
+        EmprestimoBiblioteca(id: 'b3', protocolo: 'BIB-2026-104', livroTitulo: 'Chapeuzinho Amarelo', alunoNome: 'Helena Ribeiro Souza', escolaNome: 'EMEI Maria Olívia', dataEmprestimo: hoje.subtract(const Duration(days: 9)), dataPrevista: hoje.subtract(const Duration(days: 2)), diasAtraso: 0, avisoEnviado: true, devolvido: true),
       ],
     );
   }

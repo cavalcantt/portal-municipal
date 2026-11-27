@@ -32,7 +32,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
     required this.valorSelecionado,
     required this.aoMudar,
     this.altura = 44.0,
-    this.corDestaque = Cores.primaria,
+    this.corDestaque,
     this.larguraTotal,
     this.proporcional = false,
   });
@@ -41,7 +41,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
   final T valorSelecionado;
   final ValueChanged<T> aoMudar;
   final double altura;
-  final Color corDestaque;
+  final Color? corDestaque;
   final double? larguraTotal;
   final bool proporcional;
 
@@ -98,7 +98,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular((altura - 8) / 2),
                     border: Border.all(color: Colors.white, width: 1.4),
-                    boxShadow: Sombras.flutuante(corDestaque),
+                    boxShadow: Sombras.flutuante(corDestaque ?? Theme.of(context).colorScheme.primary),
                   ),
                 ),
               ),
@@ -112,7 +112,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
                       child: _ItemCapsulaBtn<T>(
                         item: item,
                         ativo: idx == indiceAtivo,
-                        corDestaque: corDestaque,
+                        corDestaque: corDestaque ?? Theme.of(context).colorScheme.primary,
                         ajustarEscala: proporcional,
                         aoTocar: () => aoMudar(item.valor),
                       ),

@@ -11,8 +11,8 @@ abstract final class Cores {
   static const textoSuave = Color(0xFF52607A);
   static const textoFraco = Color(0xFF8B97AD);
 
-  static const primaria = Color(0xFF4B57E8);
-  static const primariaSuave = Color(0xFFEEF0FF);
+  static const primaria = Color(0xFF1E7F5C);
+  static const primariaSuave = Color(0xFFE6F4EE);
 
   static const sucesso = Color(0xFF1E9E6A);
   static const sucessoSuave = Color(0xFFE6F6EF);

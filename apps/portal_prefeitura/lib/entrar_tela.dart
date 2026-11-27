@@ -6,7 +6,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 /// Perfis da demonstração (enquanto o login com gov.br não entra).
 const perfisDemonstracao = [
   Usuario(nome: 'Ana Paula Ribeiro', cargo: Cargo.secretario, modulos: {ModuloId.educacao}),
-  Usuario(nome: 'Márcia Regina Lopes', cargo: Cargo.diretor, modulos: {ModuloId.educacao}, unidade: 'EMEB Dr. Antônio Pinto de Oliveira'),
+  Usuario(nome: 'Márcia Regina Lopes', cargo: Cargo.diretor, modulos: {ModuloId.educacao}, unidade: 'EMEF Prof.ª Clara Carvalho Ferreira'),
 ];
 
 /// Entrada do portal com vitrine 3D editorial no desktop e seleção rápida de perfil.
@@ -42,7 +42,7 @@ class EntrarTela extends ConsumerWidget {
                 const Pulso(cor: Cores.sucesso, tamanho: 7),
                 const SizedBox(width: 6),
                 Flexible(
-                  child: Text('Ambiente oficial · Guararapes/SP', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: cor)),
+                  child: Text('Ambiente oficial · Auriflama/SP', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: cor)),
                 ),
               ],
             ),
@@ -94,7 +94,7 @@ class EntrarTela extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_rounded, size: 18, color: Cores.primaria),
+                      const Icon(Icons.arrow_forward_rounded, size: 18),
                     ],
                   ),
                 ),
@@ -198,13 +198,13 @@ class _Vitrine3D extends StatelessWidget {
                 style: t.bodyMedium?.copyWith(color: Cores.textoSuave),
               ),
               const SizedBox(height: Espaco.gg),
-              const Wrap(
+              Wrap(
                 spacing: Espaco.p,
                 runSpacing: Espaco.p,
                 children: [
-                  Etiqueta('Mapa Territorial HUD', icone: Icons.map_outlined, cor: Cores.primaria),
-                  Etiqueta('Funil Creche & VAAR', icone: Icons.auto_graph_rounded, cor: Cores.sucesso),
-                  Etiqueta('Inclusão & Transporte', icone: Icons.directions_bus_outlined, cor: Cores.inclusao),
+                  Etiqueta('Mapa Territorial HUD', icone: Icons.map_outlined, cor: cor),
+                  const Etiqueta('Funil Creche & VAAR', icone: Icons.auto_graph_rounded, cor: Cores.sucesso),
+                  const Etiqueta('Inclusão & Transporte', icone: Icons.directions_bus_outlined, cor: Cores.inclusao),
                 ],
               ),
             ],

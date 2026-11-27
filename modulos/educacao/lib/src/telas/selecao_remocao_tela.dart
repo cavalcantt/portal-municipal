@@ -46,7 +46,7 @@ class _SelecaoRemocaoTelaState extends ConsumerState<SelecaoRemocaoTela> {
       filhos: [
         const TrilhaEtapas(
           etapas: [
-            EtapaTrilha(titulo: 'Edital publicado', subtitulo: 'Guararapes/SP', situacao: SituacaoEtapa.concluida),
+            EtapaTrilha(titulo: 'Edital publicado', subtitulo: 'Auriflama/SP', situacao: SituacaoEtapa.concluida),
             EtapaTrilha(titulo: 'Provas e títulos', subtitulo: 'Somados', situacao: SituacaoEtapa.concluida),
             EtapaTrilha(titulo: 'Convocação', subtitulo: 'Em chamada', situacao: SituacaoEtapa.atual, data: 'Ativo'),
             EtapaTrilha(titulo: 'Exercício na unidade', subtitulo: 'Lotação', situacao: SituacaoEtapa.pendente),

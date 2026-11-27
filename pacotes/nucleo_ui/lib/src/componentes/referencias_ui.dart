@@ -56,15 +56,15 @@ class BlocoLeituraIA extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Cores.primaria, Cores.inclusao],
+                  colors: [Theme.of(context).colorScheme.primary, Cores.inclusao],
                 ),
                 borderRadius: BorderRadius.circular(Raio.m),
                 boxShadow: [
                   BoxShadow(
-                    color: Cores.primaria.withValues(alpha: 0.28),
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.28),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
@@ -83,7 +83,7 @@ class BlocoLeituraIA extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(titulo, style: t.titleMedium),
-                      Etiqueta(nivel.rotulo, cor: nivel.cor),
+                      Etiqueta(nivel.rotulo, cor: nivel == NivelLeituraIA.info ? Theme.of(context).colorScheme.primary : nivel.cor),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -98,7 +98,7 @@ class BlocoLeituraIA extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              color: Cores.primariaSuave,
+                              color: Color.lerp(Cores.superficie, Theme.of(context).colorScheme.primary, 0.09),
                               borderRadius: BorderRadius.circular(Raio.p),
                             ),
                             child: Text(p, style: t.bodySmall?.copyWith(color: Cores.texto, fontWeight: FontWeight.w600)),
@@ -198,7 +198,7 @@ class _ItemEtapa extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final (cor, icone) = switch (etapa.situacao) {
       SituacaoEtapa.concluida => (Cores.sucesso, Icons.check_rounded),
-      SituacaoEtapa.atual => (Cores.primaria, Icons.radio_button_checked_rounded),
+      SituacaoEtapa.atual => (Theme.of(context).colorScheme.primary, Icons.radio_button_checked_rounded),
       SituacaoEtapa.devolvida => (Cores.perigo, Icons.reply_rounded),
       SituacaoEtapa.pendente => (Cores.textoFraco, null),
     };
@@ -375,7 +375,7 @@ class _ConteudoComprovanteOficial extends StatelessWidget {
                   Container(
                     width: 44,
                     height: 44,
-                    decoration: BoxDecoration(color: Cores.primaria, borderRadius: BorderRadius.circular(Raio.m)),
+                    decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(Raio.m)),
                     child: const Icon(Icons.account_balance_rounded, color: Colors.white, size: 24),
                   ),
                   const SizedBox(width: Espaco.m),
@@ -418,7 +418,7 @@ class _ConteudoComprovanteOficial extends StatelessWidget {
                     Container(
                       width: 64,
                       height: 64,
-                      decoration: BoxDecoration(color: Cores.primariaSuave, borderRadius: BorderRadius.circular(Raio.p)),
+                      decoration: BoxDecoration(color: Color.lerp(Cores.superficie, Theme.of(context).colorScheme.primary, 0.09), borderRadius: BorderRadius.circular(Raio.p)),
                       child: const Icon(Icons.qr_code_2_rounded, size: 50, color: Cores.texto),
                     ),
                     const SizedBox(width: Espaco.m),
@@ -427,7 +427,7 @@ class _ConteudoComprovanteOficial extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Validação pública via QR Code', style: t.titleMedium?.copyWith(fontSize: 14)),
-                          Text('Chave: $codigoValidacao', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Cores.primaria)),
+                          Text('Chave: $codigoValidacao', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary)),
                           Text('Conferência aberta no portal oficial sem necessidade de login.', style: t.bodySmall),
                         ],
                       ),

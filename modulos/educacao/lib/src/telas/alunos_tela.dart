@@ -6,6 +6,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/providers.dart';
 import '../dominio/modelos.dart';
 import '../dominio/rede.dart';
+import '../widgets/colunas_grade.dart';
 import '../widgets/comum.dart';
 import '../widgets/ficha_aluno_modal.dart';
 import '../widgets/novo_aluno_modal.dart';
@@ -21,7 +22,7 @@ enum FiltroAlunos {
   final String rotulo;
 }
 
-String _curto(String nome) => nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), '');
+String _curto(String nome) => nome.replaceFirst(RegExp(r'^(EMEF|EMEIF|EMEB|EMEI|Creche) (Municipal )?'), '');
 
 /// Todos os alunos da rede, com busca e filtros (inclusive a busca ativa).
 class AlunosTela extends ConsumerStatefulWidget {
@@ -182,42 +183,51 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
         ),
         AlvoAjuda(
           id: 'lista',
-          child: ListaCartoes<Aluno>(
+          child: VisaoDados<Aluno>(
+            titulo: 'Listagem Geral de Alunos',
             itens: lista,
-            vazio: const EstadoVazio(
-              titulo: 'Nenhum aluno',
-              texto: 'Troque o filtro ou a busca.',
-              icone: Icons.search_off_rounded,
-            ),
-            cartao: (a) => CartaoItem(
-              inicio: Iniciais(a.nome),
-              titulo: '${a.codigo} · ${a.nome}',
-              subtitulo:
-                  '${rede.turma(a.turmaId).nome} · ${rede.escola(a.escolaId).nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), '')} · Resp.: ${a.responsavel}',
-              alerta: !a.infrequente(hoje)
-                  ? null
-                  : a.bolsaFamilia
-                  ? (texto: 'Bolsa Família em risco', cor: Cores.perigo)
-                  : (texto: 'Abaixo da frequência', cor: Cores.alerta),
-              explicacaoAlerta: 'Frequência de ${Formato.porcento(a.frequencia)}, abaixo do mínimo de '
-                  '${Formato.porcento(a.minimoBolsaFamilia(hoje), casas: 0)}. A escola precisa fazer a busca ativa.',
-              etiquetas: [
-                if (a.inclusao != null) Etiqueta(a.inclusao!.condicao.rotulo, cor: Cores.inclusao),
-                if (a.bolsaFamilia) const Etiqueta('Bolsa Família', cor: Cores.info),
-                if (a.transporte)
-                  const Etiqueta('Transporte', cor: Cores.textoSuave, icone: Icons.directions_bus_outlined),
-              ],
-              direita: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    Formato.porcento(a.frequencia),
-                    style: t.titleMedium?.copyWith(color: corFrequencia(a.frequencia)),
-                  ),
-                  Text('frequência', style: t.bodySmall),
-                ],
+            colunas: colunasAlunos(rede),
+            chaveItem: (a) => a.id,
+            aoTocarItem: (a) => _ficha(context, a),
+            exemploCsvImportacao: exemploCsvAlunos,
+            aoImportarLinhas: (linhas, cab) => importarAlunosCsv(ref, rede, linhas, cab),
+            construtorCartoes: (context, itens) => ListaCartoes<Aluno>(
+              itens: itens,
+              vazio: const EstadoVazio(
+                titulo: 'Nenhum aluno',
+                texto: 'Troque o filtro ou a busca.',
+                icone: Icons.search_off_rounded,
               ),
-              onTap: () => _ficha(context, a),
+              cartao: (a) => CartaoItem(
+                inicio: Iniciais(a.nome),
+                titulo: '${a.codigo} · ${a.nome}',
+                subtitulo:
+                    '${rede.turma(a.turmaId).nome} · ${rede.escola(a.escolaId).nome.replaceFirst(RegExp(r'^(EMEF|EMEIF|EMEB|EMEI|Creche) (Municipal )?'), '')} · Resp.: ${a.responsavel}',
+                alerta: !a.infrequente(hoje)
+                    ? null
+                    : a.bolsaFamilia
+                    ? (texto: 'Bolsa Família em risco', cor: Cores.perigo)
+                    : (texto: 'Abaixo da frequência', cor: Cores.alerta),
+                explicacaoAlerta: 'Frequência de ${Formato.porcento(a.frequencia)}, abaixo do mínimo de '
+                    '${Formato.porcento(a.minimoBolsaFamilia(hoje), casas: 0)}. A escola precisa fazer a busca ativa.',
+                etiquetas: [
+                  if (a.inclusao != null) Etiqueta(a.inclusao!.condicao.rotulo, cor: Cores.inclusao),
+                  if (a.bolsaFamilia) const Etiqueta('Bolsa Família', cor: Cores.info),
+                  if (a.transporte)
+                    const Etiqueta('Transporte', cor: Cores.textoSuave, icone: Icons.directions_bus_outlined),
+                ],
+                direita: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      Formato.porcento(a.frequencia),
+                      style: t.titleMedium?.copyWith(color: corFrequencia(a.frequencia)),
+                    ),
+                    Text('frequência', style: t.bodySmall),
+                  ],
+                ),
+                onTap: () => _ficha(context, a),
+              ),
             ),
           ),
         ),

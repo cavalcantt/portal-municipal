@@ -4,6 +4,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/apoio_aluno_demo.dart';
 import '../dominio/apoio_aluno.dart';
+import '../widgets/colunas_grade_extra.dart';
 
 /// 026 · Alimentação escolar: cardápios PNAE por faixa etária, estoque por escola e alergias.
 class AlimentacaoTela extends ConsumerStatefulWidget {
@@ -48,7 +49,7 @@ class _AlimentacaoTelaState extends ConsumerState<AlimentacaoTela> {
           ],
         ),
         BlocoLeituraIA(
-          resumo: 'Existem $criticos item(ns) na despensa abaixo do estoque mínimo ou próximos ao vencimento (ex.: Leite Integral na Creche Dona Emília). '
+          resumo: 'Existem $criticos item(ns) na despensa abaixo do estoque mínimo ou próximos ao vencimento (ex.: Leite Integral na Creche São Francisco). '
               'Todos os ${dados.restricoes.length} alunos com restrição possuem cardápio alternativo vinculado.',
           nivel: criticos > 0 ? NivelLeituraIA.alto : NivelLeituraIA.baixo,
         ),
@@ -96,30 +97,36 @@ class _AlimentacaoTelaState extends ConsumerState<AlimentacaoTela> {
                   ),
                 )
               : _aba == 1
-                  ? ListaCartoes<ItemEstoqueMerenda>(
+                  ? VisaoDados<ItemEstoqueMerenda>(
+                      titulo: 'Despensas e Estoque de Merenda (PNAE)',
                       itens: [
                         for (final e in dados.estoque)
                           if (q.isEmpty || e.nome.toLowerCase().contains(q) || e.escolaNome.toLowerCase().contains(q)) e,
                       ],
-                      cartao: (e) => CartaoItem(
-                        inicio: Medidor3D(
-                          valor: e.fracaoEstoque,
-                          rotulo: '',
-                          cor: e.abaixoMinimo ? Cores.perigo : Cores.sucesso,
-                          tamanho: 54,
+                      colunas: colunasMerenda(),
+                      chaveItem: (e) => e.id,
+                      construtorCartoes: (context, itens) => ListaCartoes<ItemEstoqueMerenda>(
+                        itens: itens,
+                        cartao: (e) => CartaoItem(
+                          inicio: Medidor3D(
+                            valor: e.fracaoEstoque,
+                            rotulo: '',
+                            cor: e.abaixoMinimo ? Cores.perigo : Cores.sucesso,
+                            tamanho: 54,
+                          ),
+                          titulo: '${e.nome} · ${e.escolaNome}',
+                          subtitulo: 'Lote ${e.lote} · Saldo: ${e.saldo.toInt()} ${e.unidade} (mín. ${e.minimo.toInt()}) · Validade em ${e.validadeDias} dias',
+                          alerta: e.abaixoMinimo
+                              ? (texto: 'Abaixo do mínimo', cor: Cores.perigo)
+                              : (e.pertoVencer ? (texto: 'Vence em ${e.validadeDias}d', cor: Cores.alerta) : null),
+                          explicacaoAlerta: 'Estoque insuficiente para a semana ou próximo da data de validade.',
+                          direita: e.abaixoMinimo
+                              ? FilledButton(
+                                  onPressed: () => ref.read(alimentacaoProvider.notifier).reporEstoque(e.id),
+                                  child: const Text('Repor'),
+                                )
+                              : const Etiqueta('Em dia', cor: Cores.sucesso),
                         ),
-                        titulo: '${e.nome} · ${e.escolaNome}',
-                        subtitulo: 'Lote ${e.lote} · Saldo: ${e.saldo.toInt()} ${e.unidade} (mín. ${e.minimo.toInt()}) · Validade em ${e.validadeDias} dias',
-                        alerta: e.abaixoMinimo
-                            ? (texto: 'Abaixo do mínimo', cor: Cores.perigo)
-                            : (e.pertoVencer ? (texto: 'Vence em ${e.validadeDias}d', cor: Cores.alerta) : null),
-                        explicacaoAlerta: 'Estoque insuficiente para a semana ou próximo da data de validade.',
-                        direita: e.abaixoMinimo
-                            ? FilledButton(
-                                onPressed: () => ref.read(alimentacaoProvider.notifier).reporEstoque(e.id),
-                                child: const Text('Repor'),
-                              )
-                            : const Etiqueta('Em dia', cor: Cores.sucesso),
                       ),
                     )
                   : ListaCartoes<RestricaoAlimentarAluno>(

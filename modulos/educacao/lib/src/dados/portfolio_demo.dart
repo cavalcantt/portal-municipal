@@ -9,11 +9,11 @@ import '../dominio/portfolio.dart';
 List<RegistroPortfolio> portfolioDemonstracao(DateTime hoje) {
   final rng = Random(18);
   const criancas = [
-    ('Sofia Andrade Lima', 'Creche Dona Emília', 'Berçário II A'),
-    ('Bernardo Costa Nogueira', 'Creche Dona Emília', 'Maternal I B'),
-    ('Helena Ribeiro Souza', 'EMEI Profª Maria Cecília', 'Pré I A'),
-    ('Davi Lucca Ferraz', 'EMEI Profª Maria Cecília', 'Pré II B'),
-    ('Laura Beatriz Gomes', 'Creche Irmã Dulce', 'Maternal II A'),
+    ('Sofia Andrade Lima', 'Creche São Francisco', 'Berçário II A'),
+    ('Bernardo Costa Nogueira', 'Creche São Francisco', 'Maternal I B'),
+    ('Helena Ribeiro Souza', 'EMEI Maria Olívia', 'Pré I A'),
+    ('Davi Lucca Ferraz', 'EMEI Maria Olívia', 'Pré II B'),
+    ('Laura Beatriz Gomes', 'Creche Dona Maria José', 'Maternal II A'),
     ('Pedro Henrique Alves', 'EMEI Monteiro Lobato', 'Pré II A'),
   ];
   const atividades = [

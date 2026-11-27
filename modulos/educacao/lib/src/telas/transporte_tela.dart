@@ -15,7 +15,7 @@ class TransporteEscolarTela extends ConsumerStatefulWidget {
   static const passos = [
     PassoAjuda(
       titulo: 'Transporte Escolar e Frotas',
-      texto: 'Monitore as rotas rurais, urbanas e inclusivas de Guararapes com lista e controles em vidro flutuando diretamente sobre o mapa.',
+      texto: 'Monitore as rotas rurais, urbanas e inclusivas de Auriflama com lista e controles em vidro flutuando diretamente sobre o mapa.',
     ),
     PassoAjuda(alvo: 'kpis', titulo: 'Indicadores da Frota', texto: 'Acompanhe rotas ativas, alunos embarcados, frota vistoriada e pontualidade.'),
     PassoAjuda(alvo: 'filtros', titulo: 'Buscar e Filtrar Linhas', texto: 'Pesquise por código ou motorista (Ctrl K), use filtros rápidos ou ordene por lotação.'),

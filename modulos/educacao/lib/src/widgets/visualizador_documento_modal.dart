@@ -135,7 +135,7 @@ class _ConteudoVisualizador extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('ESTADO DE SÃO PAULO · PREFEITURA DE GUARARAPES',
+                          Text('ESTADO DE SÃO PAULO · PREFEITURA DE AURIFLAMA',
                               style: t.labelSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.5)),
                           Text('SECRETARIA MUNICIPAL DE EDUCAÇÃO',
                               style: t.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: Cores.primaria)),
@@ -215,7 +215,7 @@ class _ConteudoVisualizador extends StatelessWidget {
                             Text(codigoAutenticidade,
                                 style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w800, color: Cores.primaria)),
                             const SizedBox(height: 2),
-                            Text('Verifique em: portal.guararapes.sp.gov.br/autenticidade',
+                            Text('Verifique em: portal.auriflama.sp.gov.br/autenticidade',
                                 style: t.bodySmall?.copyWith(fontSize: 10, color: const Color(0xFF64748B))),
                           ],
                         ),
@@ -404,7 +404,7 @@ class _ConteudoVisualizador extends StatelessWidget {
 
     return Text(
       'Certificamos e declaramos para os devidos fins de comprovação legal que o(a) aluno(a) supramencionado(a) '
-      'está em dia com as exigências da Rede Municipal de Guararapes, com frequência regular apurada em ${Formato.porcento(aluno.frequencia)}.\n\n'
+      'está em dia com as exigências da Rede Municipal de Auriflama, com frequência regular apurada em ${Formato.porcento(aluno.frequencia)}.\n\n'
       'Documento emitido e autenticado digitalmente pelo sistema de registros escolares do município.',
       style: t.bodyMedium?.copyWith(height: 1.6, color: const Color(0xFF1E293B)),
       textAlign: TextAlign.justify,

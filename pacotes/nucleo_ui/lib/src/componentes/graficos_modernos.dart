@@ -152,7 +152,7 @@ class MedidorSemicirculo3D extends StatelessWidget {
     required this.rotulo,
     this.valorTexto,
     this.subtitulo,
-    this.cor = Cores.primaria,
+    this.cor,
     this.largura = 230,
   });
 
@@ -160,7 +160,7 @@ class MedidorSemicirculo3D extends StatelessWidget {
   final String rotulo;
   final String? valorTexto;
   final String? subtitulo;
-  final Color cor;
+  final Color? cor;
   final double largura;
 
   @override
@@ -181,7 +181,7 @@ class MedidorSemicirculo3D extends StatelessWidget {
               children: [
                 CustomPaint(
                   size: Size(largura, largura * 0.54),
-                  painter: _PintorSemicirculoBlocos(progresso: v, cor: cor),
+                  painter: _PintorSemicirculoBlocos(progresso: v, cor: cor ?? Theme.of(context).colorScheme.primary),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),

@@ -4,6 +4,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/evasao.dart';
+import '../widgets/colunas_grade_extra.dart';
 import '../widgets/comum.dart';
 import '../widgets/ficha_busca_ativa.dart';
 
@@ -173,83 +174,101 @@ class _RiscoEvasaoTelaState extends ConsumerState<RiscoEvasaoTela> {
         ),
         AlvoAjuda(
           id: 'lista',
-          child: ListaCartoes<RiscoAluno>(
+          child: VisaoDados<RiscoAluno>(
+            titulo: 'Risco de Evasão Escolar e Busca Ativa',
             itens: filtrados,
-            vazio: const EstadoVazio(
-              titulo: 'Nenhum aluno encontrado',
-              texto: 'Ajuste os filtros rápidos, o multifiltro ou o termo da pesquisa.',
-              icone: Icons.search_off_rounded,
-            ),
-            cartao: (r) => CartaoItem(
-              inicio: Iniciais(r.aluno.nome, cor: r.nivel.cor),
-              titulo: '${r.aluno.codigo} · ${r.aluno.nome}',
-              subtitulo: '${r.turma.nome} · ${r.escola.nome} · Resp.: ${r.aluno.responsavel}',
-              alerta: switch (r.nivel) {
-                NivelRisco.critico => (texto: 'Risco crítico (${r.pontuacao}/100)', cor: Cores.perigo),
-                NivelRisco.alto => (texto: 'Risco alto (${r.pontuacao}/100)', cor: Cores.alerta),
-                _ => null,
+            colunas: colunasRiscoEvasao(),
+            chaveItem: (r) => r.aluno.id,
+            aoTocarItem: (r) => mostrarFichaBuscaAtiva(
+              context,
+              risco: r,
+              onSalvar: (status, detalhe, resp) {
+                ref.read(riscoEvasaoProvider.notifier).registrarAcaoBuscaAtiva(
+                  alunoId: r.aluno.id,
+                  novoStatus: status,
+                  detalhe: detalhe,
+                  responsavel: resp,
+                );
               },
-              explicacaoAlerta: 'Pontuação de risco: ${r.pontuacao}/100. Motivos: ${r.motivos.join(' · ')}',
-              etiquetas: [
-                Etiqueta(
-                  'Frequência: ${Formato.porcento(r.aluno.frequencia)}',
-                  cor: corFrequencia(r.aluno.frequencia),
-                ),
-                if (r.aluno.bolsaFamilia)
-                  const Etiqueta('Bolsa Família', cor: Cores.alerta, icone: Icons.verified_user_outlined),
-                if (r.aluno.transporte)
-                  const Etiqueta('Transporte rural', cor: Cores.info, icone: Icons.directions_bus_outlined),
-                Etiqueta(r.statusBuscaAtiva.rotulo, cor: r.statusBuscaAtiva.cor),
-              ],
-              detalhe: Text(
-                'Fatores identificados: ${r.motivos.join(' · ')}',
-                style: t.bodySmall?.copyWith(color: Cores.textoFraco),
+            ),
+            construtorCartoes: (context, itens) => ListaCartoes<RiscoAluno>(
+              itens: itens,
+              vazio: const EstadoVazio(
+                titulo: 'Nenhum aluno encontrado',
+                texto: 'Ajuste os filtros rápidos, o multifiltro ou o termo da pesquisa.',
+                icone: Icons.search_off_rounded,
               ),
-              direita: Wrap(
-                spacing: Espaco.p,
-                runSpacing: Espaco.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (r.notificadoEm == null)
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        ref.read(riscoEvasaoProvider.notifier).notificarFamilia(r.aluno.id);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Aviso automático enviado ao responsável de ${r.aluno.nome}.')),
-                        );
-                      },
-                      icon: const Icon(Icons.notifications_active_outlined, size: 16),
-                      label: const Text('Avisar família'),
-                    )
-                  else
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Espaco.p),
-                      child: Text(
-                        'Avisado em ${Formato.data(r.notificadoEm!)}',
-                        style: t.bodySmall?.copyWith(color: Cores.sucesso, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  FilledButton.tonal(
-                    onPressed: () {
-                      mostrarFichaBuscaAtiva(
-                        context,
-                        risco: r,
-                        onSalvar: (status, detalhe, resp) {
-                          ref.read(riscoEvasaoProvider.notifier).registrarAcaoBuscaAtiva(
-                            alunoId: r.aluno.id,
-                            novoStatus: status,
-                            detalhe: detalhe,
-                            responsavel: resp,
-                          );
+              cartao: (r) => CartaoItem(
+                inicio: Iniciais(r.aluno.nome, cor: r.nivel.cor),
+                titulo: '${r.aluno.codigo} · ${r.aluno.nome}',
+                subtitulo: '${r.turma.nome} · ${r.escola.nome} · Resp.: ${r.aluno.responsavel}',
+                alerta: switch (r.nivel) {
+                  NivelRisco.critico => (texto: 'Risco crítico (${r.pontuacao}/100)', cor: Cores.perigo),
+                  NivelRisco.alto => (texto: 'Risco alto (${r.pontuacao}/100)', cor: Cores.alerta),
+                  _ => null,
+                },
+                explicacaoAlerta: 'Pontuação de risco: ${r.pontuacao}/100. Motivos: ${r.motivos.join(' · ')}',
+                etiquetas: [
+                  Etiqueta(
+                    'Frequência: ${Formato.porcento(r.aluno.frequencia)}',
+                    cor: corFrequencia(r.aluno.frequencia),
+                  ),
+                  if (r.aluno.bolsaFamilia)
+                    const Etiqueta('Bolsa Família', cor: Cores.alerta, icone: Icons.verified_user_outlined),
+                  if (r.aluno.transporte)
+                    const Etiqueta('Transporte rural', cor: Cores.info, icone: Icons.directions_bus_outlined),
+                  Etiqueta(r.statusBuscaAtiva.rotulo, cor: r.statusBuscaAtiva.cor),
+                ],
+                detalhe: Text(
+                  'Fatores identificados: ${r.motivos.join(' · ')}',
+                  style: t.bodySmall?.copyWith(color: Cores.textoFraco),
+                ),
+                direita: Wrap(
+                  spacing: Espaco.p,
+                  runSpacing: Espaco.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (r.notificadoEm == null)
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          ref.read(riscoEvasaoProvider.notifier).notificarFamilia(r.aluno.id);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Ação de busca ativa registrada para ${r.aluno.nome}.')),
+                            SnackBar(content: Text('Aviso automático enviado ao responsável de ${r.aluno.nome}.')),
                           );
                         },
-                      );
-                    },
-                    child: const Text('Busca ativa'),
-                  ),
-                ],
+                        icon: const Icon(Icons.notifications_active_outlined, size: 16),
+                        label: const Text('Avisar família'),
+                      )
+                    else
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Espaco.p),
+                        child: Text(
+                          'Avisado em ${Formato.data(r.notificadoEm!)}',
+                          style: t.bodySmall?.copyWith(color: Cores.sucesso, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    FilledButton.tonal(
+                      onPressed: () {
+                        mostrarFichaBuscaAtiva(
+                          context,
+                          risco: r,
+                          onSalvar: (status, detalhe, resp) {
+                            ref.read(riscoEvasaoProvider.notifier).registrarAcaoBuscaAtiva(
+                              alunoId: r.aluno.id,
+                              novoStatus: status,
+                              detalhe: detalhe,
+                              responsavel: resp,
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Ação de busca ativa registrada para ${r.aluno.nome}.')),
+                            );
+                          },
+                        );
+                      },
+                      child: const Text('Busca ativa'),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

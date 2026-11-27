@@ -4,6 +4,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/unidades_demo.dart';
 import '../dominio/unidades.dart';
+import '../widgets/colunas_grade_extra.dart';
 
 /// 029 · Almoxarifado e patrimônio escolar com acurácia 3D, NF-e OCR e etiqueta QR/NFC.
 class AlmoxarifadoTela extends ConsumerStatefulWidget {
@@ -80,19 +81,27 @@ class _AlmoxarifadoTelaState extends ConsumerState<AlmoxarifadoTela> {
           aoExportarPdf: () => _exportar(context, dados.itens),
         ),
         if (_aba == 0)
-          ListaCartoes<ItemAlmoxarifado>(
+          VisaoDados<ItemAlmoxarifado>(
+            titulo: 'Estoque do Almoxarifado Escolar',
             itens: [
               for (final i in dados.itens)
                 if (q.isEmpty || i.nome.toLowerCase().contains(q) || i.local.toLowerCase().contains(q)) i,
             ],
-            cartao: (i) => CartaoItem(
-              inicio: Medidor3D(valor: i.percentual, rotulo: '', cor: i.abaixoMinimo ? Cores.perigo : Cores.primaria, tamanho: 52),
-              titulo: i.nome,
-              subtitulo: '${i.codigo} · ${i.categoria} · ${i.local} · Mínimo: ${i.minimo}',
-              alerta: i.abaixoMinimo ? (texto: 'Abaixo do mínimo', cor: Cores.perigo) : null,
-              explicacaoAlerta: 'Saldo inferior ao ponto de reposição. Faça entrada por NF-e ou gere pedido de compra.',
-              etiquetas: [Etiqueta('Saldo: ${i.saldo} unid.', cor: i.abaixoMinimo ? Cores.perigo : Cores.sucesso)],
-              direita: Text('R\$ ${(i.saldo * i.custoUnitario).toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+            colunas: colunasAlmoxarifado(),
+            chaveItem: (i) => i.id,
+            exemploCsvImportacao: exemploCsvAlmoxarifado,
+            aoImportarLinhas: (linhas, cab) => importarAlmoxarifadoCsv(ref, linhas, cab),
+            construtorCartoes: (context, itens) => ListaCartoes<ItemAlmoxarifado>(
+              itens: itens,
+              cartao: (i) => CartaoItem(
+                inicio: Medidor3D(valor: i.percentual, rotulo: '', cor: i.abaixoMinimo ? Cores.perigo : Cores.primaria, tamanho: 52),
+                titulo: i.nome,
+                subtitulo: '${i.codigo} · ${i.categoria} · ${i.local} · Mínimo: ${i.minimo}',
+                alerta: i.abaixoMinimo ? (texto: 'Abaixo do mínimo', cor: Cores.perigo) : null,
+                explicacaoAlerta: 'Saldo inferior ao ponto de reposição. Faça entrada por NF-e ou gere pedido de compra.',
+                etiquetas: [Etiqueta('Saldo: ${i.saldo} unid.', cor: i.abaixoMinimo ? Cores.perigo : Cores.sucesso)],
+                direita: Text('R\$ ${(i.saldo * i.custoUnitario).toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
             ),
           )
         else if (_aba == 1)
@@ -142,39 +151,45 @@ class _AlmoxarifadoTelaState extends ConsumerState<AlmoxarifadoTela> {
             },
           )
         else
-          ListaCartoes<BemPatrimonial>(
+          VisaoDados<BemPatrimonial>(
+            titulo: 'Bens Patrimoniais Tombados',
             itens: [
               for (final pat in dados.patrimonio)
                 if (q.isEmpty || pat.descricao.toLowerCase().contains(q) || pat.tombo.toLowerCase().contains(q)) pat,
             ],
-            cartao: (pat) => CartaoItem(
-              inicio: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: Cores.primariaSuave, borderRadius: BorderRadius.circular(Raio.m)),
-                child: Icon(pat.possuiNfc ? Icons.nfc_rounded : Icons.qr_code_2_rounded, color: Cores.primaria),
-              ),
-              titulo: '${pat.tombo} · ${pat.descricao}',
-              subtitulo: '${pat.escolaNome} (${pat.sala}) · Responsável: ${pat.responsavel}',
-              etiquetas: [
-                Etiqueta(pat.estado, cor: Cores.sucesso),
-                Etiqueta(pat.possuiNfc ? 'Tag NFC + QR' : 'Etiqueta QR Code', cor: Cores.info),
-              ],
-              direita: OutlinedButton.icon(
-                onPressed: () => mostrarComprovanteOficialModal(
-                  context,
-                  titulo: 'Etiqueta Patrimonial Oficial · QR / NFC',
-                  subtitulo: '${pat.tombo} · ${pat.escolaNome}',
-                  codigoValidacao: pat.tombo,
-                  campos: [
-                    (rotulo: 'Bem Patrimonial', valor: pat.descricao),
-                    (rotulo: 'Localização', valor: '${pat.escolaNome} · ${pat.sala}'),
-                    (rotulo: 'Responsável pela guarda', valor: pat.responsavel),
-                    (rotulo: 'Tecnologia de leitura', valor: pat.possuiNfc ? 'NFC + QR Code impresso' : 'QR Code impresso'),
-                  ],
+            colunas: colunasPatrimonio(),
+            chaveItem: (pat) => pat.id,
+            construtorCartoes: (context, itens) => ListaCartoes<BemPatrimonial>(
+              itens: itens,
+              cartao: (pat) => CartaoItem(
+                inicio: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: Cores.primariaSuave, borderRadius: BorderRadius.circular(Raio.m)),
+                  child: Icon(pat.possuiNfc ? Icons.nfc_rounded : Icons.qr_code_2_rounded, color: Cores.primaria),
                 ),
-                icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-                label: const Text('Etiqueta'),
+                titulo: '${pat.tombo} · ${pat.descricao}',
+                subtitulo: '${pat.escolaNome} (${pat.sala}) · Responsável: ${pat.responsavel}',
+                etiquetas: [
+                  Etiqueta(pat.estado, cor: Cores.sucesso),
+                  Etiqueta(pat.possuiNfc ? 'Tag NFC + QR' : 'Etiqueta QR Code', cor: Cores.info),
+                ],
+                direita: OutlinedButton.icon(
+                  onPressed: () => mostrarComprovanteOficialModal(
+                    context,
+                    titulo: 'Etiqueta Patrimonial Oficial · QR / NFC',
+                    subtitulo: '${pat.tombo} · ${pat.escolaNome}',
+                    codigoValidacao: pat.tombo,
+                    campos: [
+                      (rotulo: 'Bem Patrimonial', valor: pat.descricao),
+                      (rotulo: 'Localização', valor: '${pat.escolaNome} · ${pat.sala}'),
+                      (rotulo: 'Responsável pela guarda', valor: pat.responsavel),
+                      (rotulo: 'Tecnologia de leitura', valor: pat.possuiNfc ? 'NFC + QR Code impresso' : 'QR Code impresso'),
+                    ],
+                  ),
+                  icon: const Icon(Icons.qr_code_2_rounded, size: 18),
+                  label: const Text('Etiqueta'),
+                ),
               ),
             ),
           ),

@@ -36,7 +36,7 @@ class DocumentoEscolar {
   final String codigoAutenticidade;
   final String finalidade;
 
-  String get urlValidacao => 'https://guararapes.sp.gov.br/autenticar?codigo=$codigoAutenticidade';
+  String get urlValidacao => 'https://auriflama.sp.gov.br/autenticar?codigo=$codigoAutenticidade';
 }
 
 /// Gera um documento escolar com hash único de validação.

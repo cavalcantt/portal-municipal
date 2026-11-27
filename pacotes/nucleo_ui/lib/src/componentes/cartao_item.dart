@@ -145,7 +145,7 @@ class _CorpoCartaoItemState extends State<_CorpoCartaoItem> {
                     offset: Offset(_hover ? 0.18 : 0, 0),
                     duration: const Duration(milliseconds: 160),
                     curve: Curves.easeOutCubic,
-                    child: Icon(Icons.chevron_right_rounded, color: _hover ? Cores.primaria : Cores.textoFraco),
+                    child: Icon(Icons.chevron_right_rounded, color: _hover ? Theme.of(context).colorScheme.primary : Cores.textoFraco),
                   ),
               ],
             ),

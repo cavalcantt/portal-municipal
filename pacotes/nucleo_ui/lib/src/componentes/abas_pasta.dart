@@ -129,7 +129,7 @@ class _OrelhaPastaItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final corAcento = item.cor ?? Cores.primaria;
+    final corAcento = item.cor ?? Theme.of(context).colorScheme.primary;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,

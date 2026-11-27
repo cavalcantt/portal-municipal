@@ -13,11 +13,11 @@ class ComunicacaoNotifier extends Notifier<({List<ComunicadoRede> comunicados, L
       comunicados: [
         ComunicadoRede(id: 'cm1', codigo: 'COM-2026-41', titulo: 'Campanha de Vacinação nas Creches e EMEIs', mensagem: 'Levar carteirinha de vacinação para conferência integrada com a Saúde.', publicoAlvo: 'Todas as creches e EMEIs', data: hoje.subtract(const Duration(days: 1)), enviados: 420, lidos: 382, apm: false),
         ComunicadoRede(id: 'cm2', codigo: 'COM-2026-39', titulo: 'Plantão de Entrega de Boletins e Matrículas 2027', mensagem: 'Atendimento aos responsáveis com envio digital imediato pelo app.', publicoAlvo: 'Toda a rede municipal', data: hoje.subtract(const Duration(days: 3)), enviados: 1240, lidos: 1090, apm: false),
-        ComunicadoRede(id: 'cm3', codigo: 'APM-2026-12', titulo: 'Convocação Assembleia APM · Prestação de Contas PDDE', mensagem: 'Aprovação do plano de aplicação dos recursos federais da unidade.', publicoAlvo: 'EMEB Dr. Antônio Pinto (APM)', data: hoje.subtract(const Duration(days: 5)), enviados: 310, lidos: 245, apm: true),
+        ComunicadoRede(id: 'cm3', codigo: 'APM-2026-12', titulo: 'Convocação Assembleia APM · Prestação de Contas PDDE', mensagem: 'Aprovação do plano de aplicação dos recursos federais da unidade.', publicoAlvo: 'EMEF Clara Carvalho (APM)', data: hoje.subtract(const Duration(days: 5)), enviados: 310, lidos: 245, apm: true),
       ],
       eventos: [
-        EventoComunidade(id: 'ev1', codigo: 'EVT-2026-08', titulo: 'Reunião Bimestral de Pais e Mestres (3º Bimestre)', escolaNome: 'EMEB Dr. Antônio Pinto de Oliveira', local: 'Auditório e Salas de Aula', data: hoje.add(const Duration(days: 4)), vagas: 300, inscritos: 218, reuniaoPais: true, confirmadoUsuario: false),
-        EventoComunidade(id: 'ev2', codigo: 'EVT-2026-09', titulo: 'Mostra Cultural e Feira Literária das Escolas', escolaNome: 'Rede Municipal de Guararapes', local: 'Praça Central', data: hoje.add(const Duration(days: 11)), vagas: 800, inscritos: 540, reuniaoPais: false, confirmadoUsuario: true),
+        EventoComunidade(id: 'ev1', codigo: 'EVT-2026-08', titulo: 'Reunião Bimestral de Pais e Mestres (3º Bimestre)', escolaNome: 'EMEF Prof.ª Clara Carvalho Ferreira', local: 'Auditório e Salas de Aula', data: hoje.add(const Duration(days: 4)), vagas: 300, inscritos: 218, reuniaoPais: true, confirmadoUsuario: false),
+        EventoComunidade(id: 'ev2', codigo: 'EVT-2026-09', titulo: 'Mostra Cultural e Feira Literária das Escolas', escolaNome: 'Rede Municipal de Auriflama', local: 'Praça Central', data: hoje.add(const Duration(days: 11)), vagas: 800, inscritos: 540, reuniaoPais: false, confirmadoUsuario: true),
       ],
     );
   }
@@ -49,9 +49,9 @@ class VaarNotifier extends Notifier<({List<CondicionalidadeVaar> condicionalidad
           CondicionalidadeVaar(id: 'vr4', codigo: 'VAAR-IV', titulo: 'Regime de colaboração e envio tempestivo do Educacenso/SED', descricao: 'Transmitir fichas de matrícula e movimento sem inconsistências até o corte.', pesoPercentual: 25, atendida: true),
         ],
         pendenciasCenso: [
-          PendenciaCenso(id: 'pc1', codigo: 'INEP-014', entidade: 'Aluno · RA-0412', escolaNome: 'EMEB Rural Córrego Azul', campoFaltante: 'Certidão de nascimento / NIS sem dígito verificador', corrigida: false),
-          PendenciaCenso(id: 'pc2', codigo: 'INEP-029', entidade: 'Turma · 2º ano B', escolaNome: 'EMEB Adelmo Almeida', campoFaltante: 'Confirmar código de etapa multisseriada no Censo Escolar', corrigida: false),
-          PendenciaCenso(id: 'pc3', codigo: 'SED-108', entidade: 'Docente · MAT-1219', escolaNome: 'EMEB Dr. Antônio Pinto', campoFaltante: 'Carga horária de HTPC sincronizada com SED-SP', corrigida: true),
+          PendenciaCenso(id: 'pc1', codigo: 'INEP-014', entidade: 'Aluno · RA-0412', escolaNome: 'EMEIF Marli Benetoli (Rural)', campoFaltante: 'Certidão de nascimento / NIS sem dígito verificador', corrigida: false),
+          PendenciaCenso(id: 'pc2', codigo: 'INEP-029', entidade: 'Turma · 2º ano B', escolaNome: 'EMEIF Marli Benetoli', campoFaltante: 'Confirmar código de etapa multisseriada no Censo Escolar', corrigida: false),
+          PendenciaCenso(id: 'pc3', codigo: 'SED-108', entidade: 'Docente · MAT-1219', escolaNome: 'EMEF Clara Carvalho', campoFaltante: 'Carga horária de HTPC sincronizada com SED-SP', corrigida: true),
         ],
       );
 
@@ -77,12 +77,12 @@ final relatoriosProvider = Provider<List<ModeloRelatorioRede>>((ref) => const [
         pasta: 'Gerenciais',
         titulo: 'Quadro Resumo da Rede Municipal por Unidade',
         subtitulo: 'Matrículas, vagas livres, frequência média e média de rendimento',
-        leituraIA: 'A rede opera com 91,4% de frequência consolidada e 1.251 alunos ativos. Creche Dona Emília concentra a maior demanda por novas vagas.',
+        leituraIA: 'A rede opera com 91,4% de frequência consolidada e 1.251 alunos ativos. Creche São Francisco concentra a maior demanda por novas vagas.',
         colunas: ['Unidade Escolar', 'Alunos', 'Ocupação', 'Frequência', 'Média'],
         linhas: [
-          ['EMEB Dr. Antônio Pinto', '412', '96%', '93,2%', '7,8'],
-          ['EMEB Adelmo Almeida', '388', '92%', '90,4%', '7,2'],
-          ['Creche Dona Emília', '196', '100%', '88,9%', 'Infantil'],
+          ['EMEF Clara Carvalho', '412', '96%', '93,2%', '7,8'],
+          ['EMEIF Marli Benetoli', '388', '92%', '90,4%', '7,2'],
+          ['Creche São Francisco', '196', '100%', '88,9%', 'Infantil'],
         ],
       ),
       ModeloRelatorioRede(
@@ -94,8 +94,8 @@ final relatoriosProvider = Provider<List<ModeloRelatorioRede>>((ref) => const [
         leituraIA: '4 estudantes do Bolsa Família estão abaixo da frequência mínima exigida e já possuem ficha de busca ativa iniciada.',
         colunas: ['RA', 'Aluno', 'Escola', 'Frequência', 'Situação'],
         linhas: [
-          ['RA-0199', 'Alice Almeida Barbosa', 'EMEB Dr. Antônio Pinto', '86,2%', 'Regular'],
-          ['RA-0482', 'Lucas Mateus Pereira', 'EMEB Adelmo Almeida', '71,4%', 'Busca Ativa'],
+          ['RA-0199', 'Alice Almeida Barbosa', 'EMEF Clara Carvalho', '86,2%', 'Regular'],
+          ['RA-0482', 'Lucas Mateus Pereira', 'EMEIF Marli Benetoli', '71,4%', 'Busca Ativa'],
         ],
       ),
       ModeloRelatorioRede(
@@ -141,8 +141,8 @@ class AcessosNotifier extends Notifier<({List<PerfilAcessoSistema> perfis, List<
       ],
       logs: [
         RegistroAuditoria(id: 'lg1', usuario: 'Ana Paula Ribeiro (Secretária)', acao: 'Emitiu Histórico Escolar · Protocolo DOC-2026-091', unidade: 'Secretaria Municipal', dataHora: hoje),
-        RegistroAuditoria(id: 'lg2', usuario: 'Márcia Regina Lopes (Diretora)', acao: 'Visualizou Prontuário Inclusivo PEI (LGPD Audit)', unidade: 'EMEB Dr. Antônio Pinto', dataHora: hoje.subtract(const Duration(hours: 2))),
-        RegistroAuditoria(id: 'lg3', usuario: 'Profª Adriana Silva', acao: 'Lançou frequência diária da turma 3º ano A', unidade: 'EMEB Dr. Antônio Pinto', dataHora: hoje.subtract(const Duration(hours: 4))),
+        RegistroAuditoria(id: 'lg2', usuario: 'Márcia Regina Lopes (Diretora)', acao: 'Visualizou Prontuário Inclusivo PEI (LGPD Audit)', unidade: 'EMEF Clara Carvalho', dataHora: hoje.subtract(const Duration(hours: 2))),
+        RegistroAuditoria(id: 'lg3', usuario: 'Profª Adriana Silva', acao: 'Lançou frequência diária da turma 3º ano A', unidade: 'EMEF Clara Carvalho', dataHora: hoje.subtract(const Duration(hours: 4))),
       ],
     );
   }
@@ -165,10 +165,10 @@ class FacialNotifier extends Notifier<List<RegistroFacialAluno>> {
   List<RegistroFacialAluno> build() {
     final hoje = ref.watch(hojeProvider);
     return [
-      RegistroFacialAluno(id: 'fc1', ra: 'RA-0199', alunoNome: 'Alice Almeida Barbosa', escolaNome: 'EMEB Dr. Antônio Pinto', turmaNome: '5º ano A', responsavel: 'Carlos Martins Barbosa', consentimentoLgpd: true, ultimaEntrada: hoje.subtract(const Duration(minutes: 45)), metodoUltimoRegistro: 'Reconhecimento Facial · Portaria A'),
-      RegistroFacialAluno(id: 'fc2', ra: 'RA-0482', alunoNome: 'Lucas Mateus Pereira', escolaNome: 'EMEB Adelmo Almeida', turmaNome: '7º ano B', responsavel: 'Patrícia Pereira', consentimentoLgpd: false, ultimaEntrada: hoje.subtract(const Duration(minutes: 32)), metodoUltimoRegistro: 'Carteirinha QR Code (sem biometria facial)'),
-      const RegistroFacialAluno(id: 'fc3', ra: 'RA-0669', alunoNome: 'Helena Ribeiro Souza', escolaNome: 'EMEI Profª Maria Cecília', turmaNome: 'Pré I A', responsavel: 'Juliana Ribeiro', consentimentoLgpd: true, ultimaEntrada: null, metodoUltimoRegistro: null),
-      RegistroFacialAluno(id: 'fc4', ra: 'RA-0712', alunoNome: 'Enzo Gabriel Santos', escolaNome: 'Creche Dona Emília', turmaNome: 'Maternal II', responsavel: 'Renata Santos', consentimentoLgpd: true, ultimaEntrada: hoje.subtract(const Duration(minutes: 55)), metodoUltimoRegistro: 'Reconhecimento Facial · Portaria Infantil'),
+      RegistroFacialAluno(id: 'fc1', ra: 'RA-0199', alunoNome: 'Alice Almeida Barbosa', escolaNome: 'EMEF Clara Carvalho', turmaNome: '5º ano A', responsavel: 'Carlos Martins Barbosa', consentimentoLgpd: true, ultimaEntrada: hoje.subtract(const Duration(minutes: 45)), metodoUltimoRegistro: 'Reconhecimento Facial · Portaria A'),
+      RegistroFacialAluno(id: 'fc2', ra: 'RA-0482', alunoNome: 'Lucas Mateus Pereira', escolaNome: 'EMEIF Marli Benetoli', turmaNome: '7º ano B', responsavel: 'Patrícia Pereira', consentimentoLgpd: false, ultimaEntrada: hoje.subtract(const Duration(minutes: 32)), metodoUltimoRegistro: 'Carteirinha QR Code (sem biometria facial)'),
+      const RegistroFacialAluno(id: 'fc3', ra: 'RA-0669', alunoNome: 'Helena Ribeiro Souza', escolaNome: 'EMEI Maria Olívia', turmaNome: 'Pré I A', responsavel: 'Juliana Ribeiro', consentimentoLgpd: true, ultimaEntrada: null, metodoUltimoRegistro: null),
+      RegistroFacialAluno(id: 'fc4', ra: 'RA-0712', alunoNome: 'Enzo Gabriel Santos', escolaNome: 'Creche São Francisco', turmaNome: 'Maternal II', responsavel: 'Renata Santos', consentimentoLgpd: true, ultimaEntrada: hoje.subtract(const Duration(minutes: 55)), metodoUltimoRegistro: 'Reconhecimento Facial · Portaria Infantil'),
     ];
   }
 

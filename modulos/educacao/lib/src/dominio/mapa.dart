@@ -43,22 +43,22 @@ enum CamadaMapaRede {
   final IconData icone;
 }
 
-/// Coordenadas reais de Guararapes (SP) e suas unidades escolares.
-abstract final class MapaGuararapes {
-  /// Centro geográfico urbano de Guararapes (SP).
-  static const centro = LatLng(-21.2608, -50.6528);
+/// Coordenadas reais de Auriflama (SP) e suas unidades escolares.
+abstract final class MapaAuriflama {
+  /// Centro geográfico urbano de Auriflama (SP).
+  static const centro = LatLng(-20.6858, -50.5550);
 
   static const coordenadasEscolas = <String, LatLng>{
-    'e1': LatLng(-21.2605, -50.6515), // EMEB Dr. Antônio Pinto de Oliveira (Centro)
-    'e2': LatLng(-21.2540, -50.6480), // EMEB Prof.ª Ivete Abdo Theodoro (Jardim Primavera)
-    'e3': LatLng(-21.2680, -50.6580), // EMEB Adelmo Almeida (Vila Nova)
-    'e4': LatLng(-21.2650, -50.6420), // EMEB Prof.ª Brígida Cagnin Zancaner (Jardim São Paulo)
-    'e5': LatLng(-21.2480, -50.6620), // EMEB Prof.ª Íris de Freitas Costa (Parque Industrial)
-    'e6': LatLng(-21.2580, -50.6540), // EMEB Luzia Deangelo Sanches (Centro)
-    'e7': LatLng(-21.2520, -50.6460), // Creche Elsa Fumie Umebayashi Nacagami (Jardim Primavera)
-    'e8': LatLng(-21.2710, -50.6610), // Creche Eurides Amaral Marques (Vila Nova)
-    'e9': LatLng(-21.2620, -50.6500), // Creche Dr. Joaquim Marques de Oliveira (Centro)
-    'e10': LatLng(-21.2670, -50.6440), // Creche Prof.ª Judith Niemeyer (Jardim São Paulo)
+    'e1': LatLng(-20.6854, -50.5546), // EMEF Prof.ª Clara Carvalho Ferreira (Centro)
+    'e2': LatLng(-20.6822, -50.5488), // EMEF Dona Conceição de Oliveira Moreira (Bairro Bom Jesus)
+    'e3': LatLng(-20.6894, -50.5608), // EMEIF Prof.ª Marli Nilcea Molina Benetoli (Jardim Paulista)
+    'e4': LatLng(-20.6915, -50.5515), // EMEB Prof. Miguel da Silva Campos (Res. João José de Paula)
+    'e5': LatLng(-20.6840, -50.5572), // EMEI Prof.ª Maria Olívia Faga Truffa (Centro)
+    'e6': LatLng(-20.6808, -50.5518), // EMEI Monteiro Lobato (Bairro Bom Jesus)
+    'e7': LatLng(-20.6876, -50.5624), // Creche Municipal São Francisco (Jardim Paulista)
+    'e8': LatLng(-20.6928, -50.5492), // Creche Municipal Dona Maria José (Res. João José de Paula)
+    'e9': LatLng(-20.6868, -50.5535), // Creche Municipal Centro (Centro)
+    'e10': LatLng(-20.6835, -50.5468), // Creche Municipal Bom Jesus (Bairro Bom Jesus)
   };
 
   /// Constrói a lista de pontos georreferenciados calculados a partir da rede.

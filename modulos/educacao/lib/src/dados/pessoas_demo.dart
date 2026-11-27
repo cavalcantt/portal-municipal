@@ -18,7 +18,7 @@ class ProfessoresNotifier extends Notifier<List<ProfessorServidor>> {
           vinculo: VinculoFuncional.efetivo,
           docente: true,
           escolaId: 'e1',
-          escolaNome: 'EMEB Dr. Antônio Pinto de Oliveira',
+          escolaNome: 'EMEF Prof.ª Clara Carvalho Ferreira',
           cargaContratada: 30,
           cargaAlocada: 30,
           acumuloCargo: null,
@@ -37,7 +37,7 @@ class ProfessoresNotifier extends Notifier<List<ProfessorServidor>> {
           vinculo: VinculoFuncional.efetivo,
           docente: true,
           escolaId: 'e2',
-          escolaNome: 'EMEB Adelmo Almeida',
+          escolaNome: 'EMEIF Marli Benetoli',
           cargaContratada: 40,
           cargaAlocada: 26,
           acumuloCargo: 'Rede Estadual (12h · Compatível)',
@@ -56,7 +56,7 @@ class ProfessoresNotifier extends Notifier<List<ProfessorServidor>> {
           vinculo: VinculoFuncional.efetivo,
           docente: true,
           escolaId: 'e1',
-          escolaNome: 'EMEB Dr. Antônio Pinto de Oliveira',
+          escolaNome: 'EMEF Prof.ª Clara Carvalho Ferreira',
           cargaContratada: 40,
           cargaAlocada: 28,
           acumuloCargo: 'Rede Privada (Manhã · Conferir grade)',
@@ -75,7 +75,7 @@ class ProfessoresNotifier extends Notifier<List<ProfessorServidor>> {
           vinculo: VinculoFuncional.temporario,
           docente: true,
           escolaId: 'e3',
-          escolaNome: 'Creche Dona Emília',
+          escolaNome: 'Creche São Francisco',
           cargaContratada: 30,
           cargaAlocada: 30,
           acumuloCargo: null,
@@ -94,7 +94,7 @@ class ProfessoresNotifier extends Notifier<List<ProfessorServidor>> {
           vinculo: VinculoFuncional.efetivo,
           docente: false,
           escolaId: 'e2',
-          escolaNome: 'EMEB Adelmo Almeida',
+          escolaNome: 'EMEIF Marli Benetoli',
           cargaContratada: 40,
           cargaAlocada: 40,
           acumuloCargo: null,
@@ -113,7 +113,7 @@ class ProfessoresNotifier extends Notifier<List<ProfessorServidor>> {
           vinculo: VinculoFuncional.suporte,
           docente: false,
           escolaId: 'e1',
-          escolaNome: 'EMEB Dr. Antônio Pinto de Oliveira',
+          escolaNome: 'EMEF Prof.ª Clara Carvalho Ferreira',
           cargaContratada: 40,
           cargaAlocada: 40,
           acumuloCargo: null,
@@ -152,7 +152,7 @@ class AtribuicaoNotifier extends Notifier<List<TurmaVagaAtribuicao>> {
         TurmaVagaAtribuicao(
           id: 'v1',
           codigo: 'ATR-2026-01',
-          escolaNome: 'EMEB Adelmo Almeida',
+          escolaNome: 'EMEIF Marli Benetoli',
           turma: '8º ano B',
           disciplina: 'Matemática',
           aulasSemanais: 10,
@@ -161,7 +161,7 @@ class AtribuicaoNotifier extends Notifier<List<TurmaVagaAtribuicao>> {
         TurmaVagaAtribuicao(
           id: 'v2',
           codigo: 'ATR-2026-02',
-          escolaNome: 'EMEB Dr. Antônio Pinto de Oliveira',
+          escolaNome: 'EMEF Prof.ª Clara Carvalho Ferreira',
           turma: '4º ano C',
           disciplina: 'Língua Portuguesa',
           aulasSemanais: 8,
@@ -170,7 +170,7 @@ class AtribuicaoNotifier extends Notifier<List<TurmaVagaAtribuicao>> {
         TurmaVagaAtribuicao(
           id: 'v3',
           codigo: 'SUB-2026-09',
-          escolaNome: 'EMEB Adelmo Almeida',
+          escolaNome: 'EMEIF Marli Benetoli',
           turma: 'Coordenação / HTPC',
           disciplina: 'Gestão / HTPC',
           aulasSemanais: 15,
@@ -180,7 +180,7 @@ class AtribuicaoNotifier extends Notifier<List<TurmaVagaAtribuicao>> {
         TurmaVagaAtribuicao(
           id: 'v4',
           codigo: 'ATR-2026-03',
-          escolaNome: 'EMEB Rural Córrego Azul',
+          escolaNome: 'EMEIF Marli Benetoli (Rural)',
           turma: 'Multisseriada 1º–3º',
           disciplina: 'Polivalente',
           aulasSemanais: 20,
@@ -204,10 +204,10 @@ class PontoServidoresNotifier extends Notifier<({List<RegistroFrequenciaServidor
     final hoje = ref.watch(hojeProvider);
     return (
       registros: const [
-        RegistroFrequenciaServidor(id: 'f1', codigo: 'MAT-1042', servidorNome: 'Profª Adriana Aparecida Silva', cargo: 'PEB I', escolaNome: 'EMEB Dr. Antônio Pinto', diasTrabalhados: 194, faltasAbonadas: 2, faltasJustificadas: 1, faltasInjustificadas: 0, licencas: 0, atestadoPendente: false),
-        RegistroFrequenciaServidor(id: 'f2', codigo: 'MAT-1108', servidorNome: 'Prof. Marcos Vinícius Cardoso', cargo: 'PEB II', escolaNome: 'EMEB Adelmo Almeida', diasTrabalhados: 188, faltasAbonadas: 3, faltasJustificadas: 4, faltasInjustificadas: 0, licencas: 2, atestadoPendente: true),
-        RegistroFrequenciaServidor(id: 'f3', codigo: 'MAT-1219', servidorNome: 'Profª Fernanda Gomes Duarte', cargo: 'PEB II', escolaNome: 'EMEB Dr. Antônio Pinto', diasTrabalhados: 191, faltasAbonadas: 1, faltasJustificadas: 2, faltasInjustificadas: 1, licencas: 0, atestadoPendente: false),
-        RegistroFrequenciaServidor(id: 'f4', codigo: 'MAT-0891', servidorNome: 'Silvia Mara de Oliveira', cargo: 'Agente Escolar', escolaNome: 'EMEB Adelmo Almeida', diasTrabalhados: 197, faltasAbonadas: 1, faltasJustificadas: 0, faltasInjustificadas: 0, licencas: 0, atestadoPendente: false),
+        RegistroFrequenciaServidor(id: 'f1', codigo: 'MAT-1042', servidorNome: 'Profª Adriana Aparecida Silva', cargo: 'PEB I', escolaNome: 'EMEF Clara Carvalho', diasTrabalhados: 194, faltasAbonadas: 2, faltasJustificadas: 1, faltasInjustificadas: 0, licencas: 0, atestadoPendente: false),
+        RegistroFrequenciaServidor(id: 'f2', codigo: 'MAT-1108', servidorNome: 'Prof. Marcos Vinícius Cardoso', cargo: 'PEB II', escolaNome: 'EMEIF Marli Benetoli', diasTrabalhados: 188, faltasAbonadas: 3, faltasJustificadas: 4, faltasInjustificadas: 0, licencas: 2, atestadoPendente: true),
+        RegistroFrequenciaServidor(id: 'f3', codigo: 'MAT-1219', servidorNome: 'Profª Fernanda Gomes Duarte', cargo: 'PEB II', escolaNome: 'EMEF Clara Carvalho', diasTrabalhados: 191, faltasAbonadas: 1, faltasJustificadas: 2, faltasInjustificadas: 1, licencas: 0, atestadoPendente: false),
+        RegistroFrequenciaServidor(id: 'f4', codigo: 'MAT-0891', servidorNome: 'Silvia Mara de Oliveira', cargo: 'Agente Escolar', escolaNome: 'EMEIF Marli Benetoli', diasTrabalhados: 197, faltasAbonadas: 1, faltasJustificadas: 0, faltasInjustificadas: 0, licencas: 0, atestadoPendente: false),
       ],
       atestados: [
         AtestadoProtocolo(id: 'at1', protocolo: 'AT-2026/088', servidorNome: 'Prof. Marcos Vinícius Cardoso', cid: 'J06.9 (Infecção vias aéreas)', crm: 'CRM-SP 148.920', dias: 2, dataInicio: hoje.subtract(const Duration(days: 1)), validadoOcr: true, status: 'Aguardando deferimento'),
@@ -235,11 +235,11 @@ final selecaoRemocaoProvider = NotifierProvider<SelecaoRemocaoNotifier, List<Can
 class SelecaoRemocaoNotifier extends Notifier<List<CandidatoCertame>> {
   @override
   List<CandidatoCertame> build() => const [
-        CandidatoCertame(id: 'c1', inscricao: 'SEL-0014', nome: 'Mariana Costa Belchior', modalidade: ModalidadeCertame.seletivo, cargo: 'PEB I · Educação Infantil', notaProva: 78.0, notaTitulos: 12.5, status: SituacaoCandidato.classificado, escolaDestino: 'Creche Dona Emília'),
-        CandidatoCertame(id: 'c2', inscricao: 'SEL-0029', nome: 'Lucas Pereira Andrade', modalidade: ModalidadeCertame.seletivo, cargo: 'PEB II · Ciências', notaProva: 74.5, notaTitulos: 10.0, status: SituacaoCandidato.convocado, escolaDestino: 'EMEB Adelmo Almeida'),
+        CandidatoCertame(id: 'c1', inscricao: 'SEL-0014', nome: 'Mariana Costa Belchior', modalidade: ModalidadeCertame.seletivo, cargo: 'PEB I · Educação Infantil', notaProva: 78.0, notaTitulos: 12.5, status: SituacaoCandidato.classificado, escolaDestino: 'Creche São Francisco'),
+        CandidatoCertame(id: 'c2', inscricao: 'SEL-0029', nome: 'Lucas Pereira Andrade', modalidade: ModalidadeCertame.seletivo, cargo: 'PEB II · Ciências', notaProva: 74.5, notaTitulos: 10.0, status: SituacaoCandidato.convocado, escolaDestino: 'EMEIF Marli Benetoli'),
         CandidatoCertame(id: 'c3', inscricao: 'RES-0102', nome: 'Tatiane Moura Vieira', modalidade: ModalidadeCertame.reserva, cargo: 'Professor Eventual · PEB I', notaProva: 68.0, notaTitulos: 14.0, status: SituacaoCandidato.classificado, escolaDestino: 'Rede Municipal (Plantão)'),
-        CandidatoCertame(id: 'c4', inscricao: 'RES-0118', nome: 'Gabriel Henrique Tavares', modalidade: ModalidadeCertame.reserva, cargo: 'Professor Eventual · Ed. Física', notaProva: 71.0, notaTitulos: 8.5, status: SituacaoCandidato.convocado, escolaDestino: 'EMEB Dr. Antônio Pinto'),
-        CandidatoCertame(id: 'c5', inscricao: 'REM-0005', nome: 'Profª Renata Campos Nogueira', modalidade: ModalidadeCertame.remocao, cargo: 'PEB I · Ensino Fundamental', notaProva: 85.0, notaTitulos: 15.0, status: SituacaoCandidato.classificado, escolaDestino: 'EMEB Dr. Antônio Pinto (Centro)'),
+        CandidatoCertame(id: 'c4', inscricao: 'RES-0118', nome: 'Gabriel Henrique Tavares', modalidade: ModalidadeCertame.reserva, cargo: 'Professor Eventual · Ed. Física', notaProva: 71.0, notaTitulos: 8.5, status: SituacaoCandidato.convocado, escolaDestino: 'EMEF Clara Carvalho'),
+        CandidatoCertame(id: 'c5', inscricao: 'REM-0005', nome: 'Profª Renata Campos Nogueira', modalidade: ModalidadeCertame.remocao, cargo: 'PEB I · Ensino Fundamental', notaProva: 85.0, notaTitulos: 15.0, status: SituacaoCandidato.classificado, escolaDestino: 'EMEF Clara Carvalho (Centro)'),
       ];
 
   void convocar(String id) {
@@ -257,7 +257,7 @@ class FormacaoNotifier extends Notifier<List<CursoFormacao>> {
     final hoje = ref.watch(hojeProvider);
     return [
       CursoFormacao(id: 'cur1', codigo: 'FOR-2026-01', titulo: 'Alfabetização e Letramento com apoio da BNCC', trilha: 'Anos Iniciais', cargaHoraria: 40, ministrante: 'Dra. Helena Borges', dataInicio: hoje.subtract(const Duration(days: 40)), inscritos: 86, concluintes: 78, modalidade: 'Híbrido (HTPC + EAD)'),
-      CursoFormacao(id: 'cur2', codigo: 'FOR-2026-02', titulo: 'Práticas de AEE, PEI e Comunicação Alternativa (TEA)', trilha: 'Educação Inclusiva', cargaHoraria: 30, ministrante: 'Profª Luciana Ferreira', dataInicio: hoje.subtract(const Duration(days: 22)), inscritos: 64, concluintes: 59, modalidade: 'Presencial · Guararapes'),
+      CursoFormacao(id: 'cur2', codigo: 'FOR-2026-02', titulo: 'Práticas de AEE, PEI e Comunicação Alternativa (TEA)', trilha: 'Educação Inclusiva', cargaHoraria: 30, ministrante: 'Profª Luciana Ferreira', dataInicio: hoje.subtract(const Duration(days: 22)), inscritos: 64, concluintes: 59, modalidade: 'Presencial · Auriflama'),
       CursoFormacao(id: 'cur3', codigo: 'FOR-2026-03', titulo: 'Cultura Digital, Diário Online e Uso Pedagógico de IA', trilha: 'Inovação & Gestão', cargaHoraria: 20, ministrante: 'Equipe EducaIn SP', dataInicio: hoje.subtract(const Duration(days: 10)), inscritos: 112, concluintes: 92, modalidade: 'Online ao vivo'),
     ];
   }

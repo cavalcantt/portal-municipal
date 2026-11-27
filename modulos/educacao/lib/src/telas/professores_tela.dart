@@ -4,6 +4,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/pessoas_demo.dart';
 import '../dominio/pessoas.dart';
+import '../widgets/colunas_grade_extra.dart';
 import '../widgets/comum.dart';
 
 /// 020 · Professores e lotação: perfil docente, carga horária, acúmulo de cargo e sugestão automática.
@@ -123,33 +124,40 @@ class _ProfessoresTelaState extends ConsumerState<ProfessoresTela> {
         ),
         AlvoAjuda(
           id: 'lista',
-          child: SplitDetalhe(
-            flexLista: 5,
-            flexDetalhe: 5,
-            lista: ListaCartoes<ProfessorServidor>(
-              itens: filtrados,
-              vazio: const EstadoVazio(titulo: 'Nenhum servidor', texto: 'Altere os filtros para visualizar o quadro.'),
-              cartao: (s) => CartaoItem(
-                inicio: Iniciais(s.nome, cor: ativo.id == s.id ? Cores.primaria : Cores.info),
-                titulo: s.nome,
-                subtitulo: '${s.cargo} · ${s.escolaNome}',
-                alerta: s.statusAcumulo == 'Análise pendente'
-                    ? (texto: 'Acúmulo pendente', cor: Cores.alerta)
-                    : (s.horasDisponiveis >= 10 ? (texto: '${s.horasDisponiveis}h livres', cor: Cores.info) : null),
-                explicacaoAlerta: s.statusAcumulo == 'Análise pendente'
-                    ? 'Docente declarou outro vínculo; conferir compatibilidade de horários.'
-                    : 'Professor possui carga horária contratada disponível para nova turma.',
-                etiquetas: [
-                  Etiqueta(s.codigo, cor: Cores.primaria),
-                  Etiqueta(s.vinculo.rotulo, cor: Cores.textoSuave),
-                ],
-                direita: Text('${s.cargaAlocada}/${s.cargaContratada}h', style: const TextStyle(fontWeight: FontWeight.w700)),
-                onTap: () => setState(() => _selecionadoId = s.id),
+          child: VisaoDados<ProfessorServidor>(
+            titulo: 'Quadro de Professores e Lotação',
+            itens: filtrados,
+            colunas: colunasProfessores(),
+            chaveItem: (s) => s.id,
+            aoTocarItem: (s) => setState(() => _selecionadoId = s.id),
+            construtorCartoes: (context, itens) => SplitDetalhe(
+              flexLista: 5,
+              flexDetalhe: 5,
+              lista: ListaCartoes<ProfessorServidor>(
+                itens: itens,
+                vazio: const EstadoVazio(titulo: 'Nenhum servidor', texto: 'Altere os filtros para visualizar o quadro.'),
+                cartao: (s) => CartaoItem(
+                  inicio: Iniciais(s.nome, cor: ativo.id == s.id ? Cores.primaria : Cores.info),
+                  titulo: s.nome,
+                  subtitulo: '${s.cargo} · ${s.escolaNome}',
+                  alerta: s.statusAcumulo == 'Análise pendente'
+                      ? (texto: 'Acúmulo pendente', cor: Cores.alerta)
+                      : (s.horasDisponiveis >= 10 ? (texto: '${s.horasDisponiveis}h livres', cor: Cores.info) : null),
+                  explicacaoAlerta: s.statusAcumulo == 'Análise pendente'
+                      ? 'Docente declarou outro vínculo; conferir compatibilidade de horários.'
+                      : 'Professor possui carga horária contratada disponível para nova turma.',
+                  etiquetas: [
+                    Etiqueta(s.codigo, cor: Cores.primaria),
+                    Etiqueta(s.vinculo.rotulo, cor: Cores.textoSuave),
+                  ],
+                  direita: Text('${s.cargaAlocada}/${s.cargaContratada}h', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  onTap: () => setState(() => _selecionadoId = s.id),
+                ),
               ),
-            ),
-            detalhe: _PainelDetalheServidor(
-              servidor: ativo,
-              aoRegularizarAcumulo: () => ref.read(professoresProvider.notifier).regularizarAcumulo(ativo.id),
+              detalhe: _PainelDetalheServidor(
+                servidor: ativo,
+                aoRegularizarAcumulo: () => ref.read(professoresProvider.notifier).regularizarAcumulo(ativo.id),
+              ),
             ),
           ),
         ),

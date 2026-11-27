@@ -6,6 +6,7 @@ import '../dados/providers.dart';
 import '../dominio/modelos.dart';
 import '../dominio/rede.dart';
 import '../dominio/rendimento.dart';
+import '../widgets/colunas_grade.dart';
 import '../widgets/comum.dart';
 import '../widgets/previa_historico_modal.dart';
 
@@ -165,42 +166,49 @@ class _RendimentoTelaState extends ConsumerState<RendimentoTela> {
         ),
         AlvoAjuda(
           id: 'lista',
-          child: ListaCartoes<Aluno>(
+          child: VisaoDados<Aluno>(
+            titulo: 'Rendimento Escolar e Médias',
             itens: filtrados,
-            vazio: const EstadoVazio(
-              titulo: 'Nenhum aluno encontrado',
-              texto: 'Ajuste os filtros de pesquisa ou os critérios selecionados.',
-              icone: Icons.school_outlined,
-            ),
-            cartao: (a) => CartaoItem(
-              inicio: Iniciais(a.nome, cor: a.media != null ? corMedia(a.media!) : Cores.primaria),
-              titulo: '${a.codigo} · ${a.nome}',
-              subtitulo: '${rede.turma(a.turmaId).nome} · ${rede.escola(a.escolaId).nome} · Resp.: ${a.responsavel}',
-              alerta: (a.media != null && a.media! < 6.0)
-                  ? (texto: 'Média ${Formato.decimal(a.media!)}', cor: Cores.alerta)
-                  : (a.frequencia < .75 ? (texto: 'Frequência crítica', cor: Cores.perigo) : null),
-              explicacaoAlerta: (a.media != null && a.media! < 6.0)
-                  ? 'O aluno está com rendimento abaixo de 6,0 e necessita de reforço/recuperação.'
-                  : 'Frequência de ${Formato.porcento(a.frequencia)} está abaixo do mínimo legal de 75%.',
-              etiquetas: [
-                if (a.media != null)
-                  Etiqueta('Média: ${Formato.decimal(a.media!)}', cor: corMedia(a.media!)),
-                Etiqueta('Presença: ${Formato.porcento(a.frequencia)}', cor: corFrequencia(a.frequencia)),
-                if (a.bolsaFamilia) const Etiqueta('Bolsa Família', cor: Cores.alerta),
-              ],
-              detalhe: Text(
-                a.media != null && a.media! >= 6.0
-                    ? 'Situação acadêmica regular com rendimento satisfatório no ano letivo.'
-                    : 'Encaminhamento pedagógico sugerido: plano de estudos e recuperação paralela.',
-                style: t.bodySmall?.copyWith(color: Cores.textoFraco),
+            colunas: colunasRendimento(rede),
+            chaveItem: (a) => a.id,
+            aoTocarItem: (a) => mostrarPreviaHistoricoModal(context, historico: gerarHistoricoDoAluno(a, rede)),
+            construtorCartoes: (context, itens) => ListaCartoes<Aluno>(
+              itens: itens,
+              vazio: const EstadoVazio(
+                titulo: 'Nenhum aluno encontrado',
+                texto: 'Ajuste os filtros de pesquisa ou os critérios selecionados.',
+                icone: Icons.school_outlined,
               ),
-              direita: FilledButton.tonalIcon(
-                onPressed: () {
-                  final hist = gerarHistoricoDoAluno(a, rede);
-                  mostrarPreviaHistoricoModal(context, historico: hist);
-                },
-                icon: const Icon(Icons.history_edu_outlined, size: 16),
-                label: const Text('Histórico escolar'),
+              cartao: (a) => CartaoItem(
+                inicio: Iniciais(a.nome, cor: a.media != null ? corMedia(a.media!) : Cores.primaria),
+                titulo: '${a.codigo} · ${a.nome}',
+                subtitulo: '${rede.turma(a.turmaId).nome} · ${rede.escola(a.escolaId).nome} · Resp.: ${a.responsavel}',
+                alerta: (a.media != null && a.media! < 6.0)
+                    ? (texto: 'Média ${Formato.decimal(a.media!)}', cor: Cores.alerta)
+                    : (a.frequencia < .75 ? (texto: 'Frequência crítica', cor: Cores.perigo) : null),
+                explicacaoAlerta: (a.media != null && a.media! < 6.0)
+                    ? 'O aluno está com rendimento abaixo de 6,0 e necessita de reforço/recuperação.'
+                    : 'Frequência de ${Formato.porcento(a.frequencia)} está abaixo do mínimo legal de 75%.',
+                etiquetas: [
+                  if (a.media != null)
+                    Etiqueta('Média: ${Formato.decimal(a.media!)}', cor: corMedia(a.media!)),
+                  Etiqueta('Presença: ${Formato.porcento(a.frequencia)}', cor: corFrequencia(a.frequencia)),
+                  if (a.bolsaFamilia) const Etiqueta('Bolsa Família', cor: Cores.alerta),
+                ],
+                detalhe: Text(
+                  a.media != null && a.media! >= 6.0
+                      ? 'Situação acadêmica regular com rendimento satisfatório no ano letivo.'
+                      : 'Encaminhamento pedagógico sugerido: plano de estudos e recuperação paralela.',
+                  style: t.bodySmall?.copyWith(color: Cores.textoFraco),
+                ),
+                direita: FilledButton.tonalIcon(
+                  onPressed: () {
+                    final hist = gerarHistoricoDoAluno(a, rede);
+                    mostrarPreviaHistoricoModal(context, historico: hist);
+                  },
+                  icon: const Icon(Icons.history_edu_outlined, size: 16),
+                  label: const Text('Histórico escolar'),
+                ),
               ),
             ),
           ),

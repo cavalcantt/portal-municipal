@@ -5,10 +5,11 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/providers.dart';
 import '../dominio/modelos.dart';
 import '../dominio/rede.dart';
+import '../widgets/colunas_grade.dart';
 import '../widgets/comum.dart';
 import '../widgets/novo_pedido.dart';
 
-String _curto(String nome) => nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), '');
+String _curto(String nome) => nome.replaceFirst(RegExp(r'^(EMEF|EMEIF|EMEB|EMEI|Creche) (Municipal )?'), '');
 
 /// Vagas e matrícula: fila da creche e da pré-escola, com matrícula automática.
 class VagasTela extends ConsumerStatefulWidget {
@@ -174,30 +175,38 @@ class _VagasTelaState extends ConsumerState<VagasTela> {
         ),
         AlvoAjuda(
           id: 'fila',
-          child: ListaCartoes<PedidoVaga>(
+          child: VisaoDados<PedidoVaga>(
+            titulo: 'Fila de Vagas da Creche e Pré-Escola',
             itens: lista,
-            vazio: const EstadoVazio(titulo: 'Nenhum pedido', texto: 'Troque o período, o filtro ou a busca.', icone: Icons.search_off_rounded),
-            cartao: (p) => CartaoItem(
-              inicio: Iniciais(p.crianca),
-              titulo: p.crianca,
-              subtitulo: '${p.codigo} · Resp.: ${p.responsavel} · ${p.bairro} · pedido em ${Formato.data(p.pedidoEm)}'
-                  '${p.prioridade == null ? '' : ' · prioridade: ${p.prioridade}'}',
-              alerta: p.prioridade != null && p.situacao == SituacaoPedido.aguardando
-                  ? (texto: 'Prioridade legal', cor: Cores.perigo)
-                  : null,
-              explicacaoAlerta: p.prioridade == null ? null : 'Prioridade: ${p.prioridade}. Entra na frente da fila na matrícula automática.',
-              direita: switch (p.situacao) {
-                SituacaoPedido.aguardando => Text('Aguardando vaga', style: t.bodySmall),
-                SituacaoPedido.matriculado => Text('Matriculado em ${_curto(rede.escola(p.escolaSugeridaId!).nome)}', style: t.bodySmall?.copyWith(color: Cores.sucesso, fontWeight: FontWeight.w600)),
-                SituacaoPedido.encaixado => Wrap(
-                  spacing: Espaco.m,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(_curto(rede.escola(p.escolaSugeridaId!).nome), style: t.bodySmall),
-                    FilledButton(onPressed: () => ref.read(filaVagasProvider.notifier).matricular(p.id), child: const Text('Matricular')),
-                  ],
-                ),
-              },
+            colunas: colunasVagas(rede, rede.hoje),
+            chaveItem: (p) => p.id,
+            exemploCsvImportacao: exemploCsvVagas,
+            aoImportarLinhas: (linhas, cab) => importarVagasCsv(ref, rede.hoje, linhas, cab),
+            construtorCartoes: (context, itens) => ListaCartoes<PedidoVaga>(
+              itens: itens,
+              vazio: const EstadoVazio(titulo: 'Nenhum pedido', texto: 'Troque o período, o filtro ou a busca.', icone: Icons.search_off_rounded),
+              cartao: (p) => CartaoItem(
+                inicio: Iniciais(p.crianca),
+                titulo: p.crianca,
+                subtitulo: '${p.codigo} · Resp.: ${p.responsavel} · ${p.bairro} · pedido em ${Formato.data(p.pedidoEm)}'
+                    '${p.prioridade == null ? '' : ' · prioridade: ${p.prioridade}'}',
+                alerta: p.prioridade != null && p.situacao == SituacaoPedido.aguardando
+                    ? (texto: 'Prioridade legal', cor: Cores.perigo)
+                    : null,
+                explicacaoAlerta: p.prioridade == null ? null : 'Prioridade: ${p.prioridade}. Entra na frente da fila na matrícula automática.',
+                direita: switch (p.situacao) {
+                  SituacaoPedido.aguardando => Text('Aguardando vaga', style: t.bodySmall),
+                  SituacaoPedido.matriculado => Text('Matriculado em ${_curto(rede.escola(p.escolaSugeridaId!).nome)}', style: t.bodySmall?.copyWith(color: Cores.sucesso, fontWeight: FontWeight.w600)),
+                  SituacaoPedido.encaixado => Wrap(
+                    spacing: Espaco.m,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(_curto(rede.escola(p.escolaSugeridaId!).nome), style: t.bodySmall),
+                      FilledButton(onPressed: () => ref.read(filaVagasProvider.notifier).matricular(p.id), child: const Text('Matricular')),
+                    ],
+                  ),
+                },
+              ),
             ),
           ),
         ),

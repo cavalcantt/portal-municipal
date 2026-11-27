@@ -44,6 +44,6 @@ void main() {
     await tester.tap(cardRota2);
     await tester.pumpAndSettle();
 
-    expect(find.text('Micro-ônibus 02 (GUR-9A10)'), findsOneWidget);
+    expect(find.text('Micro-ônibus 02 (AUR-9A10)'), findsOneWidget);
   });
 }

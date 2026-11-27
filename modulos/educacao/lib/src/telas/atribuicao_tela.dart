@@ -204,7 +204,7 @@ class _AtribuicaoTelaState extends ConsumerState<AtribuicaoTela> {
       context,
       titulo: 'Termo de Atribuição de Aulas',
       subtitulo: '${v.codigo} · ${v.escolaNome}',
-      codigoValidacao: 'GUR-ATR-${v.codigo}',
+      codigoValidacao: 'AUR-ATR-${v.codigo}',
       campos: [
         (rotulo: 'Docente atribuído', valor: v.atribuidaPara ?? 'A definir'),
         (rotulo: 'Unidade escolar', valor: v.escolaNome),

@@ -77,13 +77,13 @@ class BotaoHudMapa extends StatelessWidget {
                 ? LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color.lerp(Cores.primaria, Colors.white, 0.22)!, Cores.primaria],
+                    colors: [Color.lerp(Theme.of(context).colorScheme.primary, Colors.white, 0.22)!, Theme.of(context).colorScheme.primary],
                   )
                 : null,
             color: ativo ? null : Cores.superficie.withValues(alpha: 0.94),
             borderRadius: BorderRadius.circular(rotulo == null ? Raio.m : Raio.total),
-            border: Border.all(color: ativo ? Cores.primaria : Colors.white.withValues(alpha: 0.9)),
-            boxShadow: ativo ? Sombras.flutuante(Cores.primaria) : Sombras.media,
+            border: Border.all(color: ativo ? Theme.of(context).colorScheme.primary : Colors.white.withValues(alpha: 0.9)),
+            boxShadow: ativo ? Sombras.flutuante(Theme.of(context).colorScheme.primary) : Sombras.media,
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -206,7 +206,7 @@ class _MapaHudFlutuanteState extends State<MapaHudFlutuante> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.open_in_full_rounded, size: 32, color: Cores.primaria),
+                                Icon(Icons.open_in_full_rounded, size: 32, color: Theme.of(context).colorScheme.primary),
                                 const SizedBox(height: Espaco.p),
                                 Text('Mapa aberto em tela cheia', style: Theme.of(context).textTheme.titleMedium),
                               ],
@@ -326,7 +326,7 @@ class _MapaHudFlutuanteState extends State<MapaHudFlutuante> {
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.view_sidebar_outlined, size: 16, color: Cores.primaria),
+                                Icon(Icons.view_sidebar_outlined, size: 16, color: Theme.of(context).colorScheme.primary),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(widget.rotuloListaEsquerda, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),

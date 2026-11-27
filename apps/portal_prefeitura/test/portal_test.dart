@@ -28,7 +28,7 @@ Future<void> abrir(WidgetTester tester) async {
 void main() {
   testWidgets('entra como secretária e cai no painel da Educação', (tester) async {
     await abrir(tester);
-    expect(find.text('Prefeitura de Guararapes'), findsOneWidget);
+    expect(find.text('Prefeitura de Auriflama'), findsOneWidget);
     await tester.tap(find.text('Ana Paula Ribeiro'));
     await tester.pumpAndSettle();
     expect(find.text('Bom dia, Ana'), findsOneWidget);

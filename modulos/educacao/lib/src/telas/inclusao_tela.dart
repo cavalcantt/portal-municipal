@@ -45,7 +45,7 @@ class _InclusaoTelaState extends ConsumerState<InclusaoTela> {
     final dossies = ref.watch(peiProvider);
     final t = Theme.of(context).textTheme;
     final todos = rede.inclusao;
-    String curto(String n) => n.replaceFirst(RegExp(r'^(EMEB|Creche) '), '');
+    String curto(String n) => n.replaceFirst(RegExp(r'^(EMEF|EMEIF|EMEB|EMEI|Creche) (Municipal )?'), '');
     final condicoes = _multi['Condição'] ?? const <String>{};
     final escolas = _multi['Escola'] ?? const <String>{};
     final b = _busca.toLowerCase();

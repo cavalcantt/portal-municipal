@@ -34,3 +34,4 @@ Use como **inspiração de jeito**, nunca para copiar. Tudo continua obedecendo 
 6. **Etapas como trilha** no topo de processos longos (matrícula, transferência, processo).
 7. **Comprovante bonito** no fim de toda tarefa que gera documento.
 8. O tom **lúdico e colorido** é para os apps da família e do aluno. O portal da prefeitura é **clean e sóbrio**, com a cor da cidade.
+9. **Alternância Cards ↔ Grade Funcional (`VisaoDados` + `GradeFuncional`):** toda listagem operacional oferece uma cápsula fluida no topo para alternar entre cartões visuais (padrão inicial) e grade tabular funcional com importação CSV/Excel, ordenação em 3 estados por coluna, filtros inline por palavras e operadores (`>=`, `<`, faixas), colunas calculadas básicas (`fx`) e agregações ao vivo (`Soma`, `Média`, `Mediana`, `Mínimo`, `Máximo`, `Contagem`) no rodapé e na barra inferior de seleção.

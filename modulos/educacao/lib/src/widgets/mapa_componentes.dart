@@ -351,7 +351,7 @@ class ControladorMapaDuplo {
 Widget construirCamadaMapaBase({required bool estiloLimpo}) {
   final camada = TileLayer(
     urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    userAgentPackageName: 'br.sp.gov.guararapes.portal',
+    userAgentPackageName: 'br.sp.gov.auriflama.portal',
     maxZoom: 19,
   );
   if (!estiloLimpo) return camada;

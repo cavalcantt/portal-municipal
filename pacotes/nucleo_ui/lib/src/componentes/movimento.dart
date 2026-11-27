@@ -187,7 +187,7 @@ class _Cartao3DInterativoState extends State<Cartao3DInterativo> {
                                 radius: 1.15,
                                 colors: [
                                   Colors.white.withValues(alpha: 0.14),
-                                  Cores.primaria.withValues(alpha: 0.03),
+                                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.03),
                                   Colors.transparent,
                                 ],
                               ),
@@ -209,13 +209,14 @@ class _Cartao3DInterativoState extends State<Cartao3DInterativo> {
 
 /// Fundo atmosférico com brilhos radiais pastel suaves sem impacto em FPS.
 class FundoAmbiente extends StatelessWidget {
-  const FundoAmbiente({super.key, required this.child, this.cor = Cores.primaria});
+  const FundoAmbiente({super.key, required this.child, this.cor});
 
   final Widget child;
-  final Color cor;
+  final Color? cor;
 
   @override
   Widget build(BuildContext context) {
+    final c = cor ?? Theme.of(context).colorScheme.primary;
     return ColoredBox(
       color: Cores.fundo,
       child: Stack(
@@ -232,7 +233,7 @@ class FundoAmbiente extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    colors: [cor.withValues(alpha: 0.09), cor.withValues(alpha: 0.0)],
+                    colors: [c.withValues(alpha: 0.09), c.withValues(alpha: 0.0)],
                   ),
                 ),
               ),

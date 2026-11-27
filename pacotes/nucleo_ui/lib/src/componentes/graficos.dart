@@ -6,9 +6,9 @@ import '../tema/tokens.dart';
 
 /// Barra de progresso fina e arredondada (0 a 1).
 class BarraProgresso extends StatelessWidget {
-  const BarraProgresso({super.key, required this.valor, this.cor = Cores.primaria, this.altura = 8});
+  const BarraProgresso({super.key, required this.valor, this.cor, this.altura = 8});
   final double valor;
-  final Color cor;
+  final Color? cor;
   final double altura;
 
   @override
@@ -20,7 +20,7 @@ class BarraProgresso extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (_, v, _) => Container(
         height: altura,
-        color: cor.withValues(alpha: .11),
+        color: (cor ?? Theme.of(context).colorScheme.primary).withValues(alpha: .11),
         alignment: Alignment.centerLeft,
         child: FractionallySizedBox(
           widthFactor: v,
@@ -31,7 +31,7 @@ class BarraProgresso extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
-                colors: [Color.lerp(cor, Colors.white, 0.22)!, cor],
+                colors: [Color.lerp(cor ?? Theme.of(context).colorScheme.primary, Colors.white, 0.22)!, cor ?? Theme.of(context).colorScheme.primary],
               ),
             ),
           ),
@@ -62,12 +62,12 @@ class BarrasHorizontais extends StatelessWidget {
     super.key,
     required this.itens,
     this.linhaMeta,
-    this.corPadrao = Cores.primaria,
+    this.corPadrao,
     this.larguraRotulo = 130,
   });
   final List<ItemGrafico> itens;
   final double? linhaMeta;
-  final Color corPadrao;
+  final Color? corPadrao;
   final double larguraRotulo;
 
   @override
@@ -75,7 +75,7 @@ class BarrasHorizontais extends StatelessWidget {
     return Column(
       children: [
         for (final item in itens)
-          _LinhaBarraHorizontal(item: item, linhaMeta: linhaMeta, corPadrao: corPadrao, larguraRotulo: larguraRotulo),
+          _LinhaBarraHorizontal(item: item, linhaMeta: linhaMeta, corPadrao: corPadrao ?? Theme.of(context).colorScheme.primary, larguraRotulo: larguraRotulo),
       ],
     );
   }
@@ -91,7 +91,7 @@ class _LinhaBarraHorizontal extends StatefulWidget {
 
   final ItemGrafico item;
   final double? linhaMeta;
-  final Color corPadrao;
+  final Color? corPadrao;
   final double larguraRotulo;
 
   @override
@@ -112,7 +112,7 @@ class _LinhaBarraHorizontalState extends State<_LinhaBarraHorizontal> {
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
         decoration: BoxDecoration(
-          color: _hover ? Cores.primariaSuave.withValues(alpha: 0.45) : Colors.transparent,
+          color: _hover ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08) : Colors.transparent,
           borderRadius: BorderRadius.circular(Raio.p),
         ),
         child: Row(
@@ -280,12 +280,12 @@ class GraficoRadar extends StatelessWidget {
     super.key,
     required this.itens,
     this.tamanho = 230,
-    this.cor = Cores.primaria,
+    this.cor,
   });
 
   final List<ItemRadar> itens;
   final double tamanho;
-  final Color cor;
+  final Color? cor;
 
   @override
   Widget build(BuildContext context) {
@@ -297,7 +297,7 @@ class GraficoRadar extends StatelessWidget {
         duration: const Duration(milliseconds: 750),
         curve: Curves.easeOutCubic,
         builder: (_, p, _) => CustomPaint(
-          painter: _PintorRadar(itens: itens, cor: cor, progresso: p, textStyle: t.bodySmall ?? const TextStyle(fontSize: 10)),
+          painter: _PintorRadar(itens: itens, cor: cor ?? Theme.of(context).colorScheme.primary, progresso: p, textStyle: t.bodySmall ?? const TextStyle(fontSize: 10)),
         ),
       ),
     );

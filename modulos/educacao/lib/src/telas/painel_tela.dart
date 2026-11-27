@@ -196,7 +196,7 @@ class PainelEducacaoTela extends ConsumerWidget {
                       itens: [
                         for (final e in porFrequencia)
                           ItemGrafico(
-                            e.nome.replaceFirst(RegExp(r'^(EMEB|Creche) '), ''),
+                            e.nome.replaceFirst(RegExp(r'^(EMEF|EMEIF|EMEB|EMEI|Creche) (Municipal )?'), ''),
                             rede.frequenciaDa(e.id),
                             texto: Formato.porcento(rede.frequenciaDa(e.id)),
                             cor: corFrequencia(rede.frequenciaDa(e.id)),

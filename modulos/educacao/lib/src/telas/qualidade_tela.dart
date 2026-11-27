@@ -5,6 +5,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/unidades_demo.dart';
 import '../dominio/unidades.dart';
+import '../widgets/colunas_grade_extra.dart';
 
 /// 031 · Avaliação de qualidade dos serviços escolares com ranking e pesquisa rápida.
 class QualidadeServicosTela extends ConsumerStatefulWidget {
@@ -98,14 +99,20 @@ class _QualidadeServicosTelaState extends ConsumerState<QualidadeServicosTela> {
           aoExportarExcel: () => _exportar(context, filtradas),
           aoExportarPdf: () => _exportar(context, filtradas),
         ),
-        ListaCartoes<AvaliacaoQualidadeServico>(
+        VisaoDados<AvaliacaoQualidadeServico>(
+          titulo: 'Avaliações de Qualidade dos Serviços',
           itens: filtradas,
-          vazio: const EstadoVazio(titulo: 'Nenhuma avaliação', texto: 'Sem respostas neste filtro.'),
-          cartao: (a) => CartaoItem(
-            inicio: const CircleAvatar(backgroundColor: Cores.alertaSuave, child: Icon(Icons.star_rounded, color: Cores.alerta)),
-            titulo: '${a.servico} · ${a.escolaNome}',
-            subtitulo: '"${a.comentario}" — ${a.avaliador} · ${Formato.data(a.data)}',
-            direita: Etiqueta('${Formato.decimal(a.nota)} ★', cor: a.nota >= 4.5 ? Cores.sucesso : Cores.alerta),
+          colunas: colunasQualidade(),
+          chaveItem: (a) => a.id,
+          construtorCartoes: (context, itens) => ListaCartoes<AvaliacaoQualidadeServico>(
+            itens: itens,
+            vazio: const EstadoVazio(titulo: 'Nenhuma avaliação', texto: 'Sem respostas neste filtro.'),
+            cartao: (a) => CartaoItem(
+              inicio: const CircleAvatar(backgroundColor: Cores.alertaSuave, child: Icon(Icons.star_rounded, color: Cores.alerta)),
+              titulo: '${a.servico} · ${a.escolaNome}',
+              subtitulo: '"${a.comentario}" — ${a.avaliador} · ${Formato.data(a.data)}',
+              direita: Etiqueta('${Formato.decimal(a.nota)} ★', cor: a.nota >= 4.5 ? Cores.sucesso : Cores.alerta),
+            ),
           ),
         ),
       ],
@@ -150,7 +157,7 @@ class _QualidadeServicosTelaState extends ConsumerState<QualidadeServicosTela> {
                   AvaliacaoQualidadeServico(
                     id: 'q-${DateTime.now().millisecondsSinceEpoch}',
                     servico: servico,
-                    escolaNome: 'EMEB Dr. Antônio Pinto',
+                    escolaNome: 'EMEF Clara Carvalho',
                     nota: nota,
                     avaliador: 'Gestão / Comunidade',
                     comentario: comCtrl.text.trim().isEmpty ? 'Atendimento satisfatório e dentro do prazo.' : comCtrl.text.trim(),

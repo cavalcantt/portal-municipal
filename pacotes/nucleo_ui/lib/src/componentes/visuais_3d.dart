@@ -15,14 +15,14 @@ class Emblema3D extends StatefulWidget {
     super.key,
     this.assetNome,
     required this.iconeFallback,
-    this.cor = Cores.primaria,
+    this.cor,
     this.tamanho = 56,
     this.flutuar = true,
   });
 
   final String? assetNome;
   final IconData iconeFallback;
-  final Color cor;
+  final Color? cor;
   final double tamanho;
   final bool flutuar;
 
@@ -66,14 +66,14 @@ class _Emblema3DState extends State<Emblema3D> with SingleTickerProviderStateMix
               fit: BoxFit.contain,
               errorBuilder: (_, _, _) => _EmblemaVetorial3D(
                 icone: widget.iconeFallback,
-                cor: widget.cor,
+                cor: widget.cor ?? Theme.of(context).colorScheme.primary,
                 tamanho: widget.tamanho,
               ),
             ),
           )
         : _EmblemaVetorial3D(
             icone: widget.iconeFallback,
-            cor: widget.cor,
+            cor: widget.cor ?? Theme.of(context).colorScheme.primary,
             tamanho: widget.tamanho,
           );
 
@@ -186,7 +186,7 @@ class Medidor3D extends StatelessWidget {
     required this.valor,
     required this.rotulo,
     this.subtitulo,
-    this.cor = Cores.primaria,
+    this.cor,
     this.tamanho = 112,
     this.textoCentro,
   });
@@ -194,7 +194,7 @@ class Medidor3D extends StatelessWidget {
   final double valor;
   final String rotulo;
   final String? subtitulo;
-  final Color cor;
+  final Color? cor;
   final double tamanho;
   final String? textoCentro;
 
@@ -212,7 +212,7 @@ class Medidor3D extends StatelessWidget {
             duration: const Duration(milliseconds: 700),
             curve: Curves.easeOutCubic,
             builder: (_, v, _) => CustomPaint(
-              painter: _PintorMedidor3D(progresso: v, cor: cor),
+              painter: _PintorMedidor3D(progresso: v, cor: cor ?? Theme.of(context).colorScheme.primary),
               child: Center(
                 child: Text(
                   textoCentro ?? '${(v * 100).round()}%',
@@ -290,7 +290,7 @@ class CartaoDestaque3D extends StatelessWidget {
     this.metrica,
     this.variacao,
     this.seloVivo,
-    this.cor = Cores.primaria,
+    this.cor,
     this.acao,
   });
 
@@ -300,21 +300,22 @@ class CartaoDestaque3D extends StatelessWidget {
   final String? metrica;
   final String? variacao;
   final String? seloVivo;
-  final Color cor;
+  final Color? cor;
   final Widget? acao;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final topoLuminoso = Color.lerp(Cores.superficie, cor, 0.09)!;
-    final meio = Color.lerp(Cores.superficie, cor, 0.025)!;
+    final c = cor ?? Theme.of(context).colorScheme.primary;
+    final topoLuminoso = Color.lerp(Cores.superficie, c, 0.09)!;
+    final meio = Color.lerp(Cores.superficie, c, 0.025)!;
     return Entrada(
       child: Cartao3DInterativo(
         intensidade: 0.65,
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Raio.g),
-            border: Border.all(color: Color.lerp(Cores.borda, cor, 0.25)!),
+            border: Border.all(color: Color.lerp(Cores.borda, cor ?? Theme.of(context).colorScheme.primary, 0.25)!),
             boxShadow: Sombras.media,
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -336,7 +337,7 @@ class CartaoDestaque3D extends StatelessWidget {
                       height: 150,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: RadialGradient(colors: [cor.withValues(alpha: 0.12), Colors.transparent]),
+                        gradient: RadialGradient(colors: [(cor ?? Theme.of(context).colorScheme.primary).withValues(alpha: 0.12), Colors.transparent]),
                       ),
                     ),
                   ),
@@ -352,7 +353,7 @@ class CartaoDestaque3D extends StatelessWidget {
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [Colors.white, Color.lerp(Cores.superficie, cor, 0.08)!],
+                            colors: [Colors.white, Color.lerp(Cores.superficie, cor ?? Theme.of(context).colorScheme.primary, 0.08)!],
                           ),
                           border: Border.all(color: Colors.white, width: 1.5),
                           boxShadow: Sombras.leve,
@@ -370,7 +371,7 @@ class CartaoDestaque3D extends StatelessWidget {
                                 children: [
                                   const Pulso(cor: Cores.sucesso, tamanho: 6),
                                   const SizedBox(width: 4),
-                                  Flexible(child: Text(seloVivo!, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: cor))),
+                                  Flexible(child: Text(seloVivo!, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: cor ?? Theme.of(context).colorScheme.primary))),
                                 ],
                               ),
                               const SizedBox(height: 4),
@@ -385,8 +386,8 @@ class CartaoDestaque3D extends StatelessWidget {
                                 runSpacing: Espaco.xs,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Text(metrica!, style: t.titleLarge?.copyWith(color: cor, fontWeight: FontWeight.w800)),
-                                  if (variacao != null) Etiqueta(variacao!, cor: cor),
+                                  Text(metrica!, style: t.titleLarge?.copyWith(color: cor ?? Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
+                                  if (variacao != null) Etiqueta(variacao!, cor: cor ?? Theme.of(context).colorScheme.primary),
                                 ],
                               ),
                             ],

@@ -15,7 +15,7 @@ class MapaRedeTela extends ConsumerStatefulWidget {
   static const passos = [
     PassoAjuda(
       titulo: 'Mapa Territorial da Rede',
-      texto: 'Visualize todas as escolas municipais de Guararapes georreferenciadas, analisando distribuição de vagas, alunos e risco de evasão.',
+      texto: 'Visualize todas as escolas municipais de Auriflama georreferenciadas, analisando distribuição de vagas, alunos e risco de evasão.',
     ),
     PassoAjuda(
       alvo: 'camadas',
@@ -55,7 +55,7 @@ class _MapaRedeTelaState extends ConsumerState<MapaRedeTela> {
   Widget build(BuildContext context) {
     final rede = ref.watch(redeProvider);
     final fila = ref.watch(filaVagasProvider);
-    final pontos = MapaGuararapes.extrairPontos(rede, fila);
+    final pontos = MapaAuriflama.extrairPontos(rede, fila);
 
     final pontosFiltrados = pontos.where((p) {
       if (_busca.isEmpty) return true;
@@ -76,14 +76,14 @@ class _MapaRedeTelaState extends ConsumerState<MapaRedeTela> {
           id: 'mapa',
           child: MapaHudFlutuante(
             altura: 620,
-            tituloTelaCheia: 'Mapa Territorial · Guararapes/SP',
+            tituloTelaCheia: 'Mapa Territorial · Auriflama/SP',
             rotuloListaEsquerda: 'Unidades (${pontosFiltrados.length})',
             estiloLimpo: _estiloLimpo,
             aoAlternarEstilo: () => setState(() => _estiloLimpo = !_estiloLimpo),
             aoAlterarTelaCheia: _mapa.aoAlterarTelaCheia,
             aoZoomMais: _mapa.zoomMais,
             aoZoomMenos: _mapa.zoomMenos,
-            aoCentralizar: () => _mapa.mover(MapaGuararapes.centro, 14.3),
+            aoCentralizar: () => _mapa.mover(MapaAuriflama.centro, 14.3),
             painelTopo: AlvoAjuda(
               id: 'camadas',
               child: VidroFlutuante(
@@ -118,8 +118,8 @@ class _MapaRedeTelaState extends ConsumerState<MapaRedeTela> {
               mapController: _mapa.controllerPara(expandido),
               options: MapOptions(
                 initialCenter: expandido
-                    ? _mapa.centroAtual(selecionada?.coordenada ?? MapaGuararapes.centro)
-                    : (selecionada?.coordenada ?? MapaGuararapes.centro),
+                    ? _mapa.centroAtual(selecionada?.coordenada ?? MapaAuriflama.centro)
+                    : (selecionada?.coordenada ?? MapaAuriflama.centro),
                 initialZoom: expandido ? 14.8 : 14.3,
                 minZoom: 12.0,
                 maxZoom: 18.0,

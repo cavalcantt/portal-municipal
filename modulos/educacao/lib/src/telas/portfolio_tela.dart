@@ -316,7 +316,7 @@ class _PortfolioTelaState extends ConsumerState<PortfolioTela> {
 
   Future<void> _novoRegistro(BuildContext context, DateTime hoje) async {
     var aluno = 'Sofia Andrade Lima';
-    var escola = 'Creche Dona Emília';
+    var escola = 'Creche São Francisco';
     var campo = CampoExperienciaBncc.tracosSons;
     final tituloCtrl = TextEditingController();
     final relatoCtrl = TextEditingController();
@@ -346,7 +346,7 @@ class _PortfolioTelaState extends ConsumerState<PortfolioTela> {
                   ],
                   onChanged: (v) => setS(() {
                     aluno = v ?? aluno;
-                    escola = aluno.contains('Helena') ? 'EMEI Profª Maria Cecília' : 'Creche Dona Emília';
+                    escola = aluno.contains('Helena') ? 'EMEI Maria Olívia' : 'Creche São Francisco';
                   }),
                 ),
                 const SizedBox(height: Espaco.m),
