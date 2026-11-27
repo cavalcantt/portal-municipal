@@ -44,7 +44,25 @@ final rotasProvider = Provider<GoRouter>((ref) {
                 if (u == null) return '/entrar';
                 return u.podeAbrir(modulo) && u.podeVer(tela) ? null : '/sem-acesso';
               },
-              pageBuilder: (context, _) => NoTransitionPage(child: tela.construir(context)),
+              pageBuilder: (context, _) {
+                final semAnim = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+                return CustomTransitionPage(
+                  transitionDuration: semAnim ? Duration.zero : const Duration(milliseconds: 180),
+                  reverseTransitionDuration: semAnim ? Duration.zero : const Duration(milliseconds: 140),
+                  child: tela.construir(context),
+                  transitionsBuilder: (_, a, _, filho) {
+                    if (semAnim) return filho;
+                    final curva = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+                    return FadeTransition(
+                      opacity: curva,
+                      child: SlideTransition(
+                        position: Tween(begin: const Offset(0, 0.012), end: Offset.zero).animate(curva),
+                        child: filho,
+                      ),
+                    );
+                  },
+                );
+              },
             ),
         ],
       ),

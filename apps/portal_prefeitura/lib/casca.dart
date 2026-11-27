@@ -42,16 +42,32 @@ class Casca extends ConsumerWidget {
   }
 }
 
-class _Menu extends ConsumerWidget {
+class _Menu extends ConsumerStatefulWidget {
   const _Menu({required this.caminho});
   final String caminho;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Menu> createState() => _MenuState();
+}
+
+class _MenuState extends ConsumerState<_Menu> {
+  final TextEditingController _buscaCtrl = TextEditingController();
+  bool _buscando = false;
+  String _filtro = '';
+
+  @override
+  void dispose() {
+    _buscaCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final m = ref.watch(municipioProvider);
     final u = ref.watch(usuarioProvider);
     final t = Theme.of(context).textTheme;
     final cor = Theme.of(context).colorScheme.primary;
+    final q = _filtro.trim().toLowerCase();
     final abertos = [
       for (final mod in catalogoModulos.values)
         if (m.contratou(mod.id) && (u?.podeAbrir(mod.id) ?? false)) mod,
@@ -70,47 +86,120 @@ class _Menu extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(Espaco.g, Espaco.gg, Espaco.g, Espaco.g),
-              child: Row(
-                children: [
-                  const Emblema3D(
-                    assetNome: 'boas_vindas.png',
-                    iconeFallback: Icons.account_balance_rounded,
-                    tamanho: 42,
-                    flutuar: false,
+              padding: const EdgeInsets.fromLTRB(Espaco.g, Espaco.g + 4, Espaco.g, Espaco.m),
+              child: Container(
+                padding: const EdgeInsets.all(Espaco.m),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color.lerp(Cores.superficie, cor, 0.08)!, Cores.fundo],
                   ),
-                  const SizedBox(width: Espaco.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(m.nomeCompleto, style: t.titleMedium),
-                        Text('Portal de gestão', style: t.bodySmall),
-                      ],
+                  borderRadius: BorderRadius.circular(Raio.g),
+                  border: Border.all(color: Cores.borda),
+                ),
+                child: Row(
+                  children: [
+                    const Emblema3D(
+                      assetNome: 'boas_vindas.png',
+                      iconeFallback: Icons.account_balance_rounded,
+                      tamanho: 42,
+                      flutuar: false,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: Espaco.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(m.nomeCompleto, style: t.titleMedium?.copyWith(fontSize: 14)),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              const Pulso(cor: Cores.sucesso, tamanho: 5),
+                              const SizedBox(width: 4),
+                              Expanded(child: Text('Portal de gestão', style: t.bodySmall)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Espaco.m, 0, Espaco.m, Espaco.p),
+              child: _buscando
+                  ? TextField(
+                      controller: _buscaCtrl,
+                      autofocus: true,
+                      onChanged: (v) => setState(() => _filtro = v),
+                      decoration: InputDecoration(
+                        hintText: 'Filtrar telas...',
+                        prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                        suffixIcon: IconButton(
+                          tooltip: 'Fechar busca',
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          onPressed: () => setState(() {
+                            _buscando = false;
+                            _filtro = '';
+                            _buscaCtrl.clear();
+                          }),
+                        ),
+                      ),
+                    )
+                  : Toque(
+                      onTap: () => setState(() => _buscando = true),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: Cores.fundo,
+                          borderRadius: BorderRadius.circular(Raio.m),
+                          border: Border.all(color: Cores.borda),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.search_rounded, size: 17, color: Cores.textoFraco),
+                            const SizedBox(width: Espaco.p),
+                            Expanded(child: Text('Buscar tela...', style: t.bodySmall?.copyWith(color: Cores.textoFraco))),
+                          ],
+                        ),
+                      ),
+                    ),
             ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: Espaco.m),
                 children: [
                   for (final mod in abertos) ...[
-                    _TituloModulo(mod.id),
-                    _ItemMenu(tela: mod.inicio, ativo: caminho == mod.inicio.caminho, aoTocar: () => ir(mod.inicio.caminho)),
+                    if (q.isEmpty) _TituloModulo(mod.id),
+                    if (q.isEmpty || mod.inicio.titulo.toLowerCase().contains(q))
+                      _ItemMenu(tela: mod.inicio, ativo: widget.caminho == mod.inicio.caminho, aoTocar: () => ir(mod.inicio.caminho)),
                     for (final g in mod.grupos) ...[
-                      if (g.titulo != null)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(Espaco.m, Espaco.m, Espaco.m, Espaco.xs),
-                          child: Text(g.titulo!.toUpperCase(), style: t.bodySmall?.copyWith(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .8, color: Cores.textoFraco)),
-                        ),
-                      for (final tela in g.telas)
-                        if (u?.podeVer(tela) ?? false)
-                          _ItemMenu(tela: tela, ativo: caminho.startsWith(tela.caminho), aoTocar: () => ir(tela.caminho)),
+                      Builder(
+                        builder: (_) {
+                          final visiveis = [
+                            for (final tela in g.telas)
+                              if ((u?.podeVer(tela) ?? false) && (q.isEmpty || tela.titulo.toLowerCase().contains(q))) tela,
+                          ];
+                          if (visiveis.isEmpty) return const SizedBox.shrink();
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (g.titulo != null)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(Espaco.m, Espaco.m, Espaco.m, Espaco.xs),
+                                  child: Text(g.titulo!.toUpperCase(), style: t.bodySmall?.copyWith(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .8, color: Cores.textoFraco)),
+                                ),
+                              for (final tela in visiveis)
+                                _ItemMenu(tela: tela, ativo: widget.caminho.startsWith(tela.caminho), aoTocar: () => ir(tela.caminho)),
+                            ],
+                          );
+                        },
+                      ),
                     ],
                   ],
-                  if (bloqueados.isNotEmpty) ...[
+                  if (bloqueados.isNotEmpty && q.isEmpty) ...[
                     const Padding(padding: EdgeInsets.symmetric(vertical: Espaco.g), child: Divider()),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(Espaco.m, 0, Espaco.m, Espaco.xs),
@@ -130,28 +219,48 @@ class _Menu extends ConsumerWidget {
               ),
             ),
             if (u != null)
-              Container(
-                padding: const EdgeInsets.all(Espaco.g),
-                decoration: const BoxDecoration(border: Border(top: BorderSide(color: Cores.borda))),
-                child: Row(
-                  children: [
-                    CircleAvatar(radius: 17, backgroundColor: cor.withValues(alpha: .12), child: Text(u.iniciais, style: TextStyle(fontSize: 12, color: cor, fontWeight: FontWeight.w700))),
-                    const SizedBox(width: Espaco.m),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(u.nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                          Text(u.unidade ?? u.cargo.rotulo, style: t.bodySmall),
-                        ],
+              Padding(
+                padding: const EdgeInsets.all(Espaco.m),
+                child: Container(
+                  padding: const EdgeInsets.all(Espaco.m),
+                  decoration: BoxDecoration(
+                    color: Cores.fundo,
+                    borderRadius: BorderRadius.circular(Raio.g),
+                    border: Border.all(color: Cores.borda),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color.lerp(cor, Colors.white, 0.28)!, cor],
+                          ),
+                          borderRadius: BorderRadius.circular(Raio.m),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(u.iniciais, style: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.w800)),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: 'Sair',
-                      onPressed: () => ref.read(usuarioProvider.notifier).sair(),
-                      icon: const Icon(Icons.logout_rounded, size: 20),
-                    ),
-                  ],
+                      const SizedBox(width: Espaco.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(u.nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                            Text(u.unidade ?? u.cargo.rotulo, style: t.bodySmall),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Sair',
+                        onPressed: () => ref.read(usuarioProvider.notifier).sair(),
+                        icon: const Icon(Icons.logout_rounded, size: 19, color: Cores.textoSuave),
+                      ),
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -198,37 +307,70 @@ class _TituloModulo extends StatelessWidget {
   );
 }
 
-class _ItemMenu extends StatelessWidget {
+class _ItemMenu extends StatefulWidget {
   const _ItemMenu({required this.tela, required this.ativo, required this.aoTocar});
   final TelaModulo tela;
   final bool ativo;
   final VoidCallback aoTocar;
 
   @override
+  State<_ItemMenu> createState() => _ItemMenuState();
+}
+
+class _ItemMenuState extends State<_ItemMenu> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
     final cor = Theme.of(context).colorScheme.primary;
+    final corFundo = widget.ativo
+        ? cor.withValues(alpha: .10)
+        : (_hover ? Cores.fundo : Colors.transparent);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        decoration: BoxDecoration(
-          color: ativo ? cor.withValues(alpha: .09) : Colors.transparent,
-          borderRadius: BorderRadius.circular(Raio.m),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: ListTile(
-            dense: true,
-            selected: ativo,
-            selectedTileColor: Colors.transparent,
-            selectedColor: cor,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
-            leading: Icon(tela.icone, size: 20),
-            title: Text(tela.titulo, style: TextStyle(fontWeight: ativo ? FontWeight.w700 : FontWeight.w500, fontSize: 14)),
-            trailing: ativo
-                ? Container(width: 6, height: 6, decoration: BoxDecoration(color: cor, shape: BoxShape.circle))
-                : null,
-            onTap: aoTocar,
+      padding: const EdgeInsets.only(bottom: 3),
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 170),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            color: corFundo,
+            borderRadius: BorderRadius.circular(Raio.m),
+            border: widget.ativo ? Border.all(color: cor.withValues(alpha: .18)) : null,
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: ListTile(
+              dense: true,
+              selected: widget.ativo,
+              selectedTileColor: Colors.transparent,
+              selectedColor: cor,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
+              leading: widget.ativo
+                  ? Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color.lerp(cor, Colors.white, 0.25)!, cor],
+                        ),
+                        borderRadius: BorderRadius.circular(Raio.p),
+                      ),
+                      child: Icon(widget.tela.icone, size: 16, color: Colors.white),
+                    )
+                  : Icon(widget.tela.icone, size: 20, color: _hover ? cor : Cores.textoSuave),
+              title: Text(
+                widget.tela.titulo,
+                style: TextStyle(fontWeight: widget.ativo ? FontWeight.w700 : FontWeight.w500, fontSize: 13.5),
+              ),
+              trailing: widget.ativo
+                  ? Container(width: 6, height: 6, decoration: BoxDecoration(color: cor, shape: BoxShape.circle))
+                  : null,
+              onTap: widget.aoTocar,
+            ),
           ),
         ),
       ),

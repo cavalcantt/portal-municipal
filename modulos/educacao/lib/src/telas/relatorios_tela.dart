@@ -79,9 +79,9 @@ class _RelatoriosTelaState extends ConsumerState<RelatoriosTela> {
               ),
               Container(
                 padding: const EdgeInsets.all(Espaco.g),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Cores.superficie,
-                  borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(Raio.g), bottomRight: Radius.circular(Raio.g)),
+                  borderRadius: BorderRadius.only(bottomLeft: Radius.circular(Raio.g), bottomRight: Radius.circular(Raio.g)),
                   boxShadow: Sombras.leve,
                 ),
                 child: BarraFiltros(

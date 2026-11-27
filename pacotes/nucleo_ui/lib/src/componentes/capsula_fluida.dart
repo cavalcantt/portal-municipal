@@ -34,6 +34,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
     this.altura = 44.0,
     this.corDestaque = Cores.primaria,
     this.larguraTotal,
+    this.proporcional = false,
   });
 
   final List<ItemCapsula<T>> itens;
@@ -42,6 +43,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
   final double altura;
   final Color corDestaque;
   final double? larguraTotal;
+  final bool proporcional;
 
   @override
   Widget build(BuildContext context) {
@@ -50,23 +52,30 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final totalWidth = larguraTotal ?? (constraints.hasBoundedWidth ? constraints.maxWidth : itens.length * 168.0);
-        final count = itens.isEmpty ? 1 : itens.length;
-        final larguraPilula = (totalWidth - 8) / count;
+        final pesos = [
+          for (final it in itens)
+            proporcional
+                ? (it.rotulo.length + (it.icone != null ? 5 : 2) + (it.badge != null ? 4 : 0)).toDouble()
+                : 1.0,
+        ];
+        final somaPesos = pesos.fold(0.0, (a, b) => a + b).clamp(1.0, double.infinity);
+        final larguras = [for (final p in pesos) ((totalWidth - 8) * p / somaPesos)];
+        var esquerdaAtiva = 0.0;
+        for (var i = 0; i < indiceAtivo; i++) {
+          esquerdaAtiva += larguras[i];
+        }
+        final larguraPilula = larguras.isEmpty ? 0.0 : larguras[indiceAtivo];
 
         return Container(
           width: totalWidth,
           height: altura,
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: const Color(0xFFF1F3F8),
+            color: Cores.fundo,
             borderRadius: BorderRadius.circular(altura / 2),
-            border: Border.all(color: const Color(0xFFE2E6EF), width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 4,
-                offset: const Offset(0, 1),
-              ),
+            border: Border.all(color: Cores.borda, width: 1.2),
+            boxShadow: const [
+              BoxShadow(color: Color(0x0A0F172A), blurRadius: 4, offset: Offset(0, 1)),
             ],
           ),
           child: Stack(
@@ -74,94 +83,38 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
             children: [
               // 1. Pílula ativa flutuante 3D que desliza com curva elástica
               AnimatedPositioned(
-                duration: const Duration(milliseconds: 320),
+                duration: const Duration(milliseconds: 300),
                 curve: Curves.easeOutBack,
-                left: indiceAtivo * larguraPilula,
+                left: esquerdaAtiva,
                 top: 0,
                 bottom: 0,
                 width: larguraPilula,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular((altura - 8) / 2),
-                    border: Border.all(
-                      color: Colors.white,
-                      width: 1.5,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.white, Color(0xFFF8FAFF)],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: corDestaque.withValues(alpha: 0.22),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                        spreadRadius: 0.5,
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.06),
-                        blurRadius: 3,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular((altura - 8) / 2),
+                    border: Border.all(color: Colors.white, width: 1.4),
+                    boxShadow: Sombras.flutuante(corDestaque),
                   ),
                 ),
               ),
 
-              // 2. Linha com os itens clicáveis e texto animado
+              // 2. Linha com os itens clicáveis e ajuste proporcional sem truncar rótulos
               Row(
                 children: [
                   for (final (idx, item) in itens.indexed)
                     Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => aoMudar(item.valor),
-                        child: AnimatedScale(
-                          duration: const Duration(milliseconds: 200),
-                          scale: idx == indiceAtivo ? 1.03 : 0.98,
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (item.icone != null) ...[
-                                  Icon(
-                                    item.icone,
-                                    size: 16,
-                                    color: idx == indiceAtivo ? corDestaque : const Color(0xFF6B7280),
-                                  ),
-                                  const SizedBox(width: 6),
-                                ],
-                                Flexible(
-                                  child: Text(
-                                    item.rotulo,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: idx == indiceAtivo ? FontWeight.w700 : FontWeight.w500,
-                                      color: idx == indiceAtivo ? corDestaque : const Color(0xFF4B5563),
-                                    ),
-                                    maxLines: 1,
-                                  ),
-                                ),
-                                if (item.badge != null) ...[
-                                  const SizedBox(width: 5),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                                    decoration: BoxDecoration(
-                                      color: (item.corBadge ?? corDestaque).withValues(alpha: idx == indiceAtivo ? 0.15 : 0.08),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      item.badge!,
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                        color: item.corBadge ?? corDestaque,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
+                      flex: (pesos[idx] * 100).round().clamp(1, 10000),
+                      child: _ItemCapsulaBtn<T>(
+                        item: item,
+                        ativo: idx == indiceAtivo,
+                        corDestaque: corDestaque,
+                        ajustarEscala: proporcional,
+                        aoTocar: () => aoMudar(item.valor),
                       ),
                     ),
                 ],
@@ -170,6 +123,92 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _ItemCapsulaBtn<T> extends StatefulWidget {
+  const _ItemCapsulaBtn({
+    required this.item,
+    required this.ativo,
+    required this.corDestaque,
+    required this.ajustarEscala,
+    required this.aoTocar,
+  });
+
+  final ItemCapsula<T> item;
+  final bool ativo;
+  final Color corDestaque;
+  final bool ajustarEscala;
+  final VoidCallback aoTocar;
+
+  @override
+  State<_ItemCapsulaBtn<T>> createState() => _ItemCapsulaBtnState<T>();
+}
+
+class _ItemCapsulaBtnState<T> extends State<_ItemCapsulaBtn<T>> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final corTexto = widget.ativo
+        ? widget.corDestaque
+        : (_hover ? Cores.texto : Cores.textoSuave);
+    final conteudo = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.item.icone != null) ...[
+            Icon(widget.item.icone, size: 15, color: corTexto),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            widget.item.rotulo,
+            style: TextStyle(
+              fontSize: 12.2,
+              fontWeight: widget.ativo ? FontWeight.w700 : FontWeight.w600,
+              color: corTexto,
+            ),
+            maxLines: 1,
+          ),
+          if (widget.item.badge != null) ...[
+            const SizedBox(width: 5),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+              decoration: BoxDecoration(
+                color: (widget.item.corBadge ?? widget.corDestaque).withValues(alpha: widget.ativo ? 0.15 : 0.09),
+                borderRadius: BorderRadius.circular(Raio.p),
+              ),
+              child: Text(
+                widget.item.badge!,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: widget.item.corBadge ?? widget.corDestaque,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.aoTocar,
+        child: AnimatedScale(
+          duration: const Duration(milliseconds: 180),
+          scale: widget.ativo ? 1.02 : (_hover ? 1.0 : 0.98),
+          child: Center(
+            child: FittedBox(fit: BoxFit.scaleDown, child: conteudo),
+          ),
+        ),
+      ),
     );
   }
 }

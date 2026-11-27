@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../tema/tokens.dart';
+import 'cartoes.dart';
 import 'modal.dart';
 import 'selecao.dart';
 import 'textos.dart';
@@ -160,39 +161,42 @@ class _BarraFiltrosState extends State<BarraFiltros> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: Espaco.m,
-              runSpacing: Espaco.m,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                ConstrainedBox(constraints: const BoxConstraints(minWidth: 280, maxWidth: 460), child: busca),
-                if (widget.periodo != null && widget.aoMudarPeriodo != null)
-                  BotaoFiltro(
-                    icone: Icons.calendar_month_outlined,
-                    rotulo: widget.periodo!.rotulo,
-                    onTap: () => _escolherPeriodo(context),
-                  ),
-                if (widget.grupos.isNotEmpty)
-                  BotaoFiltro(
-                    icone: Icons.tune_rounded,
-                    rotulo: _marcados == 0 ? 'Filtros' : 'Filtros ($_marcados)',
-                    ativo: _marcados > 0,
-                    onTap: () => _abrirMultifiltro(context),
-                  ),
-                if (widget.opcoesOrdenacao.isNotEmpty)
-                  BotaoFiltro(
-                    icone: Icons.sort_rounded,
-                    rotulo: widget.ordenacaoAtual == null ? 'Ordenar' : 'Ordem: ${widget.ordenacaoAtual}',
-                    ativo: widget.ordenacaoAtual != null,
-                    onTap: () => _escolherOrdenacao(context),
-                  ),
-                if (widget.aoExportarExcel != null || widget.aoExportarPdf != null)
-                  BotaoFiltro(
-                    icone: Icons.file_download_outlined,
-                    rotulo: 'Exportar',
-                    onTap: () => _mostrarMenuExportar(context),
-                  ),
-              ],
+            Superficie(
+              padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.p),
+              child: Wrap(
+                spacing: Espaco.m,
+                runSpacing: Espaco.m,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ConstrainedBox(constraints: const BoxConstraints(minWidth: 280, maxWidth: 460), child: busca),
+                  if (widget.periodo != null && widget.aoMudarPeriodo != null)
+                    BotaoFiltro(
+                      icone: Icons.calendar_month_outlined,
+                      rotulo: widget.periodo!.rotulo,
+                      onTap: () => _escolherPeriodo(context),
+                    ),
+                  if (widget.grupos.isNotEmpty)
+                    BotaoFiltro(
+                      icone: Icons.tune_rounded,
+                      rotulo: _marcados == 0 ? 'Filtros' : 'Filtros ($_marcados)',
+                      ativo: _marcados > 0,
+                      onTap: () => _abrirMultifiltro(context),
+                    ),
+                  if (widget.opcoesOrdenacao.isNotEmpty)
+                    BotaoFiltro(
+                      icone: Icons.sort_rounded,
+                      rotulo: widget.ordenacaoAtual == null ? 'Ordenar' : 'Ordem: ${widget.ordenacaoAtual}',
+                      ativo: widget.ordenacaoAtual != null,
+                      onTap: () => _escolherOrdenacao(context),
+                    ),
+                  if (widget.aoExportarExcel != null || widget.aoExportarPdf != null)
+                    BotaoFiltro(
+                      icone: Icons.file_download_outlined,
+                      rotulo: 'Exportar',
+                      onTap: () => _mostrarMenuExportar(context),
+                    ),
+                ],
+              ),
             ),
             if (widget.rapidos.isNotEmpty) ...[
               const SizedBox(height: Espaco.m),
@@ -398,9 +402,17 @@ class _Pilula extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedContainer(
     duration: const Duration(milliseconds: 180),
     decoration: BoxDecoration(
-      color: ativo ? cor : Cores.superficie,
+      gradient: ativo
+          ? LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color.lerp(cor, Colors.white, 0.16)!, cor],
+            )
+          : null,
+      color: ativo ? null : Cores.superficie,
       borderRadius: BorderRadius.circular(Raio.total),
-      boxShadow: ativo ? null : Sombras.leve,
+      border: Border.all(color: ativo ? cor : Cores.borda),
+      boxShadow: ativo ? Sombras.flutuante(cor) : Sombras.leve,
     ),
     child: Material(
       type: MaterialType.transparency,

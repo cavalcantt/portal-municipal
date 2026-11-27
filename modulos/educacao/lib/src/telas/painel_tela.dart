@@ -69,6 +69,7 @@ class PainelEducacaoTela extends ConsumerWidget {
       ],
       filhos: [
         CartaoDestaque3D(
+          seloVivo: 'Rede online · Tempo real',
           titulo: 'Visão Territorial & Inteligência Educacional',
           subtitulo: 'Explore escolas no mapa com controles flutuantes ou acompanhe risco de evasão e VAAR em tempo real.',
           metrica: '${Formato.inteiro(rede.totalAlunos)} estudantes ativos',

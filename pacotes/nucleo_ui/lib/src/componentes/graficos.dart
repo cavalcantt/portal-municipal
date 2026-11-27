@@ -18,11 +18,24 @@ class BarraProgresso extends StatelessWidget {
       tween: Tween(begin: 0, end: valor.clamp(0, 1)),
       duration: const Duration(milliseconds: 650),
       curve: Curves.easeOutCubic,
-      builder: (_, v, _) => LinearProgressIndicator(
-        value: v,
-        minHeight: altura,
-        color: cor,
-        backgroundColor: cor.withValues(alpha: .12),
+      builder: (_, v, _) => Container(
+        height: altura,
+        color: cor.withValues(alpha: .11),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: v,
+          child: Container(
+            height: altura,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(altura),
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [Color.lerp(cor, Colors.white, 0.22)!, cor],
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   );
@@ -59,49 +72,91 @@ class BarrasHorizontais extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     return Column(
       children: [
         for (final item in itens)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: larguraRotulo,
-                  child: Text(item.rotulo, style: t.bodyMedium),
-                ),
-                const SizedBox(width: Espaco.m),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (_, c) => Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        BarraProgresso(valor: item.valor, cor: item.cor ?? corPadrao, altura: 10),
-                        if (linhaMeta != null)
-                          Positioned(
-                            left: c.maxWidth * linhaMeta!.clamp(0, 1) - 1,
-                            top: -3,
-                            bottom: -3,
-                            child: Container(width: 2, color: Cores.texto.withValues(alpha: .45)),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: Espaco.m),
-                SizedBox(
-                  width: 58,
-                  child: Text(
-                    item.texto ?? '${(item.valor * 100).round()}%',
-                    textAlign: TextAlign.right,
-                    style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _LinhaBarraHorizontal(item: item, linhaMeta: linhaMeta, corPadrao: corPadrao, larguraRotulo: larguraRotulo),
       ],
+    );
+  }
+}
+
+class _LinhaBarraHorizontal extends StatefulWidget {
+  const _LinhaBarraHorizontal({
+    required this.item,
+    required this.linhaMeta,
+    required this.corPadrao,
+    required this.larguraRotulo,
+  });
+
+  final ItemGrafico item;
+  final double? linhaMeta;
+  final Color corPadrao;
+  final double larguraRotulo;
+
+  @override
+  State<_LinhaBarraHorizontal> createState() => _LinhaBarraHorizontalState();
+}
+
+class _LinhaBarraHorizontalState extends State<_LinhaBarraHorizontal> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cor = widget.item.cor ?? widget.corPadrao;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
+        decoration: BoxDecoration(
+          color: _hover ? Cores.primariaSuave.withValues(alpha: 0.45) : Colors.transparent,
+          borderRadius: BorderRadius.circular(Raio.p),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: widget.larguraRotulo,
+              child: Text(widget.item.rotulo, style: t.bodyMedium?.copyWith(fontWeight: _hover ? FontWeight.w600 : null)),
+            ),
+            const SizedBox(width: Espaco.m),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (_, c) => Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    BarraProgresso(valor: widget.item.valor, cor: cor, altura: 10),
+                    if (widget.linhaMeta != null)
+                      Positioned(
+                        left: c.maxWidth * widget.linhaMeta!.clamp(0, 1) - 1.5,
+                        top: -3,
+                        bottom: -3,
+                        child: Container(
+                          width: 3,
+                          decoration: BoxDecoration(
+                            color: Cores.texto.withValues(alpha: _hover ? .75 : .45),
+                            borderRadius: BorderRadius.circular(Raio.total),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: Espaco.m),
+            SizedBox(
+              width: 58,
+              child: Text(
+                widget.item.texto ?? '${(widget.item.valor * 100).round()}%',
+                textAlign: TextAlign.right,
+                style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

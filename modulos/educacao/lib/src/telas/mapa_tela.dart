@@ -91,6 +91,7 @@ class _MapaRedeTelaState extends ConsumerState<MapaRedeTela> {
                 raio: Raio.total,
                 child: SeletorCapsulaFluida<CamadaMapaRede>(
                   altura: 40,
+                  proporcional: true,
                   valorSelecionado: _camadaAtiva,
                   itens: [
                     for (final c in CamadaMapaRede.values)
@@ -125,13 +126,7 @@ class _MapaRedeTelaState extends ConsumerState<MapaRedeTela> {
                 interactionOptions: const InteractionOptions(flags: InteractiveFlag.all),
               ),
               children: [
-                TileLayer(
-                  urlTemplate: _estiloLimpo
-                      ? 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'
-                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'br.sp.gov.guararapes.portal',
-                  maxZoom: 19,
-                ),
+                construirCamadaMapaBase(estiloLimpo: _estiloLimpo),
                 if (_camadaAtiva == CamadaMapaRede.evasao)
                   CircleLayer(
                     circles: [

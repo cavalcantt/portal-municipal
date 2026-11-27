@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../tema/tokens.dart';
 import 'cartoes.dart';
+import 'movimento.dart';
 
 /// Etapa individual de [FunilConversao3D] (referência Pinterest Funil Glassmorphism).
 @immutable
@@ -49,55 +50,92 @@ class FunilConversao3D extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (i, etapa) in etapas.indexed) ...[
-            if (i > 0) const SizedBox(height: Espaco.p),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: (etapa.valor / topo).clamp(0.18, 1.0)),
-              duration: Duration(milliseconds: 550 + i * 110),
-              curve: Curves.easeOutCubic,
-              builder: (_, frac, _) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
+            if (i > 0) const SizedBox(height: Espaco.m),
+            Builder(
+              builder: (_) {
+                final fracAlvo = (etapa.valor / topo).clamp(0.16, 1.0);
+                final cabeDetalhe = fracAlvo >= 0.42;
+                return TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.16, end: fracAlvo),
+                  duration: Duration(milliseconds: 520 + i * 100),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, frac, _) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: Text(etapa.rotulo, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
-                      Text('${etapa.valor}', style: t.titleMedium?.copyWith(color: etapa.cor, fontWeight: FontWeight.w800)),
-                      const SizedBox(width: Espaco.p),
-                      Etiqueta('${((etapa.valor / topo) * 100).round()}%', cor: etapa.cor),
+                      Wrap(
+                        spacing: Espaco.p,
+                        runSpacing: Espaco.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(etapa.rotulo, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                          if (!cabeDetalhe && etapa.detalhe != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Cores.fundo,
+                                borderRadius: BorderRadius.circular(Raio.total),
+                                border: Border.all(color: Cores.borda),
+                              ),
+                              child: Text(etapa.detalhe!, style: t.bodySmall?.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+                            ),
+                          Text(
+                            '${etapa.valor}',
+                            style: t.titleMedium?.copyWith(
+                              color: etapa.cor,
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                          Etiqueta('${((etapa.valor / topo) * 100).round()}%', cor: etapa.cor),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        height: 30,
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: Cores.fundo,
+                          borderRadius: BorderRadius.circular(Raio.total),
+                          border: Border.all(color: Cores.borda),
+                        ),
+                        child: Center(
+                          child: FractionallySizedBox(
+                            widthFactor: frac,
+                            child: Container(
+                              height: 24,
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(Raio.total),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [Color.lerp(etapa.cor, Colors.white, 0.28)!, etapa.cor],
+                                ),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: etapa.cor.withValues(alpha: 0.24),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              alignment: Alignment.center,
+                              child: cabeDetalhe && etapa.detalhe != null
+                                  ? Text(
+                                      etapa.detalhe!,
+                                      maxLines: 1,
+                                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 5),
-                  Center(
-                    child: FractionallySizedBox(
-                      widthFactor: frac,
-                      child: Container(
-                        height: 22,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(Raio.total),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color.lerp(etapa.cor, Colors.white, 0.22)!, etapa.cor],
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: etapa.cor.withValues(alpha: 0.24),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: etapa.detalhe != null
-                            ? Text(
-                                etapa.detalhe!,
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
-                              )
-                            : null,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                );
+              },
             ),
           ],
         ],
@@ -115,7 +153,7 @@ class MedidorSemicirculo3D extends StatelessWidget {
     this.valorTexto,
     this.subtitulo,
     this.cor = Cores.primaria,
-    this.largura = 210,
+    this.largura = 230,
   });
 
   final double valor;
@@ -146,24 +184,25 @@ class MedidorSemicirculo3D extends StatelessWidget {
                   painter: _PintorSemicirculoBlocos(progresso: v, cor: cor),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        valorTexto ?? '${(v * 100).toStringAsFixed(1).replaceAll('.', ',')}%',
-                        style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: Cores.texto),
-                      ),
-                      Text(rotulo, style: t.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
-                    ],
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    valorTexto ?? '${(v * 100).toStringAsFixed(1).replaceAll('.', ',')}%',
+                    style: t.headlineSmall?.copyWith(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      color: Cores.texto,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ],
             ),
           ),
         ),
+        const SizedBox(height: Espaco.p),
+        Text(rotulo, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: Cores.textoSuave), textAlign: TextAlign.center),
         if (subtitulo != null) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(subtitulo!, style: t.bodySmall, textAlign: TextAlign.center),
         ],
       ],
@@ -178,9 +217,9 @@ class _PintorSemicirculoBlocos extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const blocos = 18;
+    const blocos = 22;
     final ativos = (progresso * blocos).round();
-    final centro = Offset(size.width / 2, size.height - 6);
+    final centro = Offset(size.width / 2, size.height - 8);
     final raioInterno = size.width * 0.34;
     final raioExterno = size.width * 0.47;
 
@@ -190,12 +229,24 @@ class _PintorSemicirculoBlocos extends CustomPainter {
       final p2 = Offset(centro.dx + math.cos(angulo) * raioExterno, centro.dy + math.sin(angulo) * raioExterno);
       final ligado = i < ativos;
 
+      if (ligado) {
+        canvas.drawLine(
+          p1,
+          p2,
+          Paint()
+            ..color = cor.withValues(alpha: 0.25)
+            ..strokeWidth = 10
+            ..strokeCap = StrokeCap.round
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+        );
+      }
+
       canvas.drawLine(
         p1,
         p2,
         Paint()
-          ..color = ligado ? Color.lerp(cor, Colors.white, (1 - i / blocos) * 0.25)! : Cores.borda
-          ..strokeWidth = 7.5
+          ..color = ligado ? Color.lerp(cor, Colors.white, (1 - i / blocos) * 0.28)! : Cores.borda
+          ..strokeWidth = 7
           ..strokeCap = StrokeCap.round,
       );
     }
@@ -223,54 +274,88 @@ class ItemAtalhoRapido {
   final VoidCallback onTap;
 }
 
-/// Fileira responsiva de atalhos visuais rápidos com elevação ao passar o mouse.
+/// Grade responsiva 3x2 / 2x3 de atalhos rápidos com inclinação 3D e ícone lustroso.
 class FaixaAtalhosRapidos extends StatelessWidget {
   const FaixaAtalhosRapidos({super.key, required this.itens});
   final List<ItemAtalhoRapido> itens;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Wrap(
-      spacing: Espaco.m,
-      runSpacing: Espaco.m,
-      children: [
-        for (final item in itens)
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 196, maxWidth: 224),
-            child: Superficie(
-              padding: const EdgeInsets.all(Espaco.m),
-              onTap: item.onTap,
-              child: Row(
+    if (itens.isEmpty) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        final colunas = w >= 820 ? 3 : (w >= 500 ? 2 : 1);
+        final linhas = <List<ItemAtalhoRapido>>[];
+        for (var i = 0; i < itens.length; i += colunas) {
+          linhas.add(itens.sublist(i, math.min(i + colunas, itens.length)));
+        }
+        return Column(
+          children: [
+            for (final (rIdx, linha) in linhas.indexed) ...[
+              if (rIdx > 0) const SizedBox(height: Espaco.m),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color.lerp(item.cor, Colors.white, 0.24)!, item.cor],
-                      ),
-                      borderRadius: BorderRadius.circular(Raio.m),
+                  for (var c = 0; c < colunas; c++) ...[
+                    if (c > 0) const SizedBox(width: Espaco.m),
+                    Expanded(
+                      child: c < linha.length ? _CartaoAtalho3D(item: linha[c]) : const SizedBox.shrink(),
                     ),
-                    child: Icon(item.icone, color: Colors.white, size: 20),
-                  ),
-                  const SizedBox(width: Espaco.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item.titulo, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-                        Text(item.subtitulo, style: t.bodySmall),
-                      ],
-                    ),
-                  ),
+                  ],
+                ],
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CartaoAtalho3D extends StatelessWidget {
+  const _CartaoAtalho3D({required this.item});
+  final ItemAtalhoRapido item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Cartao3DInterativo(
+      intensidade: 0.7,
+      child: Superficie(
+        padding: const EdgeInsets.all(Espaco.m + 2),
+        onTap: item.onTap,
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color.lerp(item.cor, Colors.white, 0.30)!, item.cor],
+                ),
+                borderRadius: BorderRadius.circular(Raio.m),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
+                boxShadow: Sombras.flutuante(item.cor),
+              ),
+              child: Icon(item.icone, color: Colors.white, size: 21),
+            ),
+            const SizedBox(width: Espaco.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.titulo, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(item.subtitulo, style: t.bodySmall),
                 ],
               ),
             ),
-          ),
-      ],
+            const Icon(Icons.arrow_forward_ios_rounded, size: 13, color: Cores.textoFraco),
+          ],
+        ),
+      ),
     );
   }
 }

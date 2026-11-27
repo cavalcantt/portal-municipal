@@ -12,7 +12,7 @@ class VidroFlutuante extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(Espaco.m),
     this.raio = Raio.g,
-    this.opacidade = 0.93,
+    this.opacidade = 0.90,
   });
 
   final Widget child;
@@ -31,13 +31,13 @@ class VidroFlutuante extends StatelessWidget {
       child: ClipRRect(
         borderRadius: borda,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
               color: Cores.superficie.withValues(alpha: opacidade),
               borderRadius: borda,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1.1),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.94), width: 1.2),
             ),
             child: child,
           ),
@@ -67,17 +67,23 @@ class BotaoHudMapa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final corTexto = ativo ? Colors.white : Cores.texto;
-    final corFundo = ativo ? Cores.primaria : Cores.superficie;
     return Tooltip(
       message: tooltip,
       child: Toque(
         onTap: aoClicar,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: corFundo,
+            gradient: ativo
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color.lerp(Cores.primaria, Colors.white, 0.22)!, Cores.primaria],
+                  )
+                : null,
+            color: ativo ? null : Cores.superficie.withValues(alpha: 0.94),
             borderRadius: BorderRadius.circular(rotulo == null ? Raio.m : Raio.total),
-            border: Border.all(color: ativo ? Cores.primaria : Cores.borda),
-            boxShadow: Sombras.media,
+            border: Border.all(color: ativo ? Cores.primaria : Colors.white.withValues(alpha: 0.9)),
+            boxShadow: ativo ? Sombras.flutuante(Cores.primaria) : Sombras.media,
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -251,8 +257,8 @@ class _MapaHudFlutuanteState extends State<MapaHudFlutuante> {
                   if (widget.aoAlternarEstilo != null)
                     BotaoHudMapa(
                       icone: widget.estiloLimpo ? Icons.layers_outlined : Icons.map_outlined,
-                      tooltip: widget.estiloLimpo ? 'Trocar para mapa de ruas detalhado' : 'Trocar para mapa limpo',
-                      rotulo: widget.estiloLimpo ? 'Mapa Clean' : 'Ruas OSM',
+                      tooltip: widget.estiloLimpo ? 'Trocar para ruas OSM coloridas' : 'Trocar para mapa Clean',
+                      rotulo: widget.estiloLimpo ? 'Clean' : 'OSM',
                       aoClicar: () {
                         widget.aoAlternarEstilo?.call();
                         _versao.value++;
@@ -287,8 +293,18 @@ class _MapaHudFlutuanteState extends State<MapaHudFlutuante> {
           Positioned(
             top: Espaco.m,
             left: mostraEsquerda ? widget.larguraPainelEsquerdo + Espaco.g : Espaco.m,
-            right: 290,
+            right: 272,
             child: Align(alignment: Alignment.topLeft, child: widget.painelTopo!),
+          )
+        else if (expandido && widget.tituloTelaCheia.isNotEmpty)
+          Positioned(
+            top: Espaco.m,
+            left: mostraEsquerda ? widget.larguraPainelEsquerdo + Espaco.g : Espaco.m,
+            child: VidroFlutuante(
+              padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.p),
+              raio: Raio.total,
+              child: Text(widget.tituloTelaCheia, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            ),
           ),
 
         // Painel lateral esquerdo recolhível POR CIMA do mapa (referência Tracking Loads / Floware).

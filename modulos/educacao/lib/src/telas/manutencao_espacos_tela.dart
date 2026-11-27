@@ -158,13 +158,7 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
                 initialZoom: expandido ? 14.8 : 14.3,
               ),
               children: [
-                TileLayer(
-                  urlTemplate: _estiloLimpo
-                      ? 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'
-                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'br.sp.gov.guararapes.portal',
-                  maxZoom: 19,
-                ),
+                construirCamadaMapaBase(estiloLimpo: _estiloLimpo),
                 MarkerLayer(
                   markers: [
                     for (final c in chamados)

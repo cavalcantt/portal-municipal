@@ -97,12 +97,7 @@ class _Emblema3DState extends State<Emblema3D> with SingleTickerProviderStateMix
 }
 
 class _EmblemaVetorial3D extends StatelessWidget {
-  const _EmblemaVetorial3D({
-    required this.icone,
-    required this.cor,
-    required this.tamanho,
-  });
-
+  const _EmblemaVetorial3D({required this.icone, required this.cor, required this.tamanho});
   final IconData icone;
   final Color cor;
   final double tamanho;
@@ -123,13 +118,7 @@ class _EmblemaVetorial3D extends StatelessWidget {
               height: tamanho * 0.14,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Raio.total),
-                boxShadow: [
-                  BoxShadow(
-                    color: cor.withValues(alpha: 0.35),
-                    blurRadius: tamanho * 0.2,
-                    spreadRadius: 1,
-                  ),
-                ],
+                boxShadow: [BoxShadow(color: cor.withValues(alpha: 0.35), blurRadius: tamanho * 0.2, spreadRadius: 1)],
               ),
             ),
           ),
@@ -143,13 +132,7 @@ class _EmblemaVetorial3D extends StatelessWidget {
               icone,
               size: tamanho * 0.42,
               color: Colors.white,
-              shadows: [
-                Shadow(
-                  color: Colors.black.withValues(alpha: 0.22),
-                  offset: const Offset(0, 2),
-                  blurRadius: 4,
-                ),
-              ],
+              shadows: [Shadow(color: Colors.black.withValues(alpha: 0.22), offset: const Offset(0, 2), blurRadius: 4)],
             ),
           ),
         ],
@@ -159,31 +142,23 @@ class _EmblemaVetorial3D extends StatelessWidget {
 }
 
 class _PintorCuboClay3D extends CustomPainter {
-  const _PintorCuboClay3D({
-    required this.clara,
-    required this.principal,
-    required this.escura,
-  });
-
-  final Color clara;
-  final Color principal;
-  final Color escura;
+  const _PintorCuboClay3D({required this.clara, required this.principal, required this.escura});
+  final Color clara, principal, escura;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(size.width * 0.28));
-
-    final paint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [clara, principal, escura],
-        stops: const [0.0, 0.55, 1.0],
-      ).createShader(rect);
-    canvas.drawRRect(rrect, paint);
-
-    // Brilho especular superior (efeito clay / vidro fosco)
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [clara, principal, escura],
+          stops: const [0.0, 0.55, 1.0],
+        ).createShader(rect),
+    );
     final glossRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(size.width * 0.14, size.height * 0.08, size.width * 0.72, size.height * 0.34),
       Radius.circular(size.width * 0.2),
@@ -241,11 +216,7 @@ class Medidor3D extends StatelessWidget {
               child: Center(
                 child: Text(
                   textoCentro ?? '${(v * 100).round()}%',
-                  style: t.titleLarge?.copyWith(
-                    fontSize: (tamanho * 0.21).clamp(11.0, 22.0),
-                    fontWeight: FontWeight.w800,
-                    color: Cores.texto,
-                  ),
+                  style: t.titleLarge?.copyWith(fontSize: (tamanho * 0.21).clamp(11.0, 22.0), fontWeight: FontWeight.w800, color: Cores.texto),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -256,8 +227,7 @@ class Medidor3D extends StatelessWidget {
           const SizedBox(height: Espaco.p),
           Text(rotulo, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600), textAlign: TextAlign.center),
         ],
-        if (subtitulo != null)
-          Text(subtitulo!, style: t.bodySmall, textAlign: TextAlign.center),
+        if (subtitulo != null) Text(subtitulo!, style: t.bodySmall, textAlign: TextAlign.center),
       ],
     );
   }
@@ -265,7 +235,6 @@ class Medidor3D extends StatelessWidget {
 
 class _PintorMedidor3D extends CustomPainter {
   const _PintorMedidor3D({required this.progresso, required this.cor});
-
   final double progresso;
   final Color cor;
 
@@ -276,31 +245,11 @@ class _PintorMedidor3D extends CustomPainter {
     final raio = (size.width - stroke) / 2;
     final rect = Rect.fromCircle(center: centro, radius: raio);
 
-    // Miolo elevado suave
-    canvas.drawCircle(
-      centro,
-      raio - stroke * 0.65,
-      Paint()
-        ..color = Colors.white
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1),
-    );
-
-    // Trilha rebaixada
-    canvas.drawArc(
-      rect,
-      0,
-      math.pi * 2,
-      false,
-      Paint()
-        ..color = cor.withValues(alpha: 0.12)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke,
-    );
-
+    canvas.drawCircle(centro, raio - stroke * 0.65, Paint()..color = Colors.white..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1));
+    canvas.drawArc(rect, 0, math.pi * 2, false, Paint()..color = cor.withValues(alpha: 0.12)..style = PaintingStyle.stroke..strokeWidth = stroke);
     if (progresso <= 0) return;
-    final sweep = math.pi * 2 * progresso;
 
-    // Sombra suave do arco 3D
+    final sweep = math.pi * 2 * progresso;
     canvas.drawArc(
       rect.shift(const Offset(0, 2)),
       -math.pi / 2,
@@ -313,8 +262,6 @@ class _PintorMedidor3D extends CustomPainter {
         ..strokeWidth = stroke
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
     );
-
-    // Arco volumétrico principal
     final clara = Color.lerp(cor, Colors.white, 0.25)!;
     canvas.drawArc(
       rect,
@@ -322,12 +269,7 @@ class _PintorMedidor3D extends CustomPainter {
       sweep,
       false,
       Paint()
-        ..shader = SweepGradient(
-          startAngle: -math.pi / 2,
-          endAngle: math.pi * 1.5,
-          colors: [clara, cor, cor],
-          stops: const [0.0, 0.5, 1.0],
-        ).createShader(rect)
+        ..shader = SweepGradient(startAngle: -math.pi / 2, endAngle: math.pi * 1.5, colors: [clara, cor, cor], stops: const [0.0, 0.5, 1.0]).createShader(rect)
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = stroke,
@@ -338,7 +280,7 @@ class _PintorMedidor3D extends CustomPainter {
   bool shouldRepaint(_PintorMedidor3D old) => old.progresso != progresso || old.cor != cor;
 }
 
-/// Cartão de destaque 3D com ambiente luminoso sutil e emblema tridimensional.
+/// Cartão de destaque 3D com pedestal luminoso, paralaxe ao cursor e selo vivo opcional.
 class CartaoDestaque3D extends StatelessWidget {
   const CartaoDestaque3D({
     super.key,
@@ -347,6 +289,7 @@ class CartaoDestaque3D extends StatelessWidget {
     required this.emblema,
     this.metrica,
     this.variacao,
+    this.seloVivo,
     this.cor = Cores.primaria,
     this.acao,
   });
@@ -356,54 +299,106 @@ class CartaoDestaque3D extends StatelessWidget {
   final Widget emblema;
   final String? metrica;
   final String? variacao;
+  final String? seloVivo;
   final Color cor;
   final Widget? acao;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final topoLuminoso = Color.lerp(Cores.superficie, cor, 0.07)!;
+    final topoLuminoso = Color.lerp(Cores.superficie, cor, 0.09)!;
+    final meio = Color.lerp(Cores.superficie, cor, 0.025)!;
     return Entrada(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Raio.g),
-          boxShadow: Sombras.leve,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [topoLuminoso, Cores.superficie],
-            stops: const [0.0, 0.6],
+      child: Cartao3DInterativo(
+        intensidade: 0.65,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Raio.g),
+            border: Border.all(color: Color.lerp(Cores.borda, cor, 0.25)!),
+            boxShadow: Sombras.media,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [topoLuminoso, meio, Cores.superficie],
+              stops: const [0.0, 0.45, 1.0],
+            ),
           ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(Espaco.g + 2),
-          child: Row(
-            children: [
-              emblema,
-              const SizedBox(width: Espaco.g),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(titulo, style: t.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(subtitulo, style: t.bodySmall),
-                    if (metrica != null) ...[
-                      const SizedBox(height: Espaco.p),
-                      Wrap(
-                        spacing: Espaco.p,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(metrica!, style: t.titleLarge?.copyWith(color: cor, fontWeight: FontWeight.w800)),
-                          if (variacao != null) Etiqueta(variacao!, cor: cor),
-                        ],
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Raio.g),
+            child: Stack(
+              children: [
+                Positioned(
+                  right: -32,
+                  top: -36,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 150,
+                      height: 150,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(colors: [cor.withValues(alpha: 0.12), Colors.transparent]),
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
-              ),
-              if (acao != null) ...[const SizedBox(width: Espaco.m), acao!],
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(Espaco.g + 4),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(Espaco.p + 2),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(Raio.g),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Colors.white, Color.lerp(Cores.superficie, cor, 0.08)!],
+                          ),
+                          border: Border.all(color: Colors.white, width: 1.5),
+                          boxShadow: Sombras.leve,
+                        ),
+                        child: emblema,
+                      ),
+                      const SizedBox(width: Espaco.g + 2),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (seloVivo != null) ...[
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Pulso(cor: Cores.sucesso, tamanho: 6),
+                                  const SizedBox(width: 4),
+                                  Flexible(child: Text(seloVivo!, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: cor))),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                            ],
+                            Text(titulo, style: t.titleLarge),
+                            const SizedBox(height: 4),
+                            Text(subtitulo, style: t.bodySmall),
+                            if (metrica != null) ...[
+                              const SizedBox(height: Espaco.p),
+                              Wrap(
+                                spacing: Espaco.p,
+                                runSpacing: Espaco.xs,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(metrica!, style: t.titleLarge?.copyWith(color: cor, fontWeight: FontWeight.w800)),
+                                  if (variacao != null) Etiqueta(variacao!, cor: cor),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      if (acao != null) ...[const SizedBox(width: Espaco.m), acao!],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

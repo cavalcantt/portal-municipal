@@ -234,13 +234,7 @@ class _TransporteEscolarTelaState extends ConsumerState<TransporteEscolarTela> {
               initialZoom: expandido ? 14.5 : 14.0,
             ),
             children: [
-              TileLayer(
-                urlTemplate: _estiloLimpo
-                    ? 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'
-                    : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'br.sp.gov.guararapes.portal',
-                maxZoom: 19,
-              ),
+              construirCamadaMapaBase(estiloLimpo: _estiloLimpo),
               PolylineLayer(
                 polylines: [
                   Polyline(points: [for (final p in rotaAtiva.paradas) p.coordenada], strokeWidth: 4.5, color: Cores.primaria),

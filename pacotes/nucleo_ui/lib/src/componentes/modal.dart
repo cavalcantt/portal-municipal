@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../tema/tokens.dart';
@@ -17,16 +19,21 @@ Future<T?> mostrarModal<T>(
     barrierDismissible: true,
     barrierLabel: 'Fechar',
     barrierColor: const Color(0x661B1F36),
-    transitionDuration: const Duration(milliseconds: 260),
+    transitionDuration: const Duration(milliseconds: 240),
     pageBuilder: (context, _, _) => _ModalPadrao(titulo: titulo, subtitulo: subtitulo, conteudo: conteudo, acoes: acoes),
     transitionBuilder: (context, a, _, filho) {
       final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
-      return FadeTransition(
+      final bloco = FadeTransition(
         opacity: c,
         child: SlideTransition(
           position: Tween(begin: const Offset(0, .04), end: Offset.zero).animate(c),
-          child: ScaleTransition(scale: Tween(begin: .98, end: 1.0).animate(c), child: filho),
+          child: ScaleTransition(scale: Tween(begin: .97, end: 1.0).animate(c), child: filho),
         ),
+      );
+      if (a.value <= 0.05) return bloco;
+      return BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 6 * a.value, sigmaY: 6 * a.value),
+        child: bloco,
       );
     },
   );
@@ -52,10 +59,15 @@ class _ModalPadrao extends StatelessWidget {
     return Center(
       child: Material(
         color: Cores.superficie,
-        borderRadius: celular ? BorderRadius.zero : BorderRadius.circular(Raio.g + 4),
+        shape: celular
+            ? null
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Raio.xg),
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
+              ),
         clipBehavior: Clip.antiAlias,
-        elevation: 12,
-        shadowColor: const Color(0x401B1F36),
+        elevation: 16,
+        shadowColor: const Color(0x3D0F172A),
         child: SizedBox(
           width: largura.toDouble(),
           height: altura,

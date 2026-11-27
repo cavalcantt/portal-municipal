@@ -35,17 +35,22 @@ class MarcadorEscolaMapa extends StatelessWidget {
       _ => '${ponto.totalAlunos}',
     };
 
-    return Material(
-      color: Colors.transparent,
-      elevation: ativa ? 8 : 4,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: ativa ? cor : const Color(0xFFCBD5E1), width: ativa ? 2 : 1),
-        ),
+    return AnimatedScale(
+      scale: ativa ? 1.07 : 1.0,
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      child: Material(
+        color: Colors.transparent,
+        elevation: 0,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          decoration: BoxDecoration(
+            color: ativa ? Color.lerp(Colors.white, cor, 0.08) : Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: ativa ? cor : Cores.borda, width: ativa ? 2 : 1.2),
+            boxShadow: ativa ? Sombras.flutuante(cor) : Sombras.media,
+          ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -73,6 +78,7 @@ class MarcadorEscolaMapa extends StatelessWidget {
               child: Text(infoBadge, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 10)),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -339,4 +345,23 @@ class ControladorMapaDuplo {
     _telaCheia?.dispose();
     _telaCheia = null;
   }
+}
+
+/// Camada base sem necessidade de chave de API (OpenStreetMap natural ou suavizado Apple Maps).
+Widget construirCamadaMapaBase({required bool estiloLimpo}) {
+  final camada = TileLayer(
+    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    userAgentPackageName: 'br.sp.gov.guararapes.portal',
+    maxZoom: 19,
+  );
+  if (!estiloLimpo) return camada;
+  return ColorFiltered(
+    colorFilter: const ColorFilter.matrix(<double>[
+      0.42, 0.45, 0.13, 0, 38,
+      0.40, 0.48, 0.12, 0, 42,
+      0.35, 0.42, 0.25, 0, 56,
+      0,    0,    0,    1, 0,
+    ]),
+    child: camada,
+  );
 }

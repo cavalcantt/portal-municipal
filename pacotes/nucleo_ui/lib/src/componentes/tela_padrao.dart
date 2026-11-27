@@ -26,34 +26,36 @@ class TelaPadrao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EscopoAjuda(
-      child: Builder(
-        builder: (context) {
-          final largura = MediaQuery.sizeOf(context).width;
-          final margem = largura < Quebra.celular ? Espaco.g : Espaco.xg;
-          return ListView(
-            padding: EdgeInsets.fromLTRB(margem, Espaco.gg, margem, Espaco.xg * 2),
-            children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1320),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Entrada(child: _Cabecalho(titulo: titulo, subtitulo: subtitulo, acoes: acoes, passos: passos)),
-                      const SizedBox(height: Espaco.gg),
-                      // cada bloco entra um pouco depois do anterior
-                      for (final (i, f) in filhos.indexed) ...[
-                        if (i > 0) const SizedBox(height: Espaco.g),
-                        Entrada(atraso: Duration(milliseconds: 60 * (i < 8 ? i + 1 : 8)), child: f),
+    return FundoAmbiente(
+      child: EscopoAjuda(
+        child: Builder(
+          builder: (context) {
+            final largura = MediaQuery.sizeOf(context).width;
+            final margem = largura < Quebra.celular ? Espaco.g : Espaco.xg;
+            return ListView(
+              padding: EdgeInsets.fromLTRB(margem, Espaco.gg, margem, Espaco.xg * 2),
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1320),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Entrada(child: _Cabecalho(titulo: titulo, subtitulo: subtitulo, acoes: acoes, passos: passos)),
+                        const SizedBox(height: Espaco.g),
+                        // cada bloco entra suavemente sem deixar a tela vazia na abertura
+                        for (final (i, f) in filhos.indexed) ...[
+                          if (i > 0) const SizedBox(height: Espaco.m + 2),
+                          Entrada(atraso: Duration(milliseconds: 25 * (i < 5 ? i + 1 : 5)), child: f),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

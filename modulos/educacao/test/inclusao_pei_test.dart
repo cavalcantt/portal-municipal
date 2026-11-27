@@ -24,6 +24,8 @@ void main() {
     expect(find.text('Comunicação e Fala'), findsOneWidget);
     expect(find.text('Currículo Adaptado'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Currículo Adaptado'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Currículo Adaptado'));
     await tester.pumpAndSettle();
     expect(find.text('Adaptações Curriculares Ativas'), findsOneWidget);

@@ -10,9 +10,10 @@ ThemeData temaPlataforma({Color primaria = Cores.primaria}) {
     surface: Cores.superficie,
   );
   const textos = TextTheme(
-    headlineSmall: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Cores.texto, letterSpacing: -.3),
-    titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Cores.texto),
-    titleMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Cores.texto),
+    headlineSmall: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Cores.texto, letterSpacing: -.6, height: 1.2),
+    titleLarge: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Cores.texto, letterSpacing: -.3),
+    titleMedium: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: Cores.texto, letterSpacing: -.15),
+    titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Cores.texto),
     bodyLarge: TextStyle(fontSize: 15, color: Cores.texto, height: 1.45),
     bodyMedium: TextStyle(fontSize: 14, color: Cores.texto, height: 1.45),
     bodySmall: TextStyle(fontSize: 12.5, color: Cores.textoSuave, height: 1.4),
@@ -41,19 +42,26 @@ ThemeData temaPlataforma({Color primaria = Cores.primaria}) {
     ),
     // todo botão tem a mesma altura, a mesma largura mínima e o mesmo raio
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(Medidas.botaoLarguraMinima, Medidas.botao),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
+      style: ButtonStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(Medidas.botaoLarguraMinima, Medidas.botao)),
+        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
+        textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m))),
+        shadowColor: WidgetStatePropertyAll(primaria.withValues(alpha: 0.32)),
+        elevation: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return 0;
+          if (states.contains(WidgetState.hovered)) return 5;
+          return 2;
+        }),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(Medidas.botaoLarguraMinima, Medidas.botao),
         padding: const EdgeInsets.symmetric(horizontal: 20),
+        backgroundColor: Cores.superficie,
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        side: const BorderSide(color: Cores.bordaForte),
+        side: const BorderSide(color: Cores.borda),
         foregroundColor: Cores.texto,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
       ),
