@@ -71,6 +71,7 @@ class BarraFiltros extends StatefulWidget {
     this.aoMudarOrdenacao,
     this.aoExportarExcel,
     this.aoExportarPdf,
+    this.direita,
   }) : assert(rapidos.length <= 4, 'No máximo 4 filtros rápidos: o resto vai no multifiltro');
 
   final ValueChanged<String> aoBuscar;
@@ -98,6 +99,9 @@ class BarraFiltros extends StatefulWidget {
   /// Callbacks para exportação de dados.
   final VoidCallback? aoExportarExcel;
   final VoidCallback? aoExportarPdf;
+
+  /// Peça no canto direito da barra (ex.: o seletor Cartões / Grade).
+  final Widget? direita;
 
   @override
   State<BarraFiltros> createState() => _BarraFiltrosState();
@@ -163,38 +167,32 @@ class _BarraFiltrosState extends State<BarraFiltros> {
           children: [
             Superficie(
               padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.p),
-              child: Wrap(
-                spacing: Espaco.m,
-                runSpacing: Espaco.m,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              child: Row(
                 children: [
-                  ConstrainedBox(constraints: const BoxConstraints(minWidth: 280, maxWidth: 460), child: busca),
-                  if (widget.periodo != null && widget.aoMudarPeriodo != null)
-                    BotaoFiltro(
-                      icone: Icons.calendar_month_outlined,
-                      rotulo: widget.periodo!.rotulo,
-                      onTap: () => _escolherPeriodo(context),
+                  Expanded(
+                    child: Wrap(
+                      spacing: Espaco.m,
+                      runSpacing: Espaco.m,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        ConstrainedBox(constraints: const BoxConstraints(minWidth: 280, maxWidth: 460), child: busca),
+                        if (widget.periodo != null && widget.aoMudarPeriodo != null)
+                          BotaoFiltro(icone: Icons.calendar_month_outlined, rotulo: widget.periodo!.rotulo, onTap: () => _escolherPeriodo(context)),
+                        if (widget.grupos.isNotEmpty)
+                          BotaoFiltro(icone: Icons.tune_rounded, rotulo: _marcados == 0 ? 'Filtros' : 'Filtros ($_marcados)', ativo: _marcados > 0, onTap: () => _abrirMultifiltro(context)),
+                        if (widget.opcoesOrdenacao.isNotEmpty)
+                          BotaoFiltro(
+                            icone: Icons.sort_rounded,
+                            rotulo: widget.ordenacaoAtual == null ? 'Ordenar' : 'Ordem: ${widget.ordenacaoAtual}',
+                            ativo: widget.ordenacaoAtual != null,
+                            onTap: () => _escolherOrdenacao(context),
+                          ),
+                        if (widget.aoExportarExcel != null || widget.aoExportarPdf != null)
+                          BotaoFiltro(icone: Icons.file_download_outlined, rotulo: 'Exportar', onTap: () => _mostrarMenuExportar(context)),
+                      ],
                     ),
-                  if (widget.grupos.isNotEmpty)
-                    BotaoFiltro(
-                      icone: Icons.tune_rounded,
-                      rotulo: _marcados == 0 ? 'Filtros' : 'Filtros ($_marcados)',
-                      ativo: _marcados > 0,
-                      onTap: () => _abrirMultifiltro(context),
-                    ),
-                  if (widget.opcoesOrdenacao.isNotEmpty)
-                    BotaoFiltro(
-                      icone: Icons.sort_rounded,
-                      rotulo: widget.ordenacaoAtual == null ? 'Ordenar' : 'Ordem: ${widget.ordenacaoAtual}',
-                      ativo: widget.ordenacaoAtual != null,
-                      onTap: () => _escolherOrdenacao(context),
-                    ),
-                  if (widget.aoExportarExcel != null || widget.aoExportarPdf != null)
-                    BotaoFiltro(
-                      icone: Icons.file_download_outlined,
-                      rotulo: 'Exportar',
-                      onTap: () => _mostrarMenuExportar(context),
-                    ),
+                  ),
+                  if (widget.direita != null) ...[const SizedBox(width: Espaco.m), widget.direita!],
                 ],
               ),
             ),
@@ -226,7 +224,9 @@ class _BarraFiltrosState extends State<BarraFiltros> {
   }
 
   Future<void> _abrirMultifiltro(BuildContext context) async {
-    final selecao = {for (final e in widget.selecionados.entries) e.key: {...e.value}};
+    final selecao = {
+      for (final e in widget.selecionados.entries) e.key: {...e.value},
+    };
     var periodo = widget.periodo;
     await mostrarModal<void>(
       context,
@@ -249,12 +249,7 @@ class _BarraFiltrosState extends State<BarraFiltros> {
               const SizedBox(height: Espaco.g),
             ],
             for (final g in widget.grupos) ...[
-              CampoMultiSelecao(
-                rotulo: g.titulo,
-                opcoes: g.opcoes,
-                selecionadas: selecao[g.titulo] ?? <String>{},
-                aoMudar: (s) => atualizar(() => selecao[g.titulo] = s),
-              ),
+              CampoMultiSelecao(rotulo: g.titulo, opcoes: g.opcoes, selecionadas: selecao[g.titulo] ?? <String>{}, aoMudar: (s) => atualizar(() => selecao[g.titulo] = s)),
               const SizedBox(height: Espaco.g),
             ],
           ],
@@ -291,9 +286,7 @@ class _BarraFiltrosState extends State<BarraFiltros> {
           for (final opc in widget.opcoesOrdenacao)
             ListTile(
               title: Text(opc),
-              trailing: widget.ordenacaoAtual == opc
-                  ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary)
-                  : null,
+              trailing: widget.ordenacaoAtual == opc ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary) : null,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
               onTap: () {
                 widget.aoMudarOrdenacao?.call(opc);
@@ -359,10 +352,7 @@ class BotaoFiltro extends StatelessWidget {
     // a cor e a sombra ficam POR FORA do Material (por dentro escurecem o botão)
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
-      decoration: BoxDecoration(
-        color: ativo ? cor : cor.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(Raio.m),
-      ),
+      decoration: BoxDecoration(color: ativo ? cor : cor.withValues(alpha: .08), borderRadius: BorderRadius.circular(Raio.m)),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -377,7 +367,10 @@ class BotaoFiltro extends StatelessWidget {
                 children: [
                   Icon(icone, size: 18, color: frente),
                   const SizedBox(width: Espaco.p),
-                  Text(rotulo, style: TextStyle(fontWeight: FontWeight.w600, color: frente)),
+                  Text(
+                    rotulo,
+                    style: TextStyle(fontWeight: FontWeight.w600, color: frente),
+                  ),
                   const SizedBox(width: Espaco.xs),
                   Icon(Icons.expand_more_rounded, size: 18, color: frente),
                 ],
@@ -402,13 +395,7 @@ class _Pilula extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedContainer(
     duration: const Duration(milliseconds: 180),
     decoration: BoxDecoration(
-      gradient: ativo
-          ? LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color.lerp(cor, Colors.white, 0.16)!, cor],
-            )
-          : null,
+      gradient: ativo ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(cor, Colors.white, 0.16)!, cor]) : null,
       color: ativo ? null : Cores.superficie,
       borderRadius: BorderRadius.circular(Raio.total),
       border: Border.all(color: ativo ? cor : Cores.borda),
@@ -421,7 +408,10 @@ class _Pilula extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          child: Text(rotulo, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ativo ? Colors.white : Cores.texto)),
+          child: Text(
+            rotulo,
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ativo ? Colors.white : Cores.texto),
+          ),
         ),
       ),
     ),

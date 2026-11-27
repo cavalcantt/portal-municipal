@@ -110,9 +110,7 @@ class TabelaGradeFuncional<T> extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Icon(
-              ordenada
-                  ? (direcao == DirecaoOrdenacaoGrade.crescente ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded)
-                  : Icons.unfold_more_rounded,
+              ordenada ? (direcao == DirecaoOrdenacaoGrade.crescente ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded) : Icons.unfold_more_rounded,
               size: 15,
               color: ordenada ? cor : Cores.textoFraco,
             ),
@@ -123,16 +121,16 @@ class TabelaGradeFuncional<T> extends StatelessWidget {
   }
 
   Widget _linhaFiltros() => Container(
-        color: Cores.fundo,
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            const SizedBox(width: 44, child: Icon(Icons.search_rounded, size: 16, color: Cores.textoFraco)),
-            for (final col in visiveis) _campoFiltro(col.chave, col.largura, col.ehNumerica ? 'Ex: >=80' : 'Palavra...'),
-            for (final calc in calculadas) _campoFiltro(calc.chave, 140, 'Ex: >10'),
-          ],
-        ),
-      );
+    color: Cores.fundo,
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(
+      children: [
+        const SizedBox(width: 44, child: Icon(Icons.search_rounded, size: 16, color: Cores.textoFraco)),
+        for (final col in visiveis) _campoFiltro(col.chave, col.largura, col.ehNumerica ? 'Ex: >=80' : 'Palavra...'),
+        for (final calc in calculadas) _campoFiltro(calc.chave, 140, 'Ex: >10'),
+      ],
+    ),
+  );
 
   Widget _campoFiltro(String chave, double largura, String dica) {
     final ctrl = ctrlPara(chave);
@@ -174,13 +172,11 @@ class TabelaGradeFuncional<T> extends StatelessWidget {
     final out = <Widget>[];
     for (final entry in grupos.entries) {
       final recolhido = gruposRecolhidos.contains(entry.key);
-      final agg = primeiraNum == null
-          ? null
-          : MotorGradeFuncional.calcularAgregacao([for (final i in entry.value) primeiraNum.numero?.call(i)]);
+      final agg = primeiraNum == null ? null : MotorGradeFuncional.calcularAgregacao([for (final i in entry.value) primeiraNum.numero?.call(i)]);
       final resumo = agg == null
           ? Formato.plural(entry.value.length, 'item', 'itens')
           : '${Formato.plural(entry.value.length, 'item', 'itens')} · Soma ${primeiraNum!.titulo}: '
-              '${MotorGradeFuncional.formatarAgregacao(TipoAgregacao.soma, agg, formatador: primeiraNum.formatarNumero)}';
+                '${MotorGradeFuncional.formatarAgregacao(TipoAgregacao.soma, agg, formatador: primeiraNum.formatarNumero)}';
 
       out.add(
         InkWell(
@@ -189,14 +185,22 @@ class TabelaGradeFuncional<T> extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: 9),
             decoration: BoxDecoration(
               color: Color.lerp(Cores.superficie, cor, 0.08),
-              border: const Border(top: BorderSide(color: Cores.borda), bottom: BorderSide(color: Cores.borda)),
+              border: const Border(
+                top: BorderSide(color: Cores.borda),
+                bottom: BorderSide(color: Cores.borda),
+              ),
             ),
             child: Row(
               children: [
                 Icon(recolhido ? Icons.chevron_right_rounded : Icons.expand_more_rounded, size: 18, color: cor),
                 const SizedBox(width: 6),
-                Expanded(child: Text('${grupoCol.titulo}: ${entry.key}', style: t.titleSmall?.copyWith(color: cor))),
-                Text(resumo, style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Cores.textoSuave)),
+                Expanded(
+                  child: Text('${grupoCol.titulo}: ${entry.key}', style: t.titleSmall?.copyWith(color: cor)),
+                ),
+                Text(
+                  resumo,
+                  style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Cores.textoSuave),
+                ),
               ],
             ),
           ),
@@ -223,7 +227,9 @@ class TabelaGradeFuncional<T> extends StatelessWidget {
         onTap: aoTocarItem == null ? null : () => aoTocarItem!(item),
         child: Container(
           constraints: BoxConstraints(minHeight: densidade.alturaLinha),
-          decoration: const BoxDecoration(border: Border(top: BorderSide(color: Cores.borda))),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Cores.borda)),
+          ),
           child: Row(
             children: [
               SizedBox(
@@ -240,9 +246,7 @@ class TabelaGradeFuncional<T> extends StatelessWidget {
                       : Text(
                           col.texto(item),
                           textAlign: col.ehNumerica ? TextAlign.right : TextAlign.left,
-                          style: col.ehNumerica
-                              ? t.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])
-                              : t.bodyMedium,
+                          style: col.ehNumerica ? t.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]) : t.bodyMedium,
                         ),
                 ),
               for (final calc in calculadas)
@@ -253,11 +257,7 @@ class TabelaGradeFuncional<T> extends StatelessWidget {
                   child: Text(
                     calc.formatar(calc.calcular(item, mapa)),
                     textAlign: TextAlign.right,
-                    style: t.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: cor,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                    style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: cor, fontFeatures: const [FontFeature.tabularFigures()]),
                   ),
                 ),
             ],
@@ -268,17 +268,13 @@ class TabelaGradeFuncional<T> extends StatelessWidget {
   }
 
   Widget _vazio() => Padding(
-        padding: const EdgeInsets.all(Espaco.g),
-        child: Column(
-          children: [
-            const EstadoVazio(
-              titulo: 'Nenhum registro na grade',
-              texto: 'Limpe os filtros por palavra ou importe novos registros em CSV.',
-              icone: Icons.filter_alt_off_rounded,
-            ),
-            const SizedBox(height: Espaco.m),
-            OutlinedButton(onPressed: aoLimparFiltros, child: const Text('Limpar filtros')),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.all(Espaco.g),
+    child: Column(
+      children: [
+        const EstadoVazio(titulo: 'Nenhum registro na grade', texto: 'Limpe os filtros por palavra ou importe novos registros em CSV.', icone: Icons.filter_alt_off_rounded),
+        const SizedBox(height: Espaco.m),
+        OutlinedButton(onPressed: aoLimparFiltros, child: const Text('Limpar filtros')),
+      ],
+    ),
+  );
 }

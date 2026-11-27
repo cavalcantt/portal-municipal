@@ -6,13 +6,7 @@ import 'movimento.dart';
 /// Superfície branca padrão (cartão) com borda sutil, sombra Soft UI e elevação
 /// suave ao passar o mouse quando clicável.
 class Superficie extends StatelessWidget {
-  const Superficie({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(Espaco.gg),
-    this.onTap,
-    this.raio = Raio.g,
-  });
+  const Superficie({super.key, required this.child, this.padding = const EdgeInsets.all(Espaco.gg), this.onTap, this.raio = Raio.g});
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
@@ -36,12 +30,7 @@ class Superficie extends StatelessWidget {
 }
 
 class _SuperficieInterativa extends StatefulWidget {
-  const _SuperficieInterativa({
-    required this.onTap,
-    required this.padding,
-    required this.raio,
-    required this.child,
-  });
+  const _SuperficieInterativa({required this.onTap, required this.padding, required this.raio, required this.child});
   final VoidCallback onTap;
   final EdgeInsetsGeometry padding;
   final double raio;
@@ -79,18 +68,7 @@ class _SuperficieInterativaState extends State<_SuperficieInterativa> {
 
 /// Número grande do painel com ícone 3D lustroso e resposta espacial opcional.
 class CartaoIndicador extends StatelessWidget {
-  const CartaoIndicador({
-    super.key,
-    required this.rotulo,
-    required this.valor,
-    required this.icone,
-    this.detalhe,
-    this.variacao,
-    this.variacaoPositiva = true,
-    this.emblema3d,
-    this.cor,
-    this.onTap,
-  });
+  const CartaoIndicador({super.key, required this.rotulo, required this.valor, required this.icone, this.detalhe, this.variacao, this.variacaoPositiva = true, this.emblema3d, this.cor, this.onTap});
 
   final String rotulo;
   final String valor;
@@ -114,15 +92,7 @@ class CartaoIndicador extends StatelessWidget {
         padding: EdgeInsets.zero,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.lerp(Cores.superficie, c, 0.055)!,
-                Cores.superficie,
-              ],
-              stops: const [0.0, 0.52],
-            ),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(Cores.superficie, c, 0.055)!, Cores.superficie], stops: const [0.0, 0.52]),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Espaco.g + 2, vertical: Espaco.m + 2),
@@ -134,11 +104,7 @@ class CartaoIndicador extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color.lerp(c, Colors.white, 0.34)!, c],
-                        ),
+                        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(c, Colors.white, 0.34)!, c]),
                         borderRadius: BorderRadius.circular(Raio.m),
                         border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1),
                         boxShadow: Sombras.flutuante(c),
@@ -159,19 +125,12 @@ class CartaoIndicador extends StatelessWidget {
                         children: [
                           Text(
                             valor,
-                            style: t.headlineSmall?.copyWith(
-                              fontSize: 27,
-                              fontWeight: FontWeight.w800,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
+                            style: t.headlineSmall?.copyWith(fontSize: 27, fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()]),
                           ),
                           if (variacao != null)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                              decoration: BoxDecoration(
-                                color: corVar.withValues(alpha: .12),
-                                borderRadius: BorderRadius.circular(Raio.total),
-                              ),
+                              decoration: BoxDecoration(color: corVar.withValues(alpha: .12), borderRadius: BorderRadius.circular(Raio.total)),
                               child: Text(
                                 variacao!,
                                 style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: corVar),
@@ -179,10 +138,7 @@ class CartaoIndicador extends StatelessWidget {
                             ),
                         ],
                       ),
-                      if (detalhe != null) ...[
-                        const SizedBox(height: 3),
-                        Text(detalhe!, style: t.bodySmall),
-                      ],
+                      if (detalhe != null) ...[const SizedBox(height: 3), Text(detalhe!, style: t.bodySmall)],
                     ],
                   ),
                 ),
@@ -254,7 +210,10 @@ class Etiqueta extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icone != null) ...[Icon(icone, size: 14, color: c), const SizedBox(width: 4)],
-          Text(texto, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c)),
+          Text(
+            texto,
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c),
+          ),
         ],
       ),
     );
@@ -311,13 +270,7 @@ class Aviso extends StatelessWidget {
 
 /// Quando uma lista não tem nada para mostrar.
 class EstadoVazio extends StatelessWidget {
-  const EstadoVazio({
-    super.key,
-    required this.titulo,
-    required this.texto,
-    this.icone = Icons.inbox_outlined,
-    this.ilustracao3d,
-  });
+  const EstadoVazio({super.key, required this.titulo, required this.texto, this.icone = Icons.inbox_outlined, this.ilustracao3d});
   final String titulo;
   final String texto;
   final IconData icone;

@@ -18,11 +18,7 @@ enum CorPasta3D {
 /// Widget visual de Pasta 3D estilizada em argila ("clay") com documentos saindo.
 /// Utiliza imagem renderizada 3D quando disponível ou pintor isométrico de alta fidelidade.
 class IconePasta3D extends StatelessWidget {
-  const IconePasta3D({
-    super.key,
-    this.tamanho = 56,
-    this.cor = CorPasta3D.amarela,
-  });
+  const IconePasta3D({super.key, this.tamanho = 56, this.cor = CorPasta3D.amarela});
 
   final double tamanho;
   final CorPasta3D cor;
@@ -54,11 +50,7 @@ class _PintorPasta3DIso extends CustomPainter {
     final h = size.height;
 
     // Sombra de contato suave
-    final sombra = Rect.fromCenter(
-      center: Offset(w * 0.5, h * 0.92),
-      width: w * 0.8,
-      height: h * 0.16,
-    );
+    final sombra = Rect.fromCenter(center: Offset(w * 0.5, h * 0.92), width: w * 0.8, height: h * 0.16);
     canvas.drawOval(
       sombra,
       Paint()
@@ -67,19 +59,8 @@ class _PintorPasta3DIso extends CustomPainter {
     );
 
     // Aba traseira da pasta (mais escura)
-    final abaTraseira = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.12, h * 0.22, w * 0.76, h * 0.62),
-      const Radius.circular(8),
-    );
-    canvas.drawRRect(
-      abaTraseira,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [cor.clara, cor.escura],
-        ).createShader(abaTraseira.outerRect),
-    );
+    final abaTraseira = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.12, h * 0.22, w * 0.76, h * 0.62), const Radius.circular(8));
+    canvas.drawRRect(abaTraseira, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [cor.clara, cor.escura]).createShader(abaTraseira.outerRect));
 
     // Orelha superior da pasta (tab)
     final tab = Path()
@@ -89,32 +70,20 @@ class _PintorPasta3DIso extends CustomPainter {
       ..lineTo(w * 0.42, h * 0.14)
       ..quadraticBezierTo(w * 0.48, h * 0.14, w * 0.52, h * 0.22)
       ..close();
-    canvas.drawPath(
-      tab,
-      Paint()..color = cor.escura,
-    );
+    canvas.drawPath(tab, Paint()..color = cor.escura);
 
     // Folhas de papel brancas dentro da pasta
-    final papel2 = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.20, h * 0.12, w * 0.60, h * 0.50),
-      const Radius.circular(5),
-    );
-    canvas.drawRRect(
-      papel2,
-      Paint()..color = const Color(0xFFF1F3F5),
-    );
+    final papel2 = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.20, h * 0.12, w * 0.60, h * 0.50), const Radius.circular(5));
+    canvas.drawRRect(papel2, Paint()..color = const Color(0xFFF1F3F5));
 
-    final papel1 = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.24, h * 0.08, w * 0.54, h * 0.52),
-      const Radius.circular(5),
-    );
-    canvas.drawRRect(
-      papel1,
-      Paint()..color = Colors.white,
-    );
+    final papel1 = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.24, h * 0.08, w * 0.54, h * 0.52), const Radius.circular(5));
+    canvas.drawRRect(papel1, Paint()..color = Colors.white);
 
     // Linhas simuladas de texto no documento frontal
-    final linhaPaint = Paint()..color = const Color(0xFFCED4DA)..strokeWidth = 2..strokeCap = StrokeCap.round;
+    final linhaPaint = Paint()
+      ..color = const Color(0xFFCED4DA)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
     canvas.drawLine(Offset(w * 0.30, h * 0.16), Offset(w * 0.68, h * 0.16), linhaPaint);
     canvas.drawLine(Offset(w * 0.30, h * 0.22), Offset(w * 0.62, h * 0.22), linhaPaint);
     canvas.drawLine(Offset(w * 0.30, h * 0.28), Offset(w * 0.54, h * 0.28), linhaPaint);
@@ -131,12 +100,7 @@ class _PintorPasta3DIso extends CustomPainter {
 
     canvas.drawPath(
       abaFrontal,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [cor.clara, cor.principal],
-        ).createShader(Rect.fromLTWH(w * 0.06, h * 0.36, w * 0.86, h * 0.52)),
+      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [cor.clara, cor.principal]).createShader(Rect.fromLTWH(w * 0.06, h * 0.36, w * 0.86, h * 0.52)),
     );
 
     // Brilho superior na borda da aba frontal
@@ -192,23 +156,11 @@ class CartaoPasta3D extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(Raio.m),
-            border: Border.all(
-              color: selecionada ? cor.principal : Cores.borda,
-              width: selecionada ? 2 : 1,
-            ),
+            border: Border.all(color: selecionada ? cor.principal : Cores.borda, width: selecionada ? 2 : 1),
             boxShadow: selecionada
                 ? [
-                    BoxShadow(
-                      color: cor.principal.withValues(alpha: 0.32),
-                      blurRadius: 14,
-                      offset: const Offset(0, 7),
-                      spreadRadius: 1,
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
+                    BoxShadow(color: cor.principal.withValues(alpha: 0.32), blurRadius: 14, offset: const Offset(0, 7), spreadRadius: 1),
+                    BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 4, offset: const Offset(0, 2)),
                   ]
                 : Sombras.leve,
           ),
@@ -232,36 +184,19 @@ class CartaoPasta3D extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: cor.principal,
                           shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: cor.principal.withValues(alpha: 0.4),
-                              blurRadius: 4,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
+                          boxShadow: [BoxShadow(color: cor.principal.withValues(alpha: 0.4), blurRadius: 4, offset: const Offset(0, 1))],
                         ),
-                        child: const Icon(
-                          Icons.check_rounded,
-                          color: Colors.white,
-                          size: 13,
-                        ),
+                        child: const Icon(Icons.check_rounded, color: Colors.white, size: 13),
                       ),
                     ),
                     const SizedBox(width: Espaco.xs),
                   ],
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                    decoration: BoxDecoration(
-                      color: selecionada ? cor.principal.withValues(alpha: 0.12) : Cores.fundo,
-                      borderRadius: BorderRadius.circular(Raio.p),
-                    ),
+                    decoration: BoxDecoration(color: selecionada ? cor.principal.withValues(alpha: 0.12) : Cores.fundo, borderRadius: BorderRadius.circular(Raio.p)),
                     child: Text(
                       etiquetaDestaque ?? '$quantidade doc${quantidade != 1 ? 's' : ''}',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: selecionada ? cor.escura : Cores.textoFraco,
-                      ),
+                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: selecionada ? cor.escura : Cores.textoFraco),
                     ),
                   ),
                 ],
@@ -269,18 +204,10 @@ class CartaoPasta3D extends StatelessWidget {
               const SizedBox(height: Espaco.xs),
               Text(
                 titulo,
-                style: t.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12.5,
-                  color: selecionada ? cor.escura : Cores.texto,
-                ),
+                style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700, fontSize: 12.5, color: selecionada ? cor.escura : Cores.texto),
                 maxLines: 1,
               ),
-              Text(
-                descricao,
-                style: t.bodySmall?.copyWith(color: Cores.textoFraco, fontSize: 10.5),
-                maxLines: 1,
-              ),
+              Text(descricao, style: t.bodySmall?.copyWith(color: Cores.textoFraco, fontSize: 10.5), maxLines: 1),
             ],
           ),
         ),

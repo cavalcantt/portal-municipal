@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tema/tokens.dart';
-import 'capsula_fluida.dart';
-import 'cartoes.dart';
+import 'acoes_lista.dart';
 import 'grade_funcional.dart';
 import 'grade_funcional_modelos.dart';
 import 'textos.dart';
@@ -25,6 +24,8 @@ class VisaoDados<T> extends StatefulWidget {
     this.calculadasIniciais = const [],
     this.rotuloContagem,
     this.dicaTopo,
+    this.filtros,
+    this.acoes = const [],
   });
 
   final String titulo;
@@ -41,6 +42,13 @@ class VisaoDados<T> extends StatefulWidget {
   final String? rotuloContagem;
   final String? dicaTopo;
 
+  /// Barra de filtros da lista. Recebe o seletor Cartões / Grade para pôr no
+  /// canto direito: `filtros: (seletor) => BarraFiltros(..., direita: seletor)`.
+  final Widget Function(Widget seletor)? filtros;
+
+  /// Botões de ação da lista (Novo, Entrada...), logo acima dos cartões.
+  final List<Widget> acoes;
+
   @override
   State<VisaoDados<T>> createState() => _VisaoDadosState<T>();
 }
@@ -56,58 +64,22 @@ class _VisaoDadosState<T> extends State<VisaoDados<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final cor = Theme.of(context).colorScheme.primary;
-    final contagem = widget.rotuloContagem ?? Formato.plural(widget.itens.length, 'registro');
+    final r = widget.rotuloContagem;
+    final contagem = r == null ? Formato.plural(widget.itens.length, 'registro') : (RegExp(r'\d').hasMatch(r) ? r : '${Formato.inteiro(widget.itens.length)} $r');
+    final seletor = SeletorVisao(modo: _modo, aoMudar: (m) => setState(() => _modo = m));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: Espaco.m,
-          runSpacing: Espaco.p,
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Wrap(
-              spacing: Espaco.p,
-              runSpacing: Espaco.p,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Etiqueta(contagem, cor: cor, icone: Icons.list_alt_rounded),
-                if (widget.dicaTopo != null)
-                  Text(widget.dicaTopo!, style: t.bodySmall),
-              ],
-            ),
-            SeletorCapsulaFluida<ModoVisaoDados>(
-              altura: 38,
-              valorSelecionado: _modo,
-              aoMudar: (m) => setState(() => _modo = m),
-              itens: [
-                ItemCapsula(
-                  valor: ModoVisaoDados.cartoes,
-                  rotulo: ModoVisaoDados.cartoes.rotulo,
-                  icone: ModoVisaoDados.cartoes.icone,
-                ),
-                ItemCapsula(
-                  valor: ModoVisaoDados.grade,
-                  rotulo: ModoVisaoDados.grade.rotulo,
-                  icone: ModoVisaoDados.grade.icone,
-                ),
-              ],
-            ),
-          ],
-        ),
+        if (widget.filtros != null) ...[widget.filtros!(seletor), const SizedBox(height: Espaco.m)],
+        BarraAcoesLista(contagem: contagem, dica: widget.dicaTopo, acoes: [...widget.acoes, if (widget.filtros == null) seletor]),
         const SizedBox(height: Espaco.m),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 240),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
           child: _modo == ModoVisaoDados.cartoes
-              ? KeyedSubtree(
-                  key: const ValueKey('visao_cartoes'),
-                  child: widget.construtorCartoes(context, widget.itens),
-                )
+              ? KeyedSubtree(key: const ValueKey('visao_cartoes'), child: widget.construtorCartoes(context, widget.itens))
               : KeyedSubtree(
                   key: const ValueKey('visao_grade'),
                   child: GradeFuncional<T>(

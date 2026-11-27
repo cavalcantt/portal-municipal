@@ -7,13 +7,7 @@ import 'movimento.dart';
 
 /// Painel translúcido estilo vidro fosco (*glassmorphism*) para flutuar sobre mapas.
 class VidroFlutuante extends StatelessWidget {
-  const VidroFlutuante({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(Espaco.m),
-    this.raio = Raio.g,
-    this.opacidade = 0.90,
-  });
+  const VidroFlutuante({super.key, required this.child, this.padding = const EdgeInsets.all(Espaco.m), this.raio = Raio.g, this.opacidade = 0.90});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -24,10 +18,7 @@ class VidroFlutuante extends StatelessWidget {
   Widget build(BuildContext context) {
     final borda = BorderRadius.circular(raio);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: borda,
-        boxShadow: Sombras.media,
-      ),
+      decoration: BoxDecoration(borderRadius: borda, boxShadow: Sombras.media),
       child: ClipRRect(
         borderRadius: borda,
         child: BackdropFilter(
@@ -49,14 +40,7 @@ class VidroFlutuante extends StatelessWidget {
 
 /// Botão flutuante compacto com efeito tátil para controles sobre o mapa.
 class BotaoHudMapa extends StatelessWidget {
-  const BotaoHudMapa({
-    super.key,
-    required this.icone,
-    required this.tooltip,
-    required this.aoClicar,
-    this.rotulo,
-    this.ativo = false,
-  });
+  const BotaoHudMapa({super.key, required this.icone, required this.tooltip, required this.aoClicar, this.rotulo, this.ativo = false});
 
   final IconData icone;
   final String tooltip;
@@ -86,10 +70,7 @@ class BotaoHudMapa extends StatelessWidget {
             boxShadow: ativo ? Sombras.flutuante(Theme.of(context).colorScheme.primary) : Sombras.media,
           ),
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: rotulo == null ? 10 : 14,
-              vertical: 10,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: rotulo == null ? 10 : 14, vertical: 10),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -225,10 +206,7 @@ class _MapaHudFlutuanteState extends State<MapaHudFlutuante> {
                 child: SizedBox(height: 260, child: widget.painelEsquerdo!),
               ),
             ],
-            if (!largo && widget.painelInferior != null) ...[
-              const SizedBox(height: Espaco.m),
-              widget.painelInferior!,
-            ],
+            if (!largo && widget.painelInferior != null) ...[const SizedBox(height: Espaco.m), widget.painelInferior!],
           ],
         );
       },
@@ -274,16 +252,9 @@ class _MapaHudFlutuanteState extends State<MapaHudFlutuante> {
                 ],
               ),
               const SizedBox(height: Espaco.m),
-              if (widget.aoZoomMais != null)
-                BotaoHudMapa(icone: Icons.add_rounded, tooltip: 'Aproximar zoom', aoClicar: widget.aoZoomMais!),
-              if (widget.aoZoomMenos != null) ...[
-                const SizedBox(height: 6),
-                BotaoHudMapa(icone: Icons.remove_rounded, tooltip: 'Afastar zoom', aoClicar: widget.aoZoomMenos!),
-              ],
-              if (widget.aoCentralizar != null) ...[
-                const SizedBox(height: 6),
-                BotaoHudMapa(icone: Icons.my_location_rounded, tooltip: 'Centralizar visão', aoClicar: widget.aoCentralizar!),
-              ],
+              if (widget.aoZoomMais != null) BotaoHudMapa(icone: Icons.add_rounded, tooltip: 'Aproximar zoom', aoClicar: widget.aoZoomMais!),
+              if (widget.aoZoomMenos != null) ...[const SizedBox(height: 6), BotaoHudMapa(icone: Icons.remove_rounded, tooltip: 'Afastar zoom', aoClicar: widget.aoZoomMenos!)],
+              if (widget.aoCentralizar != null) ...[const SizedBox(height: 6), BotaoHudMapa(icone: Icons.my_location_rounded, tooltip: 'Centralizar visão', aoClicar: widget.aoCentralizar!)],
             ],
           ),
         ),
@@ -366,12 +337,7 @@ class _MapaHudFlutuanteState extends State<MapaHudFlutuante> {
 
         // HUD inferior direito/central com ficha/telemetria flutuante POR CIMA do mapa.
         if (largo && widget.painelInferior != null)
-          Positioned(
-            left: mostraEsquerda ? widget.larguraPainelEsquerdo + Espaco.g : Espaco.m,
-            right: Espaco.m,
-            bottom: Espaco.m,
-            child: widget.painelInferior!,
-          ),
+          Positioned(left: mostraEsquerda ? widget.larguraPainelEsquerdo + Espaco.g : Espaco.m, right: Espaco.m, bottom: Espaco.m, child: widget.painelInferior!),
       ],
     );
   }
@@ -397,11 +363,7 @@ class _MapaHudFlutuanteState extends State<MapaHudFlutuante> {
                 height: tela.height * 0.94,
                 child: ValueListenableBuilder<int>(
                   valueListenable: _versao,
-                  builder: (ctx, _, _) => _montarCenario(
-                    ctx,
-                    expandido: true,
-                    largo: tela.width >= 960,
-                  ),
+                  builder: (ctx, _, _) => _montarCenario(ctx, expandido: true, largo: tela.width >= 960),
                 ),
               ),
             ),

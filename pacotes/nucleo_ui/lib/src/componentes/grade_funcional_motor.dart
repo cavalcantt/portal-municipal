@@ -35,11 +35,7 @@ abstract final class MotorGradeFuncional {
   }
 
   /// Verifica se a célula atende a todas as palavras ou operadores numéricos.
-  static bool correspondeFiltroPalavra(
-    String valorCelula,
-    double? valorNumerico,
-    String consulta,
-  ) {
+  static bool correspondeFiltroPalavra(String valorCelula, double? valorNumerico, String consulta) {
     final q = consulta.trim();
     if (q.isEmpty) return true;
     final textoNorm = normalizarTexto(valorCelula);
@@ -93,18 +89,9 @@ abstract final class MotorGradeFuncional {
     final soma = validos.fold<double>(0.0, (a, b) => a + b);
     final media = soma / validos.length;
     final meio = validos.length ~/ 2;
-    final mediana = validos.length.isOdd
-        ? validos[meio]
-        : (validos[meio - 1] + validos[meio]) / 2.0;
+    final mediana = validos.length.isOdd ? validos[meio] : (validos[meio - 1] + validos[meio]) / 2.0;
 
-    return ResultadoAgregacao(
-      soma: soma,
-      media: media,
-      minimo: validos.first,
-      maximo: validos.last,
-      mediana: mediana,
-      contagem: validos.length,
-    );
+    return ResultadoAgregacao(soma: soma, media: media, minimo: validos.first, maximo: validos.last, mediana: mediana, contagem: validos.length);
   }
 
   /// Formata número decimal no padrão brasileiro com separador de milhar.
@@ -126,12 +113,7 @@ abstract final class MotorGradeFuncional {
   }
 
   /// Formata uma métrica agregada respeitando contagem e formatador customizado.
-  static String formatarAgregacao(
-    TipoAgregacao tipo,
-    ResultadoAgregacao? res, {
-    int totalRegistros = 0,
-    String Function(double valor)? formatador,
-  }) {
+  static String formatarAgregacao(TipoAgregacao tipo, ResultadoAgregacao? res, {int totalRegistros = 0, String Function(double valor)? formatador}) {
     if (tipo == TipoAgregacao.nenhuma) return '—';
     if (tipo == TipoAgregacao.contagem) {
       return '${res?.contagem ?? totalRegistros} reg.';
@@ -149,21 +131,14 @@ abstract final class MotorGradeFuncional {
       return const ResultadoImportacaoGrade(colunas: [], linhas: [], separador: ';');
     }
 
-    final linhasBrutas = texto
-        .split(RegExp(r'\r?\n'))
-        .map((l) => l.trimRight())
-        .where((l) => l.trim().isNotEmpty)
-        .toList();
+    final linhasBrutas = texto.split(RegExp(r'\r?\n')).map((l) => l.trimRight()).where((l) => l.trim().isNotEmpty).toList();
     if (linhasBrutas.isEmpty) {
       return const ResultadoImportacaoGrade(colunas: [], linhas: [], separador: ';');
     }
 
     final sep = _detectarSeparador(linhasBrutas.first);
     final tabela = [for (final l in linhasBrutas) _dividirLinha(l, sep)];
-    final colunas = [
-      for (var i = 0; i < tabela.first.length; i++)
-        tabela.first[i].trim().isEmpty ? 'Coluna ${i + 1}' : tabela.first[i].trim(),
-    ];
+    final colunas = [for (var i = 0; i < tabela.first.length; i++) tabela.first[i].trim().isEmpty ? 'Coluna ${i + 1}' : tabela.first[i].trim()];
 
     final dados = <List<String>>[];
     for (var r = 1; r < tabela.length; r++) {

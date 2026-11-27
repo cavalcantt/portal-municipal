@@ -4,13 +4,7 @@ import '../tema/tokens.dart';
 
 /// Modelo de dados para aba de fichário estilo pasta física.
 class ItemAbaPasta {
-  const ItemAbaPasta({
-    required this.titulo,
-    required this.quantidade,
-    this.icone,
-    this.badge,
-    this.cor,
-  });
+  const ItemAbaPasta({required this.titulo, required this.quantidade, this.icone, this.badge, this.cor});
 
   final String titulo;
   final int quantidade;
@@ -67,10 +61,7 @@ class AbasPastaFichario extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            child: Container(
-              height: modoContraste ? 2.5 : 1.5,
-              color: linhaBase,
-            ),
+            child: Container(height: modoContraste ? 2.5 : 1.5, color: linhaBase),
           ),
           // Lista horizontal de abas de pasta
           SingleChildScrollView(
@@ -141,14 +132,7 @@ class _OrelhaPastaItem extends StatelessWidget {
           curve: Curves.easeOutCubic,
           margin: const EdgeInsets.only(right: 6),
           child: CustomPaint(
-            painter: _PintorOrelhaPasta(
-              ativa: ativa,
-              corFundoAtivo: corFundoAtivo,
-              corFundoInativo: corFundoInativo,
-              corLinhaBase: corLinhaBase,
-              corAcento: corAcento,
-              modoContraste: modoContraste,
-            ),
+            painter: _PintorOrelhaPasta(ativa: ativa, corFundoAtivo: corFundoAtivo, corFundoInativo: corFundoInativo, corLinhaBase: corLinhaBase, corAcento: corAcento, modoContraste: modoContraste),
             child: Container(
               height: ativa ? altura : altura - 3,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -156,38 +140,22 @@ class _OrelhaPastaItem extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (item.icone != null) ...[
-                    item.icone!,
-                    const SizedBox(width: 8),
-                  ],
+                  if (item.icone != null) ...[item.icone!, const SizedBox(width: 8)],
                   Text(
                     item.titulo,
-                    style: t.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12.5,
-                      letterSpacing: 0.3,
-                      color: ativa ? corTextoAtivo : corTextoInativo,
-                    ),
+                    style: t.labelLarge?.copyWith(fontWeight: FontWeight.w700, fontSize: 12.5, letterSpacing: 0.3, color: ativa ? corTextoAtivo : corTextoInativo),
                   ),
                   const SizedBox(width: 8),
                   // Badge com contagem
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
-                      color: ativa
-                          ? (modoContraste ? Colors.white.withValues(alpha: 0.22) : corAcento.withValues(alpha: 0.15))
-                          : const Color(0xFFE2E8F0),
+                      color: ativa ? (modoContraste ? Colors.white.withValues(alpha: 0.22) : corAcento.withValues(alpha: 0.15)) : const Color(0xFFE2E8F0),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       '${item.quantidade}',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: ativa
-                            ? (modoContraste ? Colors.white : corAcento)
-                            : const Color(0xFF64748B),
-                      ),
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: ativa ? (modoContraste ? Colors.white : corAcento) : const Color(0xFF64748B)),
                     ),
                   ),
                 ],
@@ -202,14 +170,7 @@ class _OrelhaPastaItem extends StatelessWidget {
 
 /// Pintor que desenha a orelha trapezoidal de fichário com cantos superiores e inferiores arredondados ("WITH ROUND CORNERS").
 class _PintorOrelhaPasta extends CustomPainter {
-  const _PintorOrelhaPasta({
-    required this.ativa,
-    required this.corFundoAtivo,
-    required this.corFundoInativo,
-    required this.corLinhaBase,
-    required this.corAcento,
-    required this.modoContraste,
-  });
+  const _PintorOrelhaPasta({required this.ativa, required this.corFundoAtivo, required this.corFundoInativo, required this.corLinhaBase, required this.corAcento, required this.modoContraste});
 
   final bool ativa;
   final Color corFundoAtivo;

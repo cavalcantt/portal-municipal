@@ -10,7 +10,7 @@ enum NivelLeituraIA {
   baixo('Risco baixo', Cores.sucesso),
   medio('Atenção', Cores.alerta),
   alto('Ação prioritária', Cores.perigo),
-  info('Análise da rede', Cores.primaria);
+  info('Análise do sistema', Cores.primaria);
 
   const NivelLeituraIA(this.rotulo, this.cor);
   final String rotulo;
@@ -19,14 +19,7 @@ enum NivelLeituraIA {
 
 /// Bloco padrão "Leitura por IA": 2 a 3 frases curtas, etiqueta de nível e pontos-chave.
 class BlocoLeituraIA extends StatelessWidget {
-  const BlocoLeituraIA({
-    super.key,
-    this.titulo = 'Leitura por IA',
-    required this.resumo,
-    this.nivel = NivelLeituraIA.info,
-    this.pontosChave = const [],
-    this.acao,
-  });
+  const BlocoLeituraIA({super.key, this.titulo = 'Leitura por IA', required this.resumo, this.nivel = NivelLeituraIA.info, this.pontosChave = const [], this.acao});
 
   final String titulo;
   final String resumo;
@@ -41,11 +34,7 @@ class BlocoLeituraIA extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Raio.g),
         boxShadow: Sombras.leve,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF3F4FE), Cores.superficie],
-        ),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF3F4FE), Cores.superficie]),
       ),
       child: Padding(
         padding: const EdgeInsets.all(Espaco.g + 2),
@@ -56,19 +45,9 @@ class BlocoLeituraIA extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Theme.of(context).colorScheme.primary, Cores.inclusao],
-                ),
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Theme.of(context).colorScheme.primary, Cores.inclusao]),
                 borderRadius: BorderRadius.circular(Raio.m),
-                boxShadow: [
-                  BoxShadow(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.28),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
+                boxShadow: [BoxShadow(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.28), blurRadius: 10, offset: const Offset(0, 3))],
               ),
               child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 22),
             ),
@@ -97,11 +76,11 @@ class BlocoLeituraIA extends StatelessWidget {
                         for (final p in pontosChave)
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: Color.lerp(Cores.superficie, Theme.of(context).colorScheme.primary, 0.09),
-                              borderRadius: BorderRadius.circular(Raio.p),
+                            decoration: BoxDecoration(color: Color.lerp(Cores.superficie, Theme.of(context).colorScheme.primary, 0.09), borderRadius: BorderRadius.circular(Raio.p)),
+                            child: Text(
+                              p,
+                              style: t.bodySmall?.copyWith(color: Cores.texto, fontWeight: FontWeight.w600),
                             ),
-                            child: Text(p, style: t.bodySmall?.copyWith(color: Cores.texto, fontWeight: FontWeight.w600)),
                           ),
                       ],
                     ),
@@ -123,12 +102,7 @@ enum SituacaoEtapa { concluida, atual, pendente, devolvida }
 /// Marco individual da trilha de etapas (pipeline).
 @immutable
 class EtapaTrilha {
-  const EtapaTrilha({
-    required this.titulo,
-    this.subtitulo,
-    required this.situacao,
-    this.data,
-  });
+  const EtapaTrilha({required this.titulo, this.subtitulo, required this.situacao, this.data});
 
   final String titulo;
   final String? subtitulo;
@@ -138,11 +112,7 @@ class EtapaTrilha {
 
 /// Etapas em trilha no topo de processos longos (matrícula, atribuição, certames, pedidos).
 class TrilhaEtapas extends StatelessWidget {
-  const TrilhaEtapas({
-    super.key,
-    required this.etapas,
-    this.aoTocar,
-  });
+  const TrilhaEtapas({super.key, required this.etapas, this.aoTocar});
 
   final List<EtapaTrilha> etapas;
   final ValueChanged<int>? aoTocar;
@@ -160,21 +130,14 @@ class TrilhaEtapas extends StatelessWidget {
               for (var i = 0; i < etapas.length; i++) ...[
                 SizedBox(
                   width: c.maxWidth >= 720 ? (c.maxWidth - (etapas.length - 1) * 28) / etapas.length : 156,
-                  child: _ItemEtapa(
-                    indice: i,
-                    etapa: etapas[i],
-                    onTap: aoTocar == null ? null : () => aoTocar!(i),
-                  ),
+                  child: _ItemEtapa(indice: i, etapa: etapas[i], onTap: aoTocar == null ? null : () => aoTocar!(i)),
                 ),
                 if (i < etapas.length - 1)
                   Container(
                     width: 28,
                     height: 3,
                     margin: const EdgeInsets.only(top: 16),
-                    decoration: BoxDecoration(
-                      color: etapas[i].situacao == SituacaoEtapa.concluida ? Cores.sucesso : Cores.borda,
-                      borderRadius: BorderRadius.circular(Raio.total),
-                    ),
+                    decoration: BoxDecoration(color: etapas[i].situacao == SituacaoEtapa.concluida ? Cores.sucesso : Cores.borda, borderRadius: BorderRadius.circular(Raio.total)),
                   ),
               ],
             ],
@@ -224,7 +187,10 @@ class _ItemEtapa extends StatelessWidget {
                 child: Center(
                   child: icone != null
                       ? Icon(icone, size: 17, color: Colors.white)
-                      : Text('${indice + 1}', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Cores.textoSuave)),
+                      : Text(
+                          '${indice + 1}',
+                          style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Cores.textoSuave),
+                        ),
                 ),
               ),
             ],
@@ -238,10 +204,13 @@ class _ItemEtapa extends StatelessWidget {
               color: etapa.situacao == SituacaoEtapa.pendente ? Cores.textoSuave : Cores.texto,
             ),
           ),
-          if (etapa.subtitulo != null)
-            Text(etapa.subtitulo!, textAlign: TextAlign.center, style: t.bodySmall),
+          if (etapa.subtitulo != null) Text(etapa.subtitulo!, textAlign: TextAlign.center, style: t.bodySmall),
           if (etapa.data != null)
-            Text(etapa.data!, textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: cor, fontWeight: FontWeight.w600)),
+            Text(
+              etapa.data!,
+              textAlign: TextAlign.center,
+              style: t.bodySmall?.copyWith(color: cor, fontWeight: FontWeight.w600),
+            ),
         ],
       ),
     );
@@ -250,14 +219,7 @@ class _ItemEtapa extends StatelessWidget {
 
 /// Layout responsivo "lista à esquerda + detalhe ao lado" (referência Delivery CRM / Fleet).
 class SplitDetalhe extends StatelessWidget {
-  const SplitDetalhe({
-    super.key,
-    required this.lista,
-    required this.detalhe,
-    this.quebra = 920,
-    this.flexLista = 4,
-    this.flexDetalhe = 6,
-  });
+  const SplitDetalhe({super.key, required this.lista, required this.detalhe, this.quebra = 920, this.flexLista = 4, this.flexDetalhe = 6});
 
   final Widget lista;
   final Widget detalhe;
@@ -306,21 +268,13 @@ Future<void> mostrarComprovanteOficialModal(
     context,
     titulo: titulo,
     subtitulo: subtitulo,
-    conteudo: (ctx) => _ConteudoComprovanteOficial(
-      titulo: titulo,
-      codigoValidacao: codigoValidacao,
-      campos: campos,
-      selo: selo,
-      resumoIA: resumoIA,
-    ),
+    conteudo: (ctx) => _ConteudoComprovanteOficial(titulo: titulo, codigoValidacao: codigoValidacao, campos: campos, selo: selo, resumoIA: resumoIA),
     acoes: (ctx) => [
       TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Fechar')),
       OutlinedButton.icon(
         onPressed: () {
           Navigator.of(ctx).pop();
-          ScaffoldMessenger.of(ctx).showSnackBar(
-            SnackBar(content: Text('PDF oficial gerado ($codigoValidacao).')),
-          );
+          ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('PDF oficial gerado ($codigoValidacao).')));
         },
         icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
         label: const Text('Baixar PDF'),
@@ -328,9 +282,7 @@ Future<void> mostrarComprovanteOficialModal(
       FilledButton.icon(
         onPressed: () {
           Navigator.of(ctx).pop();
-          ScaffoldMessenger.of(ctx).showSnackBar(
-            SnackBar(content: Text('Documento enviado para impressão ($codigoValidacao).')),
-          );
+          ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('Documento enviado para impressão ($codigoValidacao).')));
         },
         icon: const Icon(Icons.print_outlined, size: 18),
         label: const Text('Imprimir'),
@@ -340,13 +292,7 @@ Future<void> mostrarComprovanteOficialModal(
 }
 
 class _ConteudoComprovanteOficial extends StatelessWidget {
-  const _ConteudoComprovanteOficial({
-    required this.titulo,
-    required this.codigoValidacao,
-    required this.campos,
-    required this.selo,
-    this.resumoIA,
-  });
+  const _ConteudoComprovanteOficial({required this.titulo, required this.codigoValidacao, required this.campos, required this.selo, this.resumoIA});
 
   final String titulo;
   final String codigoValidacao;
@@ -360,13 +306,14 @@ class _ConteudoComprovanteOficial extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (resumoIA != null) ...[
-          BlocoLeituraIA(titulo: 'Conferência automática', resumo: resumoIA!, nivel: NivelLeituraIA.baixo),
-          const SizedBox(height: Espaco.g),
-        ],
+        if (resumoIA != null) ...[BlocoLeituraIA(titulo: 'Conferência automática', resumo: resumoIA!, nivel: NivelLeituraIA.baixo), const SizedBox(height: Espaco.g)],
         Container(
           padding: const EdgeInsets.all(Espaco.gg),
-          decoration: BoxDecoration(color: Cores.fundo, borderRadius: BorderRadius.circular(Raio.g), border: Border.all(color: Cores.borda)),
+          decoration: BoxDecoration(
+            color: Cores.fundo,
+            borderRadius: BorderRadius.circular(Raio.g),
+            border: Border.all(color: Cores.borda),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -391,7 +338,10 @@ class _ConteudoComprovanteOficial extends StatelessWidget {
                   Etiqueta(selo, cor: Cores.sucesso, icone: Icons.verified_outlined),
                 ],
               ),
-              const Padding(padding: EdgeInsets.symmetric(vertical: Espaco.m), child: Divider()),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: Espaco.m),
+                child: Divider(),
+              ),
               Wrap(
                 spacing: Espaco.gg,
                 runSpacing: Espaco.m,
@@ -412,7 +362,11 @@ class _ConteudoComprovanteOficial extends StatelessWidget {
               const SizedBox(height: Espaco.g),
               Container(
                 padding: const EdgeInsets.all(Espaco.m),
-                decoration: BoxDecoration(color: Cores.superficie, borderRadius: BorderRadius.circular(Raio.m), border: Border.all(color: Cores.borda)),
+                decoration: BoxDecoration(
+                  color: Cores.superficie,
+                  borderRadius: BorderRadius.circular(Raio.m),
+                  border: Border.all(color: Cores.borda),
+                ),
                 child: Row(
                   children: [
                     Container(
@@ -427,7 +381,10 @@ class _ConteudoComprovanteOficial extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Validação pública via QR Code', style: t.titleMedium?.copyWith(fontSize: 14)),
-                          Text('Chave: $codigoValidacao', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary)),
+                          Text(
+                            'Chave: $codigoValidacao',
+                            style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary),
+                          ),
                           Text('Conferência aberta no portal oficial sem necessidade de login.', style: t.bodySmall),
                         ],
                       ),

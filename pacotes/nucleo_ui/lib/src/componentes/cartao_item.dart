@@ -11,18 +11,7 @@ import 'movimento.dart';
 /// linha, nunca "..."). Alerta é uma etiqueta que diz o que é e pulsa, no
 /// canto superior direito, na mesma linha do título (nunca um ponto sozinho).
 class CartaoItem extends StatelessWidget {
-  const CartaoItem({
-    super.key,
-    required this.titulo,
-    this.subtitulo,
-    this.inicio,
-    this.etiquetas = const [],
-    this.direita,
-    this.detalhe,
-    this.onTap,
-    this.alerta,
-    this.explicacaoAlerta,
-  });
+  const CartaoItem({super.key, required this.titulo, this.subtitulo, this.inicio, this.etiquetas = const [], this.direita, this.detalhe, this.onTap, this.alerta, this.explicacaoAlerta});
 
   final String titulo;
   final String? subtitulo;
@@ -125,17 +114,11 @@ class _CorpoCartaoItemState extends State<_CorpoCartaoItem> {
                           Expanded(
                             child: Text(widget.titulo, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                           ),
-                          if (widget.alerta != null) ...[
-                            const SizedBox(width: Espaco.m),
-                            EtiquetaAlerta(widget.alerta!.texto, cor: widget.alerta!.cor, explicacao: widget.explicacaoAlerta),
-                          ],
+                          if (widget.alerta != null) ...[const SizedBox(width: Espaco.m), EtiquetaAlerta(widget.alerta!.texto, cor: widget.alerta!.cor, explicacao: widget.explicacaoAlerta)],
                         ],
                       ),
                       if (widget.subtitulo != null) ...[const SizedBox(height: 2), Text(widget.subtitulo!, style: t.bodySmall)],
-                      if (widget.etiquetas.isNotEmpty) ...[
-                        const SizedBox(height: Espaco.p),
-                        Wrap(spacing: 6, runSpacing: 6, children: widget.etiquetas),
-                      ],
+                      if (widget.etiquetas.isNotEmpty) ...[const SizedBox(height: Espaco.p), Wrap(spacing: 6, runSpacing: 6, children: widget.etiquetas)],
                     ],
                   ),
                 ),
@@ -193,10 +176,7 @@ class _ListaCartoesState<T> extends State<ListaCartoes<T>> {
           Padding(
             padding: const EdgeInsets.only(top: Espaco.g),
             child: Center(
-              child: OutlinedButton(
-                onPressed: () => setState(() => _limite += widget.porPagina),
-                child: Text('Mostrar mais ($resto)'),
-              ),
+              child: OutlinedButton(onPressed: () => setState(() => _limite += widget.porPagina), child: Text('Mostrar mais ($resto)')),
             ),
           ),
       ],

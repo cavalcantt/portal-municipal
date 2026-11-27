@@ -58,13 +58,7 @@ class ItemGrafico {
 /// Barras horizontais com rótulo à esquerda e valor à direita.
 /// [linhaMeta] desenha um traço de referência (ex.: frequência mínima de 75%).
 class BarrasHorizontais extends StatelessWidget {
-  const BarrasHorizontais({
-    super.key,
-    required this.itens,
-    this.linhaMeta,
-    this.corPadrao,
-    this.larguraRotulo = 130,
-  });
+  const BarrasHorizontais({super.key, required this.itens, this.linhaMeta, this.corPadrao, this.larguraRotulo = 130});
   final List<ItemGrafico> itens;
   final double? linhaMeta;
   final Color? corPadrao;
@@ -73,21 +67,13 @@ class BarrasHorizontais extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      children: [
-        for (final item in itens)
-          _LinhaBarraHorizontal(item: item, linhaMeta: linhaMeta, corPadrao: corPadrao ?? Theme.of(context).colorScheme.primary, larguraRotulo: larguraRotulo),
-      ],
+      children: [for (final item in itens) _LinhaBarraHorizontal(item: item, linhaMeta: linhaMeta, corPadrao: corPadrao ?? Theme.of(context).colorScheme.primary, larguraRotulo: larguraRotulo)],
     );
   }
 }
 
 class _LinhaBarraHorizontal extends StatefulWidget {
-  const _LinhaBarraHorizontal({
-    required this.item,
-    required this.linhaMeta,
-    required this.corPadrao,
-    required this.larguraRotulo,
-  });
+  const _LinhaBarraHorizontal({required this.item, required this.linhaMeta, required this.corPadrao, required this.larguraRotulo});
 
   final ItemGrafico item;
   final double? linhaMeta;
@@ -111,10 +97,7 @@ class _LinhaBarraHorizontalState extends State<_LinhaBarraHorizontal> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-        decoration: BoxDecoration(
-          color: _hover ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08) : Colors.transparent,
-          borderRadius: BorderRadius.circular(Raio.p),
-        ),
+        decoration: BoxDecoration(color: _hover ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08) : Colors.transparent, borderRadius: BorderRadius.circular(Raio.p)),
         child: Row(
           children: [
             SizedBox(
@@ -194,7 +177,9 @@ class Rosca extends StatelessWidget {
             curve: Curves.easeOutCubic,
             builder: (_, p, _) => CustomPaint(
               painter: _PintorRosca(fatias, total, p),
-              child: Center(child: Text(centro ?? '', style: t.titleLarge, textAlign: TextAlign.center)),
+              child: Center(
+                child: Text(centro ?? '', style: t.titleLarge, textAlign: TextAlign.center),
+              ),
             ),
           ),
         ),
@@ -208,14 +193,15 @@ class Rosca extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(width: 10, height: 10, decoration: BoxDecoration(color: f.cor, shape: BoxShape.circle)),
-                    const SizedBox(width: Espaco.p),
-                    Text(f.rotulo, style: t.bodyMedium),
-                    const SizedBox(width: Espaco.p),
-                    Text(
-                      total == 0 ? '0%' : '${(f.valor / total * 100).round()}%',
-                      style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(color: f.cor, shape: BoxShape.circle),
                     ),
+                    const SizedBox(width: Espaco.p),
+                    Flexible(child: Text(f.rotulo, style: t.bodyMedium)),
+                    const SizedBox(width: Espaco.p),
+                    Text(total == 0 ? '0%' : '${(f.valor / total * 100).round()}%', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                   ],
                 ),
               ),
@@ -276,12 +262,7 @@ class ItemRadar {
 
 /// Gráfico de teia / radar para comparar múltiplas áreas de desenvolvimento pedagógico.
 class GraficoRadar extends StatelessWidget {
-  const GraficoRadar({
-    super.key,
-    required this.itens,
-    this.tamanho = 230,
-    this.cor,
-  });
+  const GraficoRadar({super.key, required this.itens, this.tamanho = 230, this.cor});
 
   final List<ItemRadar> itens;
   final double tamanho;
@@ -305,12 +286,7 @@ class GraficoRadar extends StatelessWidget {
 }
 
 class _PintorRadar extends CustomPainter {
-  _PintorRadar({
-    required this.itens,
-    required this.cor,
-    required this.progresso,
-    required this.textStyle,
-  });
+  _PintorRadar({required this.itens, required this.cor, required this.progresso, required this.textStyle});
 
   final List<ItemRadar> itens;
   final Color cor;
@@ -363,7 +339,10 @@ class _PintorRadar extends CustomPainter {
       final labelDist = radius + 14;
       final labelPos = Offset(center.dx + labelDist * math.cos(angle), center.dy + labelDist * math.sin(angle));
       final tp = TextPainter(
-        text: TextSpan(text: itens[i].rotulo, style: textStyle.copyWith(fontWeight: FontWeight.w600, color: Cores.texto)),
+        text: TextSpan(
+          text: itens[i].rotulo,
+          style: textStyle.copyWith(fontWeight: FontWeight.w600, color: Cores.texto),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       final offset = Offset(labelPos.dx - tp.width / 2, labelPos.dy - tp.height / 2);

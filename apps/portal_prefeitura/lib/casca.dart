@@ -180,7 +180,7 @@ class _MenuState extends ConsumerState<_Menu> {
                         builder: (_) {
                           final visiveis = [
                             for (final tela in g.telas)
-                              if ((u?.podeVer(tela) ?? false) && (q.isEmpty || tela.titulo.toLowerCase().contains(q))) tela,
+                              if (tela.mostrarNoMenu && (!tela.somenteCelular || MediaQuery.sizeOf(context).width < Quebra.celular) && (u?.podeVer(tela) ?? false) && (q.isEmpty || tela.titulo.toLowerCase().contains(q))) tela,
                           ];
                           if (visiveis.isEmpty) return const SizedBox.shrink();
                           return Column(

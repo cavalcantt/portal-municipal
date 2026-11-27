@@ -55,20 +55,11 @@ abstract final class Quebra {
 
 /// Sombras em camadas inspiradas em Soft UI: profundidade difusa e azulada sem peso.
 abstract final class Sombras {
-  static const leve = <BoxShadow>[
-    BoxShadow(color: Color(0x0D0F172A), blurRadius: 20, offset: Offset(0, 6)),
-    BoxShadow(color: Color(0x064B57E8), blurRadius: 8, offset: Offset(0, 2)),
-  ];
+  static const leve = <BoxShadow>[BoxShadow(color: Color(0x0D0F172A), blurRadius: 20, offset: Offset(0, 6)), BoxShadow(color: Color(0x064B57E8), blurRadius: 8, offset: Offset(0, 2))];
 
-  static const media = <BoxShadow>[
-    BoxShadow(color: Color(0x160F172A), blurRadius: 28, offset: Offset(0, 12)),
-    BoxShadow(color: Color(0x0A4B57E8), blurRadius: 10, offset: Offset(0, 3)),
-  ];
+  static const media = <BoxShadow>[BoxShadow(color: Color(0x160F172A), blurRadius: 28, offset: Offset(0, 12)), BoxShadow(color: Color(0x0A4B57E8), blurRadius: 10, offset: Offset(0, 3))];
 
-  static const hover = <BoxShadow>[
-    BoxShadow(color: Color(0x1C0F172A), blurRadius: 34, offset: Offset(0, 14)),
-    BoxShadow(color: Color(0x144B57E8), blurRadius: 14, offset: Offset(0, 5)),
-  ];
+  static const hover = <BoxShadow>[BoxShadow(color: Color(0x1C0F172A), blurRadius: 34, offset: Offset(0, 14)), BoxShadow(color: Color(0x144B57E8), blurRadius: 14, offset: Offset(0, 5))];
 
   static List<BoxShadow> flutuante(Color cor) => [
     BoxShadow(color: cor.withValues(alpha: 0.28), blurRadius: 16, offset: const Offset(0, 6)),

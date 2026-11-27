@@ -1,0 +1,63 @@
+import 'package:cadastros/cadastros.dart';
+import 'package:compras/compras.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nucleo/nucleo.dart';
+
+void main() {
+  ProviderContainer criar({Cargo cargo = Cargo.comprador}) {
+    final c = ProviderContainer(overrides: [hojeProvider.overrideWithValue(DateTime(2026, 11, 27, 15))]);
+    c.read(usuarioProvider.notifier).entrar(Usuario(nome: 'Teste', cargo: cargo, modulos: const {ModuloId.compras}));
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  test('cotação escolhe o menor preço por item e calcula a economia', () {
+    final c = Cotacao(
+      codigo: 'C1',
+      data: _d,
+      itens: const [(item: 'A', quantidade: 10), (item: 'B', quantidade: 2)],
+      propostas: const [
+        Proposta(fornecedor: 'F1', prazoDias: 1, precos: {'A': 10, 'B': 50}),
+        Proposta(fornecedor: 'F2', prazoDias: 1, precos: {'A': 8, 'B': 60}),
+      ],
+    );
+    expect(c.vencedores(), {'A': 'F2', 'B': 'F1'});
+    expect(c.totalVencedor(), 180);
+    expect(c.economia(), 10 + 10);
+    expect(c.temTresPropostas, isFalse);
+  });
+
+  test('pedido acima da alçada só a diretoria aprova', () {
+    final c = criar();
+    final p = c.read(pedidosProvider.notifier).emitir(fornecedor: 'F001', linhas: const [(item: '1', quantidade: 3, preco: 2800)]);
+    expect(c.read(pedidosProvider.notifier).podeAprovar(p), isFalse);
+    expect(() => c.read(pedidosProvider.notifier).avancar(p.codigo), throwsStateError);
+    final d = criar(cargo: Cargo.diretoria);
+    final p2 = d.read(pedidosProvider.notifier).emitir(fornecedor: 'F001', linhas: const [(item: '1', quantidade: 3, preco: 2800)]);
+    d.read(pedidosProvider.notifier).avancar(p2.codigo);
+    expect(d.read(pedidosProvider).firstWhere((x) => x.codigo == p2.codigo).etapa, EtapaPedido.aprovado);
+  });
+
+  test('receber publica o evento para o estoque e o financeiro', () {
+    final c = criar();
+    final enviado = c.read(pedidosProvider).firstWhere((p) => p.etapa == EtapaPedido.enviado);
+    c.read(pedidosProvider.notifier).receber(enviado.codigo, notaFiscal: 'NF 1');
+    final e = c.read(integracaoProvider).single as RecebimentoCompra;
+    expect(e.pedido, enviado.codigo);
+    expect(e.total, closeTo(enviado.total, 1e-6));
+    expect(c.read(pedidosProvider).firstWhere((p) => p.codigo == enviado.codigo).etapa, EtapaPedido.recebido);
+  });
+
+  test('requisição vira cotação e a cotação fechada vira pedido', () {
+    final c = criar();
+    final r = c.read(requisicoesProvider.notifier).criar(setor: 'CER', itens: const [(item: '23', quantidade: 40)]);
+    final cot = c.read(requisicoesProvider.notifier).cotar(r.codigo);
+    expect(cot.propostas, isNotEmpty);
+    final pedidos = c.read(cotacoesProvider.notifier).fechar(cot.codigo);
+    expect(pedidos, isNotEmpty);
+    expect(c.read(requisicoesProvider).firstWhere((x) => x.codigo == r.codigo).situacao, SituacaoRequisicao.atendida);
+  });
+}
+
+final _d = DateTime(2026, 11, 27);

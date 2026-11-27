@@ -63,10 +63,7 @@ class EntradaEmSequencia extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (final (i, f) in filhos.indexed) ...[
-        if (i > 0) SizedBox(height: espaco),
-        Entrada(atraso: passo * (i < 12 ? i : 12), child: f),
-      ],
+      for (final (i, f) in filhos.indexed) ...[if (i > 0) SizedBox(height: espaco), Entrada(atraso: passo * (i < 12 ? i : 12), child: f)],
     ],
   );
 }
@@ -102,12 +99,7 @@ class _ToqueState extends State<Toque> {
           scale: _apertado ? .985 : (_mouse ? 1.006 : 1.0),
           duration: const Duration(milliseconds: 140),
           curve: Curves.easeOutCubic,
-          child: AnimatedSlide(
-            offset: Offset(0, _mouse && !_apertado ? -.008 : 0),
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOutCubic,
-            child: widget.child,
-          ),
+          child: AnimatedSlide(offset: Offset(0, _mouse && !_apertado ? -.008 : 0), duration: const Duration(milliseconds: 160), curve: Curves.easeOutCubic, child: widget.child),
         ),
       ),
     );
@@ -117,12 +109,7 @@ class _ToqueState extends State<Toque> {
 /// Dá inclinação 3D sutil (±3°) que acompanha o cursor no desktop com reflexo
 /// especular suave e retorno elástico. Respeita redução de movimento do sistema.
 class Cartao3DInterativo extends StatefulWidget {
-  const Cartao3DInterativo({
-    super.key,
-    required this.child,
-    this.raio = Raio.g,
-    this.intensidade = 1.0,
-  });
+  const Cartao3DInterativo({super.key, required this.child, this.raio = Raio.g, this.intensidade = 1.0});
 
   final Widget child;
   final double raio;
@@ -141,8 +128,10 @@ class _Cartao3DInterativoState extends State<Cartao3DInterativo> {
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
       return widget.child;
     }
-    return LayoutBuilder(
-      builder: (context, constraints) {
+    // Builder (e não LayoutBuilder): o cartão fica dentro da Grade, que mede a
+    // altura intrínseca da fileira, e o LayoutBuilder não aceita isso.
+    return Builder(
+      builder: (context) {
         final maxTilt = 0.048 * widget.intensidade;
         return MouseRegion(
           onEnter: (_) => setState(() => _ativo = true),
@@ -185,11 +174,7 @@ class _Cartao3DInterativoState extends State<Cartao3DInterativo> {
                               gradient: RadialGradient(
                                 center: Alignment(val.dx * 0.85, val.dy * 0.85),
                                 radius: 1.15,
-                                colors: [
-                                  Colors.white.withValues(alpha: 0.14),
-                                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.03),
-                                  Colors.transparent,
-                                ],
+                                colors: [Colors.white.withValues(alpha: 0.14), Theme.of(context).colorScheme.primary.withValues(alpha: 0.03), Colors.transparent],
                               ),
                             ),
                           ),
@@ -232,9 +217,7 @@ class FundoAmbiente extends StatelessWidget {
                 height: 440,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [c.withValues(alpha: 0.09), c.withValues(alpha: 0.0)],
-                  ),
+                  gradient: RadialGradient(colors: [c.withValues(alpha: 0.09), c.withValues(alpha: 0.0)]),
                 ),
               ),
             ),
@@ -248,9 +231,7 @@ class FundoAmbiente extends StatelessWidget {
                 height: 380,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [Cores.inclusao.withValues(alpha: 0.06), Colors.transparent],
-                  ),
+                  gradient: RadialGradient(colors: [Cores.inclusao.withValues(alpha: 0.06), Colors.transparent]),
                 ),
               ),
             ),
@@ -309,9 +290,16 @@ class _PulsoState extends State<Pulso> with SingleTickerProviderStateMixin {
               Container(
                 width: t + t * 1.4 * _c.value,
                 height: t + t * 1.4 * _c.value,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: widget.cor.withValues(alpha: .35 * (1 - _c.value))),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: widget.cor.withValues(alpha: .35 * (1 - _c.value)),
+                ),
               ),
-            Container(width: t, height: t, decoration: BoxDecoration(shape: BoxShape.circle, color: widget.cor)),
+            Container(
+              width: t,
+              height: t,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: widget.cor),
+            ),
           ],
         ),
       ),

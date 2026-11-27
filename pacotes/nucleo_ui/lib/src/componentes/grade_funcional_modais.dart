@@ -48,9 +48,7 @@ void mostrarCalculadoraGradeModal<T>(
           constanteB: usarConstante ? valConst : null,
           operacao: operacao,
         );
-        final previa = exemploItem != null
-            ? rascunho.formatar(rascunho.calcular(exemploItem, mapaColunas))
-            : '—';
+        final previa = exemploItem != null ? rascunho.formatar(rascunho.calcular(exemploItem, mapaColunas)) : '—';
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,19 +56,13 @@ void mostrarCalculadoraGradeModal<T>(
             TextField(
               controller: nomeCtrl,
               onChanged: (_) => setM(() {}),
-              decoration: InputDecoration(
-                labelText: 'Nome da nova coluna',
-                hintText: 'Sugestão: ${tituloSugerido()}',
-              ),
+              decoration: InputDecoration(labelText: 'Nome da nova coluna', hintText: 'Sugestão: ${tituloSugerido()}'),
             ),
             const SizedBox(height: Espaco.m),
             DropdownButtonFormField<String>(
               initialValue: chaveA,
               decoration: const InputDecoration(labelText: 'Coluna A (Operando 1)'),
-              items: [
-                for (final c in colunasNumericas)
-                  DropdownMenuItem(value: c.chave, child: Text(c.titulo)),
-              ],
+              items: [for (final c in colunasNumericas) DropdownMenuItem(value: c.chave, child: Text(c.titulo))],
               onChanged: (v) => setM(() => chaveA = v ?? chaveA),
             ),
             const SizedBox(height: Espaco.m),
@@ -79,30 +71,15 @@ void mostrarCalculadoraGradeModal<T>(
             Wrap(
               spacing: Espaco.p,
               runSpacing: Espaco.p,
-              children: [
-                for (final op in OperacaoCalculo.values)
-                  ChoiceChip(
-                    selected: operacao == op,
-                    label: Text(op.descricao),
-                    onSelected: (_) => setM(() => operacao = op),
-                  ),
-              ],
+              children: [for (final op in OperacaoCalculo.values) ChoiceChip(selected: operacao == op, label: Text(op.descricao), onSelected: (_) => setM(() => operacao = op))],
             ),
             const SizedBox(height: Espaco.m),
             Wrap(
               spacing: Espaco.p,
               runSpacing: Espaco.p,
               children: [
-                ChoiceChip(
-                  selected: !usarConstante,
-                  label: const Text('Usar outra coluna (B)'),
-                  onSelected: colunasNumericas.length < 2 ? null : (_) => setM(() => usarConstante = false),
-                ),
-                ChoiceChip(
-                  selected: usarConstante,
-                  label: const Text('Usar número fixo'),
-                  onSelected: (_) => setM(() => usarConstante = true),
-                ),
+                ChoiceChip(selected: !usarConstante, label: const Text('Usar outra coluna (B)'), onSelected: colunasNumericas.length < 2 ? null : (_) => setM(() => usarConstante = false)),
+                ChoiceChip(selected: usarConstante, label: const Text('Usar número fixo'), onSelected: (_) => setM(() => usarConstante = true)),
               ],
             ),
             const SizedBox(height: Espaco.m),
@@ -110,10 +87,7 @@ void mostrarCalculadoraGradeModal<T>(
               DropdownButtonFormField<String>(
                 initialValue: chaveB,
                 decoration: const InputDecoration(labelText: 'Coluna B (Operando 2)'),
-                items: [
-                  for (final c in colunasNumericas)
-                    DropdownMenuItem(value: c.chave, child: Text(c.titulo)),
-                ],
+                items: [for (final c in colunasNumericas) DropdownMenuItem(value: c.chave, child: Text(c.titulo))],
                 onChanged: (v) => setM(() => chaveB = v ?? chaveB),
               )
             else
@@ -161,10 +135,7 @@ void mostrarCalculadoraGradeModal<T>(
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            '${calc.titulo} (${calc.resumoFormula(mapaColunas)})',
-                            style: t.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-                          ),
+                          child: Text('${calc.titulo} (${calc.resumoFormula(mapaColunas)})', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
                         ),
                         IconButton(
                           tooltip: 'Remover cálculo',
@@ -214,18 +185,16 @@ void mostrarColunasGradeModal<T>(
   required Set<String> chavesVisiveis,
   required DensidadeGrade densidade,
   required String? colunaAgrupamento,
-  required void Function(
-    List<ColunaGrade<T>> ordem,
-    Set<String> visiveis,
-    DensidadeGrade novaDensidade,
-    String? novoAgrupamento,
-  ) aoAplicar,
+  required void Function(List<ColunaGrade<T>> ordem, Set<String> visiveis, DensidadeGrade novaDensidade, String? novoAgrupamento) aoAplicar,
 }) {
   final ordem = [...colunasOrdenadas];
   final visiveis = {...chavesVisiveis};
   var dens = densidade;
   var agrupamento = colunaAgrupamento;
-  final agrupaveis = [for (final c in colunasOrdenadas) if (c.agrupavel) c];
+  final agrupaveis = [
+    for (final c in colunasOrdenadas)
+      if (c.agrupavel) c,
+  ];
 
   mostrarModal<void>(
     context,
@@ -241,14 +210,7 @@ void mostrarColunasGradeModal<T>(
             const SizedBox(height: Espaco.p),
             Wrap(
               spacing: Espaco.p,
-              children: [
-                for (final d in DensidadeGrade.values)
-                  ChoiceChip(
-                    selected: dens == d,
-                    label: Text(d.rotulo),
-                    onSelected: (_) => setM(() => dens = d),
-                  ),
-              ],
+              children: [for (final d in DensidadeGrade.values) ChoiceChip(selected: dens == d, label: Text(d.rotulo), onSelected: (_) => setM(() => dens = d))],
             ),
             if (agrupaveis.isNotEmpty) ...[
               const SizedBox(height: Espaco.g),
@@ -257,8 +219,7 @@ void mostrarColunasGradeModal<T>(
                 decoration: const InputDecoration(labelText: 'Agrupar registros por'),
                 items: [
                   const DropdownMenuItem<String?>(value: null, child: Text('Sem agrupamento')),
-                  for (final c in agrupaveis)
-                    DropdownMenuItem<String?>(value: c.chave, child: Text(c.titulo)),
+                  for (final c in agrupaveis) DropdownMenuItem<String?>(value: c.chave, child: Text(c.titulo)),
                 ],
                 onChanged: (v) => setM(() => agrupamento = v),
               ),
@@ -293,9 +254,9 @@ void mostrarColunasGradeModal<T>(
                       onPressed: i == 0
                           ? null
                           : () => setM(() {
-                                final item = ordem.removeAt(i);
-                                ordem.insert(i - 1, item);
-                              }),
+                              final item = ordem.removeAt(i);
+                              ordem.insert(i - 1, item);
+                            }),
                       icon: const Icon(Icons.arrow_upward_rounded, size: 18),
                     ),
                     IconButton(
@@ -303,9 +264,9 @@ void mostrarColunasGradeModal<T>(
                       onPressed: i == ordem.length - 1
                           ? null
                           : () => setM(() {
-                                final item = ordem.removeAt(i);
-                                ordem.insert(i + 1, item);
-                              }),
+                              final item = ordem.removeAt(i);
+                              ordem.insert(i + 1, item);
+                            }),
                       icon: const Icon(Icons.arrow_downward_rounded, size: 18),
                     ),
                   ],

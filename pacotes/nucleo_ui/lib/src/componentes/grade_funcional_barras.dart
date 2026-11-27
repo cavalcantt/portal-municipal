@@ -59,46 +59,23 @@ class BarraFerramentasGrade extends StatelessWidget {
             runSpacing: Espaco.p,
             children: [
               Etiqueta('$filtrados de $total reg.', cor: cor, icone: Icons.table_rows_rounded),
-              if (filtrosAtivos > 0)
-                Etiqueta(Formato.plural(filtrosAtivos, 'filtro'), cor: Cores.info, icone: Icons.filter_alt_rounded),
-              if (calculadasAtivas > 0)
-                Etiqueta(Formato.plural(calculadasAtivas, 'cálculo'), cor: Cores.inclusao, icone: Icons.functions_rounded),
+              if (filtrosAtivos > 0) Etiqueta(Formato.plural(filtrosAtivos, 'filtro'), cor: Cores.info, icone: Icons.filter_alt_rounded),
+              if (calculadasAtivas > 0) Etiqueta(Formato.plural(calculadasAtivas, 'cálculo'), cor: Cores.inclusao, icone: Icons.functions_rounded),
             ],
           ),
           Wrap(
             spacing: Espaco.p,
             runSpacing: Espaco.p,
             children: [
-              if (temImportacao)
-                FilledButton.tonalIcon(
-                  onPressed: aoImportar,
-                  icon: const Icon(Icons.upload_file_rounded, size: 17),
-                  label: const Text('Importar CSV'),
-                ),
-              if (temNumericas)
-                OutlinedButton.icon(
-                  onPressed: aoAbrirCalculadora,
-                  icon: const Icon(Icons.functions_rounded, size: 17),
-                  label: const Text('Cálculos'),
-                ),
-              OutlinedButton.icon(
-                onPressed: aoAbrirColunas,
-                icon: const Icon(Icons.view_column_rounded, size: 17),
-                label: const Text('Colunas'),
-              ),
+              if (temImportacao) FilledButton.tonalIcon(onPressed: aoImportar, icon: const Icon(Icons.upload_file_rounded, size: 17), label: const Text('Importar CSV')),
+              if (temNumericas) OutlinedButton.icon(onPressed: aoAbrirCalculadora, icon: const Icon(Icons.functions_rounded, size: 17), label: const Text('Cálculos')),
+              OutlinedButton.icon(onPressed: aoAbrirColunas, icon: const Icon(Icons.view_column_rounded, size: 17), label: const Text('Colunas')),
               OutlinedButton.icon(
                 onPressed: aoAlternarFiltros,
-                icon: Icon(
-                  exibirFiltros ? Icons.filter_alt_off_rounded : Icons.filter_alt_outlined,
-                  size: 17,
-                ),
+                icon: Icon(exibirFiltros ? Icons.filter_alt_off_rounded : Icons.filter_alt_outlined, size: 17),
                 label: Text(exibirFiltros ? 'Ocultar filtros' : 'Filtrar palavras'),
               ),
-              OutlinedButton.icon(
-                onPressed: temDados ? aoExportar : null,
-                icon: const Icon(Icons.download_rounded, size: 17),
-                label: const Text('Exportar'),
-              ),
+              OutlinedButton.icon(onPressed: temDados ? aoExportar : null, icon: const Icon(Icons.download_rounded, size: 17), label: const Text('Exportar')),
             ],
           ),
         ],
@@ -148,30 +125,15 @@ class ChipsFiltrosGrade<T> extends StatelessWidget {
         runSpacing: Espaco.p,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          for (final f in ativos)
-            InputChip(
-              label: Text('${mapa[f.key]?.titulo ?? f.key}: "${f.value}"'),
-              onDeleted: () => aoRemoverFiltro(f.key),
-            ),
+          for (final f in ativos) InputChip(label: Text('${mapa[f.key]?.titulo ?? f.key}: "${f.value}"'), onDeleted: () => aoRemoverFiltro(f.key)),
           if (colunaOrdenacao != null && direcao != DirecaoOrdenacaoGrade.nenhuma)
             InputChip(
-              avatar: Icon(
-                direcao == DirecaoOrdenacaoGrade.crescente
-                    ? Icons.arrow_upward_rounded
-                    : Icons.arrow_downward_rounded,
-                size: 16,
-                color: cor,
-              ),
+              avatar: Icon(direcao == DirecaoOrdenacaoGrade.crescente ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded, size: 16, color: cor),
               label: Text('Ordem: ${mapa[colunaOrdenacao]?.titulo ?? colunaOrdenacao}'),
               onDeleted: aoLimparOrdenacao,
             ),
-          if (colunaAgrupamento != null)
-            InputChip(
-              label: Text('Grupo: ${mapa[colunaAgrupamento]?.titulo ?? colunaAgrupamento}'),
-              onDeleted: aoLimparAgrupamento,
-            ),
-          if (ativos.isNotEmpty)
-            TextButton(onPressed: aoLimparTudo, child: const Text('Limpar filtros')),
+          if (colunaAgrupamento != null) InputChip(label: Text('Grupo: ${mapa[colunaAgrupamento]?.titulo ?? colunaAgrupamento}'), onDeleted: aoLimparAgrupamento),
+          if (ativos.isNotEmpty) TextButton(onPressed: aoLimparTudo, child: const Text('Limpar filtros')),
         ],
       ),
     );
@@ -180,15 +142,7 @@ class ChipsFiltrosGrade<T> extends StatelessWidget {
 
 /// Rodapé com agregações clicáveis por coluna (Soma, Média, Mediana, Mínimo, Máximo, Contagem).
 class RodapeAgregacoesGrade<T> extends StatelessWidget {
-  const RodapeAgregacoesGrade({
-    super.key,
-    required this.ordenados,
-    required this.visiveis,
-    required this.calculadas,
-    required this.mapa,
-    required this.agregacoes,
-    required this.aoCiclarAgregacao,
-  });
+  const RodapeAgregacoesGrade({super.key, required this.ordenados, required this.visiveis, required this.calculadas, required this.mapa, required this.agregacoes, required this.aoCiclarAgregacao});
 
   final List<T> ordenados;
   final List<ColunaGrade<T>> visiveis;
@@ -209,9 +163,11 @@ class RodapeAgregacoesGrade<T> extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SizedBox(width: 44, child: Center(child: Icon(Icons.functions_rounded, size: 16, color: cor))),
-          for (var i = 0; i < visiveis.length; i++)
-            _celulaColuna(t, visiveis[i], primeiroTexto: i == 0, cor: cor),
+          SizedBox(
+            width: 44,
+            child: Center(child: Icon(Icons.functions_rounded, size: 16, color: cor)),
+          ),
+          for (var i = 0; i < visiveis.length; i++) _celulaColuna(t, visiveis[i], primeiroTexto: i == 0, cor: cor),
           for (final calc in calculadas) _celulaCalculada(t, calc, cor),
         ],
       ),
@@ -220,9 +176,7 @@ class RodapeAgregacoesGrade<T> extends StatelessWidget {
 
   Widget _celulaColuna(TextTheme t, ColunaGrade<T> col, {required bool primeiroTexto, required Color cor}) {
     final tipo = agregacoes[col.chave] ?? col.agregacaoEfetiva;
-    final res = col.ehNumerica
-        ? MotorGradeFuncional.calcularAgregacao([for (final item in ordenados) col.numero?.call(item)])
-        : null;
+    final res = col.ehNumerica ? MotorGradeFuncional.calcularAgregacao([for (final item in ordenados) col.numero?.call(item)]) : null;
     final valor = col.ehNumerica
         ? MotorGradeFuncional.formatarAgregacao(tipo, res, totalRegistros: ordenados.length, formatador: col.formatarNumero)
         : (primeiroTexto ? '${ordenados.length} reg.' : '');
@@ -267,14 +221,7 @@ class RodapeAgregacoesGrade<T> extends StatelessWidget {
 
 /// Barra inferior estilo planilha exibindo estatísticas completas da coluna ativa ou das linhas marcadas.
 class BarraResumoGrade<T> extends StatelessWidget {
-  const BarraResumoGrade({
-    super.key,
-    required this.baseResumo,
-    required this.selecaoAtiva,
-    required this.numericas,
-    required this.colResumo,
-    required this.aoSelecionarColuna,
-  });
+  const BarraResumoGrade({super.key, required this.baseResumo, required this.selecaoAtiva, required this.numericas, required this.colResumo, required this.aoSelecionarColuna});
 
   final List<T> baseResumo;
   final bool selecaoAtiva;
@@ -286,9 +233,7 @@ class BarraResumoGrade<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cor = Theme.of(context).colorScheme.primary;
-    final agg = colResumo == null
-        ? null
-        : MotorGradeFuncional.calcularAgregacao([for (final i in baseResumo) colResumo!.numero?.call(i)]);
+    final agg = colResumo == null ? null : MotorGradeFuncional.calcularAgregacao([for (final i in baseResumo) colResumo!.numero?.call(i)]);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.m),
@@ -308,18 +253,11 @@ class BarraResumoGrade<T> extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                selecaoAtiva
-                    ? Formato.plural(baseResumo.length, 'selecionado')
-                    : 'Agregações (${baseResumo.length} reg.)',
+                selecaoAtiva ? Formato.plural(baseResumo.length, 'selecionado') : 'Agregações (${baseResumo.length} reg.)',
                 style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Cores.texto),
               ),
               if (numericas.length > 1)
-                for (final c in numericas)
-                  ChoiceChip(
-                    selected: colResumo?.chave == c.chave,
-                    label: Text(c.titulo),
-                    onSelected: (_) => aoSelecionarColuna(c.chave),
-                  ),
+                for (final c in numericas) ChoiceChip(selected: colResumo?.chave == c.chave, label: Text(c.titulo), onSelected: (_) => aoSelecionarColuna(c.chave)),
             ],
           ),
           if (agg != null && colResumo != null)
@@ -347,15 +285,7 @@ class BarraResumoGrade<T> extends StatelessWidget {
 
 /// Controle compacto de paginação da grade funcional.
 class PaginacaoGrade extends StatelessWidget {
-  const PaginacaoGrade({
-    super.key,
-    required this.atual,
-    required this.total,
-    required this.de,
-    required this.ate,
-    required this.registros,
-    required this.aoMudar,
-  });
+  const PaginacaoGrade({super.key, required this.atual, required this.total, required this.de, required this.ate, required this.registros, required this.aoMudar});
 
   final int atual;
   final int total;
@@ -369,7 +299,9 @@ class PaginacaoGrade extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.p),
-      decoration: const BoxDecoration(border: Border(top: BorderSide(color: Cores.borda))),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Cores.borda)),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

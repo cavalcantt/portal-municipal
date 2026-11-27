@@ -40,9 +40,7 @@ enum TipoAgregacao {
   final IconData icone;
 
   TipoAgregacao proximo({required bool permitirMatematicas}) {
-    final ciclo = permitirMatematicas
-        ? TipoAgregacao.values
-        : const [TipoAgregacao.contagem, TipoAgregacao.nenhuma];
+    final ciclo = permitirMatematicas ? TipoAgregacao.values : const [TipoAgregacao.contagem, TipoAgregacao.nenhuma];
     final i = ciclo.indexOf(this);
     return ciclo[(i + 1) % ciclo.length];
   }
@@ -94,8 +92,7 @@ class ColunaGrade<T> {
 
   bool get ehNumerica => numerica ?? (numero != null);
 
-  TipoAgregacao get agregacaoEfetiva =>
-      agregacaoPadrao ?? (ehNumerica ? TipoAgregacao.soma : TipoAgregacao.nenhuma);
+  TipoAgregacao get agregacaoEfetiva => agregacaoPadrao ?? (ehNumerica ? TipoAgregacao.soma : TipoAgregacao.nenhuma);
 
   /// Formata o valor desta coluna para exibição em texto ou exportação.
   String textoExportacao(T item) {
@@ -118,8 +115,7 @@ class ColunaGrade<T> {
     if (na != null && nb != null) return na.compareTo(nb);
     if (na != null) return -1;
     if (nb != null) return 1;
-    return MotorGradeFuncional.normalizarTexto(texto(a))
-        .compareTo(MotorGradeFuncional.normalizarTexto(texto(b)));
+    return MotorGradeFuncional.normalizarTexto(texto(a)).compareTo(MotorGradeFuncional.normalizarTexto(texto(b)));
   }
 }
 
@@ -172,9 +168,7 @@ class ColunaCalculada<T> {
 
   String resumoFormula(Map<String, ColunaGrade<T>> mapaColunas) {
     final nomeA = mapaColunas[chaveA]?.titulo ?? chaveA;
-    final nomeB = chaveB != null
-        ? (mapaColunas[chaveB!]?.titulo ?? chaveB!)
-        : MotorGradeFuncional.formatarNumeroPtBr(constanteB ?? 0, decimais: 2);
+    final nomeB = chaveB != null ? (mapaColunas[chaveB!]?.titulo ?? chaveB!) : MotorGradeFuncional.formatarNumeroPtBr(constanteB ?? 0, decimais: 2);
     return '$nomeA ${operacao.simbolo} $nomeB';
   }
 }
@@ -182,14 +176,7 @@ class ColunaCalculada<T> {
 /// Métricas agregadas calculadas para uma coluna numérica.
 @immutable
 class ResultadoAgregacao {
-  const ResultadoAgregacao({
-    required this.soma,
-    required this.media,
-    required this.minimo,
-    required this.maximo,
-    required this.mediana,
-    required this.contagem,
-  });
+  const ResultadoAgregacao({required this.soma, required this.media, required this.minimo, required this.maximo, required this.mediana, required this.contagem});
 
   final double soma;
   final double media;
@@ -199,24 +186,20 @@ class ResultadoAgregacao {
   final int contagem;
 
   double? valorPara(TipoAgregacao tipo) => switch (tipo) {
-        TipoAgregacao.nenhuma => null,
-        TipoAgregacao.soma => soma,
-        TipoAgregacao.media => media,
-        TipoAgregacao.minimo => minimo,
-        TipoAgregacao.maximo => maximo,
-        TipoAgregacao.mediana => mediana,
-        TipoAgregacao.contagem => contagem.toDouble(),
-      };
+    TipoAgregacao.nenhuma => null,
+    TipoAgregacao.soma => soma,
+    TipoAgregacao.media => media,
+    TipoAgregacao.minimo => minimo,
+    TipoAgregacao.maximo => maximo,
+    TipoAgregacao.mediana => mediana,
+    TipoAgregacao.contagem => contagem.toDouble(),
+  };
 }
 
 /// Resultado da análise de texto CSV/TSV colado ou importado.
 @immutable
 class ResultadoImportacaoGrade {
-  const ResultadoImportacaoGrade({
-    required this.colunas,
-    required this.linhas,
-    required this.separador,
-  });
+  const ResultadoImportacaoGrade({required this.colunas, required this.linhas, required this.separador});
 
   final List<String> colunas;
   final List<List<String>> linhas;

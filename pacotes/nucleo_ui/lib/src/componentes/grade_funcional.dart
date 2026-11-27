@@ -102,21 +102,29 @@ class _GradeFuncionalState<T> extends State<GradeFuncional<T>> {
 
   void _sincronizarColunas({required bool inicial}) {
     _ordemColunas = [...widget.colunas];
-    _visiveis = {for (final c in widget.colunas) if (c.visivelInicial) c.chave};
+    _visiveis = {
+      for (final c in widget.colunas)
+        if (c.visivelInicial) c.chave,
+    };
     if (_visiveis.isEmpty && widget.colunas.isNotEmpty) _visiveis.add(widget.colunas.first.chave);
     for (final c in widget.colunas) {
       _agregacoes.putIfAbsent(c.chave, () => c.agregacaoEfetiva);
     }
-    final numericas = [for (final c in widget.colunas) if (c.ehNumerica) c];
+    final numericas = [
+      for (final c in widget.colunas)
+        if (c.ehNumerica) c,
+    ];
     if (inicial && numericas.isNotEmpty) _colunaResumoAtiva = numericas.first.chave;
   }
 
   Object _chaveDe(T item) => widget.chaveItem?.call(item) ?? (item as Object);
   Map<String, ColunaGrade<T>> get _mapa => {for (final c in _ordemColunas) c.chave: c};
-  List<ColunaGrade<T>> get _visiveisCols => [for (final c in _ordemColunas) if (_visiveis.contains(c.chave)) c];
+  List<ColunaGrade<T>> get _visiveisCols => [
+    for (final c in _ordemColunas)
+      if (_visiveis.contains(c.chave)) c,
+  ];
 
-  TextEditingController _ctrlPara(String chave) =>
-      _ctrlFiltros.putIfAbsent(chave, () => TextEditingController(text: _filtrosColuna[chave] ?? ''));
+  TextEditingController _ctrlPara(String chave) => _ctrlFiltros.putIfAbsent(chave, () => TextEditingController(text: _filtrosColuna[chave] ?? ''));
 
   void _limparFiltros() {
     for (final c in _ctrlFiltros.values) {
@@ -131,7 +139,10 @@ class _GradeFuncionalState<T> extends State<GradeFuncional<T>> {
   List<T> _aplicarFiltros(List<T> base, Map<String, ColunaGrade<T>> mapa) {
     final ativos = _filtrosColuna.entries.where((e) => e.value.trim().isNotEmpty).toList();
     if (ativos.isEmpty) return base;
-    return [for (final item in base) if (_atendeFiltros(item, ativos, mapa)) item];
+    return [
+      for (final item in base)
+        if (_atendeFiltros(item, ativos, mapa)) item,
+    ];
   }
 
   bool _atendeFiltros(T item, List<MapEntry<String, String>> ativos, Map<String, ColunaGrade<T>> mapa) {
@@ -176,17 +187,17 @@ class _GradeFuncionalState<T> extends State<GradeFuncional<T>> {
   }
 
   void _alternarOrdenacao(String chave) => setState(() {
-        if (_colunaOrdenacao != chave) {
-          _colunaOrdenacao = chave;
-          _direcao = DirecaoOrdenacaoGrade.crescente;
-        } else if (_direcao == DirecaoOrdenacaoGrade.crescente) {
-          _direcao = DirecaoOrdenacaoGrade.decrescente;
-        } else {
-          _colunaOrdenacao = null;
-          _direcao = DirecaoOrdenacaoGrade.nenhuma;
-        }
-        _pagina = 0;
-      });
+    if (_colunaOrdenacao != chave) {
+      _colunaOrdenacao = chave;
+      _direcao = DirecaoOrdenacaoGrade.crescente;
+    } else if (_direcao == DirecaoOrdenacaoGrade.crescente) {
+      _direcao = DirecaoOrdenacaoGrade.decrescente;
+    } else {
+      _colunaOrdenacao = null;
+      _direcao = DirecaoOrdenacaoGrade.nenhuma;
+    }
+    _pagina = 0;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -201,14 +212,21 @@ class _GradeFuncionalState<T> extends State<GradeFuncional<T>> {
     final fim = math.min(ini + widget.porPagina, ordenados.length);
     final paginaItens = ordenados.sublist(ini, fim);
 
-    final numericas = [for (final c in visiveis) if (c.ehNumerica) c];
-    final todosNum = [for (final c in _ordemColunas) if (c.ehNumerica) c];
+    final numericas = [
+      for (final c in visiveis)
+        if (c.ehNumerica) c,
+    ];
+    final todosNum = [
+      for (final c in _ordemColunas)
+        if (c.ehNumerica) c,
+    ];
     final baseResumo = _selecionados.isNotEmpty
-        ? [for (final i in ordenados) if (_selecionados.contains(_chaveDe(i))) i]
+        ? [
+            for (final i in ordenados)
+              if (_selecionados.contains(_chaveDe(i))) i,
+          ]
         : ordenados;
-    final colResumo = (_colunaResumoAtiva != null && numericas.any((c) => c.chave == _colunaResumoAtiva))
-        ? mapa[_colunaResumoAtiva!]
-        : numericas.firstOrNull;
+    final colResumo = (_colunaResumoAtiva != null && numericas.any((c) => c.chave == _colunaResumoAtiva)) ? mapa[_colunaResumoAtiva!] : numericas.firstOrNull;
 
     return Container(
       decoration: BoxDecoration(
@@ -327,9 +345,7 @@ class _GradeFuncionalState<T> extends State<GradeFuncional<T>> {
                             marcar ? _selecionados.addAll(chaves) : _selecionados.removeAll(chaves);
                           }),
                           aoAlternarItem: (k, marcar) => setState(() => marcar ? _selecionados.add(k) : _selecionados.remove(k)),
-                          aoAlternarGrupo: (g) => setState(
-                            () => _gruposRecolhidos.contains(g) ? _gruposRecolhidos.remove(g) : _gruposRecolhidos.add(g),
-                          ),
+                          aoAlternarGrupo: (g) => setState(() => _gruposRecolhidos.contains(g) ? _gruposRecolhidos.remove(g) : _gruposRecolhidos.add(g)),
                           aoTocarItem: widget.aoTocarItem,
                           aoLimparFiltros: _limparFiltros,
                         ),
@@ -340,8 +356,7 @@ class _GradeFuncionalState<T> extends State<GradeFuncional<T>> {
                             calculadas: _calculadas,
                             mapa: mapa,
                             agregacoes: _agregacoes,
-                            aoCiclarAgregacao: (k, tipo) =>
-                                setState(() => _agregacoes[k] = tipo.proximo(permitirMatematicas: true)),
+                            aoCiclarAgregacao: (k, tipo) => setState(() => _agregacoes[k] = tipo.proximo(permitirMatematicas: true)),
                           ),
                       ],
                     ),
@@ -350,8 +365,7 @@ class _GradeFuncionalState<T> extends State<GradeFuncional<T>> {
               );
             },
           ),
-          if (totalPaginas > 1)
-            PaginacaoGrade(atual: pagAtual, total: totalPaginas, de: ini + 1, ate: fim, registros: ordenados.length, aoMudar: (p) => setState(() => _pagina = p)),
+          if (totalPaginas > 1) PaginacaoGrade(atual: pagAtual, total: totalPaginas, de: ini + 1, ate: fim, registros: ordenados.length, aoMudar: (p) => setState(() => _pagina = p)),
           BarraResumoGrade<T>(
             baseResumo: baseResumo,
             selecaoAtiva: _selecionados.isNotEmpty,
@@ -371,8 +385,7 @@ class _GradeFuncionalState<T> extends State<GradeFuncional<T>> {
       subtitulo: widget.subtituloExportacao ?? '${ordenados.length} registros visíveis na grade',
       colunas: [for (final c in visiveis) c.titulo, for (final calc in _calculadas) calc.titulo],
       linhas: [
-        for (final item in ordenados)
-          [for (final c in visiveis) c.textoExportacao(item), for (final calc in _calculadas) calc.formatar(calc.calcular(item, mapa))],
+        for (final item in ordenados) [for (final c in visiveis) c.textoExportacao(item), for (final calc in _calculadas) calc.formatar(calc.calcular(item, mapa))],
       ],
       aoBaixarExcel: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Planilha CSV/Excel da grade gerada com sucesso.'))),
       aoBaixarPdf: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Documento PDF da grade preparado para impressão.'))),

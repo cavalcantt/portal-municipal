@@ -7,14 +7,7 @@ import 'movimento.dart';
 /// Esqueleto de toda tela de módulo: título, ações, botão "Como funciona" e o
 /// conteúdo rolando, com largura máxima para não esticar em telas grandes.
 class TelaPadrao extends StatelessWidget {
-  const TelaPadrao({
-    super.key,
-    required this.titulo,
-    required this.passos,
-    required this.filhos,
-    this.subtitulo,
-    this.acoes = const [],
-  });
+  const TelaPadrao({super.key, required this.titulo, required this.passos, required this.filhos, this.subtitulo, this.acoes = const []});
 
   final String titulo;
   final String? subtitulo;
@@ -41,12 +34,17 @@ class TelaPadrao extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Entrada(child: _Cabecalho(titulo: titulo, subtitulo: subtitulo, acoes: acoes, passos: passos)),
+                        Entrada(
+                          child: _Cabecalho(titulo: titulo, subtitulo: subtitulo, acoes: acoes, passos: passos),
+                        ),
                         const SizedBox(height: Espaco.g),
                         // cada bloco entra suavemente sem deixar a tela vazia na abertura
                         for (final (i, f) in filhos.indexed) ...[
                           if (i > 0) const SizedBox(height: Espaco.m + 2),
-                          Entrada(atraso: Duration(milliseconds: 25 * (i < 5 ? i + 1 : 5)), child: f),
+                          Entrada(
+                            atraso: Duration(milliseconds: 25 * (i < 5 ? i + 1 : 5)),
+                            child: f,
+                          ),
                         ],
                       ],
                     ),
@@ -71,11 +69,7 @@ class _Cabecalho extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final ajuda = OutlinedButton.icon(
-      onPressed: () => mostrarPassoAPasso(context, passos),
-      icon: const Icon(Icons.help_outline_rounded, size: 18),
-      label: const Text('Como funciona'),
-    );
+    final ajuda = OutlinedButton.icon(onPressed: () => mostrarPassoAPasso(context, passos), icon: const Icon(Icons.help_outline_rounded, size: 18), label: const Text('Como funciona'));
     return Wrap(
       spacing: Espaco.m,
       runSpacing: Espaco.m,
@@ -88,10 +82,7 @@ class _Cabecalho extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(titulo, style: t.headlineSmall),
-              if (subtitulo != null) ...[
-                const SizedBox(height: Espaco.xs),
-                Text(subtitulo!, style: t.bodyMedium?.copyWith(color: Cores.textoSuave)),
-              ],
+              if (subtitulo != null) ...[const SizedBox(height: Espaco.xs), Text(subtitulo!, style: t.bodyMedium?.copyWith(color: Cores.textoSuave))],
             ],
           ),
         ),
@@ -123,10 +114,7 @@ class Grade extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var k = 0; k < colunas; k++) ...[
-                  if (k > 0) const SizedBox(width: gap),
-                  Expanded(child: k < fileira.length ? fileira[k] : const SizedBox()),
-                ],
+                for (var k = 0; k < colunas; k++) ...[if (k > 0) const SizedBox(width: gap), Expanded(child: k < fileira.length ? fileira[k] : const SizedBox())],
               ],
             ),
           ),

@@ -11,14 +11,7 @@ import 'movimento.dart';
 /// tridimensional desenhado em tela e flutuação senoidal sutil (desligada se o
 /// sistema/teste pedir redução de movimento).
 class Emblema3D extends StatefulWidget {
-  const Emblema3D({
-    super.key,
-    this.assetNome,
-    required this.iconeFallback,
-    this.cor,
-    this.tamanho = 56,
-    this.flutuar = true,
-  });
+  const Emblema3D({super.key, this.assetNome, required this.iconeFallback, this.cor, this.tamanho = 56, this.flutuar = true});
 
   final String? assetNome;
   final IconData iconeFallback;
@@ -31,10 +24,7 @@ class Emblema3D extends StatefulWidget {
 }
 
 class _Emblema3DState extends State<Emblema3D> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2600),
-  );
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
 
   @override
   void didChangeDependencies() {
@@ -64,18 +54,10 @@ class _Emblema3DState extends State<Emblema3D> with SingleTickerProviderStateMix
               width: widget.tamanho,
               height: widget.tamanho,
               fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => _EmblemaVetorial3D(
-                icone: widget.iconeFallback,
-                cor: widget.cor ?? Theme.of(context).colorScheme.primary,
-                tamanho: widget.tamanho,
-              ),
+              errorBuilder: (_, _, _) => _EmblemaVetorial3D(icone: widget.iconeFallback, cor: widget.cor ?? Theme.of(context).colorScheme.primary, tamanho: widget.tamanho),
             ),
           )
-        : _EmblemaVetorial3D(
-            icone: widget.iconeFallback,
-            cor: widget.cor ?? Theme.of(context).colorScheme.primary,
-            tamanho: widget.tamanho,
-          );
+        : _EmblemaVetorial3D(icone: widget.iconeFallback, cor: widget.cor ?? Theme.of(context).colorScheme.primary, tamanho: widget.tamanho);
 
     final reduzido = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (!widget.flutuar || reduzido) {
@@ -151,18 +133,9 @@ class _PintorCuboClay3D extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(size.width * 0.28));
     canvas.drawRRect(
       rrect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [clara, principal, escura],
-          stops: const [0.0, 0.55, 1.0],
-        ).createShader(rect),
+      Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [clara, principal, escura], stops: const [0.0, 0.55, 1.0]).createShader(rect),
     );
-    final glossRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(size.width * 0.14, size.height * 0.08, size.width * 0.72, size.height * 0.34),
-      Radius.circular(size.width * 0.2),
-    );
+    final glossRect = RRect.fromRectAndRadius(Rect.fromLTWH(size.width * 0.14, size.height * 0.08, size.width * 0.72, size.height * 0.34), Radius.circular(size.width * 0.2));
     canvas.drawRRect(
       glossRect,
       Paint()
@@ -175,21 +148,12 @@ class _PintorCuboClay3D extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PintorCuboClay3D old) =>
-      old.clara != clara || old.principal != principal || old.escura != escura;
+  bool shouldRepaint(_PintorCuboClay3D old) => old.clara != clara || old.principal != principal || old.escura != escura;
 }
 
 /// Medidor circular 3D animado ("82%" / "98%") para explicar lotação, acurácia ou prontidão.
 class Medidor3D extends StatelessWidget {
-  const Medidor3D({
-    super.key,
-    required this.valor,
-    required this.rotulo,
-    this.subtitulo,
-    this.cor,
-    this.tamanho = 112,
-    this.textoCentro,
-  });
+  const Medidor3D({super.key, required this.valor, required this.rotulo, this.subtitulo, this.cor, this.tamanho = 112, this.textoCentro});
 
   final double valor;
   final String rotulo;
@@ -225,7 +189,11 @@ class Medidor3D extends StatelessWidget {
         ),
         if (rotulo.isNotEmpty) ...[
           const SizedBox(height: Espaco.p),
-          Text(rotulo, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600), textAlign: TextAlign.center),
+          Text(
+            rotulo,
+            style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            textAlign: TextAlign.center,
+          ),
         ],
         if (subtitulo != null) Text(subtitulo!, style: t.bodySmall, textAlign: TextAlign.center),
       ],
@@ -245,8 +213,23 @@ class _PintorMedidor3D extends CustomPainter {
     final raio = (size.width - stroke) / 2;
     final rect = Rect.fromCircle(center: centro, radius: raio);
 
-    canvas.drawCircle(centro, raio - stroke * 0.65, Paint()..color = Colors.white..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1));
-    canvas.drawArc(rect, 0, math.pi * 2, false, Paint()..color = cor.withValues(alpha: 0.12)..style = PaintingStyle.stroke..strokeWidth = stroke);
+    canvas.drawCircle(
+      centro,
+      raio - stroke * 0.65,
+      Paint()
+        ..color = Colors.white
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1),
+    );
+    canvas.drawArc(
+      rect,
+      0,
+      math.pi * 2,
+      false,
+      Paint()
+        ..color = cor.withValues(alpha: 0.12)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke,
+    );
     if (progresso <= 0) return;
 
     final sweep = math.pi * 2 * progresso;
@@ -282,17 +265,7 @@ class _PintorMedidor3D extends CustomPainter {
 
 /// Cartão de destaque 3D com pedestal luminoso, paralaxe ao cursor e selo vivo opcional.
 class CartaoDestaque3D extends StatelessWidget {
-  const CartaoDestaque3D({
-    super.key,
-    required this.titulo,
-    required this.subtitulo,
-    required this.emblema,
-    this.metrica,
-    this.variacao,
-    this.seloVivo,
-    this.cor,
-    this.acao,
-  });
+  const CartaoDestaque3D({super.key, required this.titulo, required this.subtitulo, required this.emblema, this.metrica, this.variacao, this.seloVivo, this.cor, this.acao});
 
   final String titulo;
   final String subtitulo;
@@ -317,12 +290,7 @@ class CartaoDestaque3D extends StatelessWidget {
             borderRadius: BorderRadius.circular(Raio.g),
             border: Border.all(color: Color.lerp(Cores.borda, cor ?? Theme.of(context).colorScheme.primary, 0.25)!),
             boxShadow: Sombras.media,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [topoLuminoso, meio, Cores.superficie],
-              stops: const [0.0, 0.45, 1.0],
-            ),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [topoLuminoso, meio, Cores.superficie], stops: const [0.0, 0.45, 1.0]),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(Raio.g),
@@ -371,7 +339,12 @@ class CartaoDestaque3D extends StatelessWidget {
                                 children: [
                                   const Pulso(cor: Cores.sucesso, tamanho: 6),
                                   const SizedBox(width: 4),
-                                  Flexible(child: Text(seloVivo!, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: cor ?? Theme.of(context).colorScheme.primary))),
+                                  Flexible(
+                                    child: Text(
+                                      seloVivo!,
+                                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: cor ?? Theme.of(context).colorScheme.primary),
+                                    ),
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 4),
@@ -386,7 +359,10 @@ class CartaoDestaque3D extends StatelessWidget {
                                 runSpacing: Espaco.xs,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Text(metrica!, style: t.titleLarge?.copyWith(color: cor ?? Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
+                                  Text(
+                                    metrica!,
+                                    style: t.titleLarge?.copyWith(color: cor ?? Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800),
+                                  ),
                                   if (variacao != null) Etiqueta(variacao!, cor: cor ?? Theme.of(context).colorScheme.primary),
                                 ],
                               ),

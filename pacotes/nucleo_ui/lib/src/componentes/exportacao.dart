@@ -23,26 +23,12 @@ Future<void> mostrarPreviaExportacaoModal(
     context,
     titulo: 'Prévia de exportação: $titulo',
     subtitulo: subtitulo,
-    conteudo: (ctx) => _ConteudoPreviaExportacao(
-      titulo: titulo,
-      colunas: colunas,
-      linhas: linhas,
-      leituraResumo: leituraResumo,
-      aoBaixarExcel: aoBaixarExcel,
-      aoBaixarPdf: aoBaixarPdf,
-    ),
+    conteudo: (ctx) => _ConteudoPreviaExportacao(titulo: titulo, colunas: colunas, linhas: linhas, leituraResumo: leituraResumo, aoBaixarExcel: aoBaixarExcel, aoBaixarPdf: aoBaixarPdf),
   );
 }
 
 class _ConteudoPreviaExportacao extends StatelessWidget {
-  const _ConteudoPreviaExportacao({
-    required this.titulo,
-    required this.colunas,
-    required this.linhas,
-    this.leituraResumo,
-    this.aoBaixarExcel,
-    this.aoBaixarPdf,
-  });
+  const _ConteudoPreviaExportacao({required this.titulo, required this.colunas, required this.linhas, this.leituraResumo, this.aoBaixarExcel, this.aoBaixarPdf});
 
   final String titulo;
   final List<String> colunas;
@@ -80,7 +66,7 @@ class _ConteudoPreviaExportacao extends StatelessWidget {
                       Text(
                         leituraResumo ??
                             'Total de ${Formato.plural(linhas.length, 'registro filtrado', 'registros filtrados')} e ${Formato.plural(linhas.length, 'pronto', 'prontos')} para exportação. '
-                            'Selecione o formato desejado abaixo.',
+                                'Selecione o formato desejado abaixo.',
                         style: t.bodySmall,
                       ),
                     ],
@@ -100,10 +86,7 @@ class _ConteudoPreviaExportacao extends StatelessWidget {
               for (final (i, col) in colunas.indexed)
                 ColunaTabela(
                   col,
-                  (linha) => Text(
-                    i < linha.length ? linha[i] : '—',
-                    style: i == 0 ? const TextStyle(fontWeight: FontWeight.w600) : null,
-                  ),
+                  (linha) => Text(i < linha.length ? linha[i] : '—', style: i == 0 ? const TextStyle(fontWeight: FontWeight.w600) : null),
                   flex: i == 0 ? 2 : 1,
                 ),
             ],
@@ -115,10 +98,7 @@ class _ConteudoPreviaExportacao extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Fechar'),
-              ),
+              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Fechar')),
               const SizedBox(width: Espaco.m),
               if (aoBaixarExcel != null)
                 OutlinedButton.icon(

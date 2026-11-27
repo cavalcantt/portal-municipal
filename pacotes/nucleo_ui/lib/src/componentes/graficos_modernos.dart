@@ -9,12 +9,7 @@ import 'movimento.dart';
 /// Etapa individual de [FunilConversao3D] (referência Pinterest Funil Glassmorphism).
 @immutable
 class EtapaFunil {
-  const EtapaFunil({
-    required this.rotulo,
-    required this.valor,
-    required this.cor,
-    this.detalhe,
-  });
+  const EtapaFunil({required this.rotulo, required this.valor, required this.cor, this.detalhe});
 
   final String rotulo;
   final int valor;
@@ -24,13 +19,7 @@ class EtapaFunil {
 
 /// Funil de conversão 3D em camadas volumétricas com taxas percentuais animadas.
 class FunilConversao3D extends StatelessWidget {
-  const FunilConversao3D({
-    super.key,
-    required this.titulo,
-    this.subtitulo,
-    required this.etapas,
-    this.acao,
-  });
+  const FunilConversao3D({super.key, required this.titulo, this.subtitulo, required this.etapas, this.acao});
 
   final String titulo;
   final String? subtitulo;
@@ -80,11 +69,7 @@ class FunilConversao3D extends StatelessWidget {
                             ),
                           Text(
                             '${etapa.valor}',
-                            style: t.titleMedium?.copyWith(
-                              color: etapa.cor,
-                              fontWeight: FontWeight.w800,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
+                            style: t.titleMedium?.copyWith(color: etapa.cor, fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()]),
                           ),
                           Etiqueta('${((etapa.valor / topo) * 100).round()}%', cor: etapa.cor),
                         ],
@@ -106,19 +91,9 @@ class FunilConversao3D extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 10),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(Raio.total),
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [Color.lerp(etapa.cor, Colors.white, 0.28)!, etapa.cor],
-                                ),
+                                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(etapa.cor, Colors.white, 0.28)!, etapa.cor]),
                                 border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: etapa.cor.withValues(alpha: 0.24),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
+                                boxShadow: [BoxShadow(color: etapa.cor.withValues(alpha: 0.24), blurRadius: 8, offset: const Offset(0, 3))],
                               ),
                               alignment: Alignment.center,
                               child: cabeDetalhe && etapa.detalhe != null
@@ -146,15 +121,7 @@ class FunilConversao3D extends StatelessWidget {
 
 /// Medidor semicircular 3D segmentado em blocos radiais (referência Pinterest Meditrac Gauge).
 class MedidorSemicirculo3D extends StatelessWidget {
-  const MedidorSemicirculo3D({
-    super.key,
-    required this.valor,
-    required this.rotulo,
-    this.valorTexto,
-    this.subtitulo,
-    this.cor,
-    this.largura = 230,
-  });
+  const MedidorSemicirculo3D({super.key, required this.valor, required this.rotulo, this.valorTexto, this.subtitulo, this.cor, this.largura = 230});
 
   final double valor;
   final String rotulo;
@@ -187,12 +154,7 @@ class MedidorSemicirculo3D extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     valorTexto ?? '${(v * 100).toStringAsFixed(1).replaceAll('.', ',')}%',
-                    style: t.headlineSmall?.copyWith(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      color: Cores.texto,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                    style: t.headlineSmall?.copyWith(fontSize: 28, fontWeight: FontWeight.w800, color: Cores.texto, fontFeatures: const [FontFeature.tabularFigures()]),
                   ),
                 ),
               ],
@@ -200,11 +162,12 @@ class MedidorSemicirculo3D extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Espaco.p),
-        Text(rotulo, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: Cores.textoSuave), textAlign: TextAlign.center),
-        if (subtitulo != null) ...[
-          const SizedBox(height: 2),
-          Text(subtitulo!, style: t.bodySmall, textAlign: TextAlign.center),
-        ],
+        Text(
+          rotulo,
+          style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: Cores.textoSuave),
+          textAlign: TextAlign.center,
+        ),
+        if (subtitulo != null) ...[const SizedBox(height: 2), Text(subtitulo!, style: t.bodySmall, textAlign: TextAlign.center)],
       ],
     );
   }
@@ -259,13 +222,7 @@ class _PintorSemicirculoBlocos extends CustomPainter {
 /// Item de atalho rápido da tela inicial do módulo (referência Pinterest Docs Shortcuts).
 @immutable
 class ItemAtalhoRapido {
-  const ItemAtalhoRapido({
-    required this.titulo,
-    required this.subtitulo,
-    required this.icone,
-    required this.cor,
-    required this.onTap,
-  });
+  const ItemAtalhoRapido({required this.titulo, required this.subtitulo, required this.icone, required this.cor, required this.onTap});
 
   final String titulo;
   final String subtitulo;
@@ -297,12 +254,7 @@ class FaixaAtalhosRapidos extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (var c = 0; c < colunas; c++) ...[
-                    if (c > 0) const SizedBox(width: Espaco.m),
-                    Expanded(
-                      child: c < linha.length ? _CartaoAtalho3D(item: linha[c]) : const SizedBox.shrink(),
-                    ),
-                  ],
+                  for (var c = 0; c < colunas; c++) ...[if (c > 0) const SizedBox(width: Espaco.m), Expanded(child: c < linha.length ? _CartaoAtalho3D(item: linha[c]) : const SizedBox.shrink())],
                 ],
               ),
             ],
@@ -331,11 +283,7 @@ class _CartaoAtalho3D extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color.lerp(item.cor, Colors.white, 0.30)!, item.cor],
-                ),
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(item.cor, Colors.white, 0.30)!, item.cor]),
                 borderRadius: BorderRadius.circular(Raio.m),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
                 boxShadow: Sombras.flutuante(item.cor),

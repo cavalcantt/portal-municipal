@@ -24,9 +24,7 @@ class TabelaDados<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (linhas.isEmpty && vazio != null) return vazio!;
-    return LayoutBuilder(
-      builder: (context, c) => c.maxWidth < 640 ? _empilhada(context) : _larga(context),
-    );
+    return LayoutBuilder(builder: (context, c) => c.maxWidth < 640 ? _empilhada(context) : _larga(context));
   }
 
   Widget _larga(BuildContext context) {
@@ -41,10 +39,7 @@ class TabelaDados<T> extends StatelessWidget {
             for (final (i, col) in colunas.indexed)
               Expanded(
                 flex: col.flex,
-                child: Align(
-                  alignment: col.alinharDireita ? Alignment.centerRight : Alignment.centerLeft,
-                  child: celulas[i],
-                ),
+                child: Align(alignment: col.alinharDireita ? Alignment.centerRight : Alignment.centerLeft, child: celulas[i]),
               ),
           ],
         ),

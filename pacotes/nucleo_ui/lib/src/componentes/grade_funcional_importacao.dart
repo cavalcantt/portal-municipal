@@ -37,12 +37,7 @@ void mostrarImportacaoGradeModal(
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Aviso(
-              titulo: 'Colunas esperadas',
-              texto: '${colunasEsperadas.join(' · ')}. A primeira linha deve conter os cabeçalhos.',
-              cor: Cores.info,
-              icone: Icons.table_view_rounded,
-            ),
+            Aviso(titulo: 'Colunas esperadas', texto: '${colunasEsperadas.join(' · ')}. A primeira linha deve conter os cabeçalhos.', cor: Cores.info, icone: Icons.table_view_rounded),
             const SizedBox(height: Espaco.m),
             Wrap(
               spacing: Espaco.p,
@@ -90,28 +85,17 @@ void mostrarImportacaoGradeModal(
               maxLines: 6,
               minLines: 4,
               onChanged: (_) => setM(() => erro = ''),
-              decoration: const InputDecoration(
-                labelText: 'Conteúdo CSV / TSV',
-                hintText: 'Cole aqui linhas do Excel, LibreOffice Calc ou arquivo .csv...',
-                alignLabelWithHint: true,
-              ),
+              decoration: const InputDecoration(labelText: 'Conteúdo CSV / TSV', hintText: 'Cole aqui linhas do Excel, LibreOffice Calc ou arquivo .csv...', alignLabelWithHint: true),
               style: t.bodyMedium?.copyWith(fontFamily: 'monospace'),
             ),
-            if (erro.isNotEmpty) ...[
-              const SizedBox(height: Espaco.p),
-              Etiqueta(erro, cor: Cores.perigo, icone: Icons.error_outline_rounded),
-            ],
+            if (erro.isNotEmpty) ...[const SizedBox(height: Espaco.p), Etiqueta(erro, cor: Cores.perigo, icone: Icons.error_outline_rounded)],
             if (res.colunas.isNotEmpty) ...[
               const SizedBox(height: Espaco.m),
               Wrap(
                 spacing: Espaco.p,
                 runSpacing: Espaco.p,
                 children: [
-                  Etiqueta(
-                    '${Formato.plural(res.linhas.length, 'linha')} ${res.linhas.length == 1 ? 'pronta' : 'prontas'}',
-                    cor: cor,
-                    icone: Icons.table_rows_rounded,
-                  ),
+                  Etiqueta('${Formato.plural(res.linhas.length, 'linha')} ${res.linhas.length == 1 ? 'pronta' : 'prontas'}', cor: cor, icone: Icons.table_rows_rounded),
                   Etiqueta('${res.colunas.length} colunas · $sepNome', cor: Cores.info),
                 ],
               ),
@@ -134,13 +118,7 @@ void mostrarImportacaoGradeModal(
                 : () {
                     final importados = aoConfirmarImportacao(res.linhas, res.colunas);
                     Navigator.of(ctx).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          '${Formato.plural(importados, 'registro')} ${importados == 1 ? 'importado' : 'importados'} para a grade.',
-                        ),
-                      ),
-                    );
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${Formato.plural(importados, 'registro')} ${importados == 1 ? 'importado' : 'importados'} para a grade.')));
                   },
             icon: const Icon(Icons.file_download_done_rounded, size: 18),
             label: Text('Importar ${Formato.plural(res.linhas.length, 'registro')}'),
@@ -179,8 +157,7 @@ class _PreviaTabelaImportacao extends StatelessWidget {
           headingTextStyle: t.labelSmall?.copyWith(color: cor, fontWeight: FontWeight.w700),
           columns: [for (final c in resultado.colunas) DataColumn(label: Text(c))],
           rows: [
-            for (final linha in amostra)
-              DataRow(cells: [for (final v in linha) DataCell(Text(v, style: t.bodySmall))]),
+            for (final linha in amostra) DataRow(cells: [for (final v in linha) DataCell(Text(v, style: t.bodySmall))]),
           ],
         ),
       ),

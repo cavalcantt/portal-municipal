@@ -6,6 +6,7 @@ Plataforma modular para prefeituras de cidades pequenas: um núcleo comum e mód
 - Escopo da Educação: [`docs/ESCOPO_EDUCACAO.md`](docs/ESCOPO_EDUCACAO.md)
 - Escopo do Protocolo e GED: [`docs/ESCOPO_GED.md`](docs/ESCOPO_GED.md)
 - Escopo do Estoque, Almoxarifado e Farmácia: [`docs/ESCOPO_ESTOQUE.md`](docs/ESCOPO_ESTOQUE.md)
+- Gestão empresarial (Estoque, Compras, RH e Financeiro para empresas): [`docs/ESCOPO_GESTAO_EMPRESARIAL.md`](docs/ESCOPO_GESTAO_EMPRESARIAL.md)
 - Regras para quem programa: [`AGENTS.md`](AGENTS.md)
 - Como dividir o trabalho entre IAs: [`docs/COLABORACAO.md`](docs/COLABORACAO.md)
 

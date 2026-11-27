@@ -4,11 +4,7 @@ import 'tokens.dart';
 
 /// Tema único da plataforma. [primaria] é a cor da prefeitura.
 ThemeData temaPlataforma({Color primaria = Cores.primaria}) {
-  final esquema = ColorScheme.fromSeed(
-    seedColor: primaria,
-    primary: primaria,
-    surface: Cores.superficie,
-  );
+  final esquema = ColorScheme.fromSeed(seedColor: primaria, primary: primaria, surface: Cores.superficie);
   const textos = TextTheme(
     headlineSmall: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Cores.texto, letterSpacing: -.6, height: 1.2),
     titleLarge: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Cores.texto, letterSpacing: -.3),

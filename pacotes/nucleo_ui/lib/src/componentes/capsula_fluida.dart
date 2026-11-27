@@ -5,13 +5,7 @@ import '../tema/tokens.dart';
 /// Item configurável do seletor em cápsula fluida.
 @immutable
 class ItemCapsula<T> {
-  const ItemCapsula({
-    required this.valor,
-    required this.rotulo,
-    this.icone,
-    this.badge,
-    this.corBadge,
-  });
+  const ItemCapsula({required this.valor, required this.rotulo, this.icone, this.badge, this.corBadge});
 
   final T valor;
   final String rotulo;
@@ -52,12 +46,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final totalWidth = larguraTotal ?? (constraints.hasBoundedWidth ? constraints.maxWidth : itens.length * 168.0);
-        final pesos = [
-          for (final it in itens)
-            proporcional
-                ? (it.rotulo.length + (it.icone != null ? 5 : 2) + (it.badge != null ? 4 : 0)).toDouble()
-                : 1.0,
-        ];
+        final pesos = [for (final it in itens) proporcional ? (it.rotulo.length + (it.icone != null ? 5 : 2) + (it.badge != null ? 4 : 0)).toDouble() : 1.0];
         final somaPesos = pesos.fold(0.0, (a, b) => a + b).clamp(1.0, double.infinity);
         final larguras = [for (final p in pesos) ((totalWidth - 8) * p / somaPesos)];
         var esquerdaAtiva = 0.0;
@@ -74,9 +63,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
             color: Cores.fundo,
             borderRadius: BorderRadius.circular(altura / 2),
             border: Border.all(color: Cores.borda, width: 1.2),
-            boxShadow: const [
-              BoxShadow(color: Color(0x0A0F172A), blurRadius: 4, offset: Offset(0, 1)),
-            ],
+            boxShadow: const [BoxShadow(color: Color(0x0A0F172A), blurRadius: 4, offset: Offset(0, 1))],
           ),
           child: Stack(
             clipBehavior: Clip.none,
@@ -91,11 +78,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
                 width: larguraPilula,
                 child: Container(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Colors.white, Color(0xFFF8FAFF)],
-                    ),
+                    gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFF8FAFF)]),
                     borderRadius: BorderRadius.circular((altura - 8) / 2),
                     border: Border.all(color: Colors.white, width: 1.4),
                     boxShadow: Sombras.flutuante(corDestaque ?? Theme.of(context).colorScheme.primary),
@@ -128,13 +111,7 @@ class SeletorCapsulaFluida<T> extends StatelessWidget {
 }
 
 class _ItemCapsulaBtn<T> extends StatefulWidget {
-  const _ItemCapsulaBtn({
-    required this.item,
-    required this.ativo,
-    required this.corDestaque,
-    required this.ajustarEscala,
-    required this.aoTocar,
-  });
+  const _ItemCapsulaBtn({required this.item, required this.ativo, required this.corDestaque, required this.ajustarEscala, required this.aoTocar});
 
   final ItemCapsula<T> item;
   final bool ativo;
@@ -151,26 +128,17 @@ class _ItemCapsulaBtnState<T> extends State<_ItemCapsulaBtn<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final corTexto = widget.ativo
-        ? widget.corDestaque
-        : (_hover ? Cores.texto : Cores.textoSuave);
+    final corTexto = widget.ativo ? widget.corDestaque : (_hover ? Cores.texto : Cores.textoSuave);
     final conteudo = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.item.icone != null) ...[
-            Icon(widget.item.icone, size: 15, color: corTexto),
-            const SizedBox(width: 5),
-          ],
+          if (widget.item.icone != null) ...[Icon(widget.item.icone, size: 15, color: corTexto), const SizedBox(width: 5)],
           Text(
             widget.item.rotulo,
-            style: TextStyle(
-              fontSize: 12.2,
-              fontWeight: widget.ativo ? FontWeight.w700 : FontWeight.w600,
-              color: corTexto,
-            ),
+            style: TextStyle(fontSize: 12.2, fontWeight: widget.ativo ? FontWeight.w700 : FontWeight.w600, color: corTexto),
             maxLines: 1,
           ),
           if (widget.item.badge != null) ...[
@@ -183,11 +151,7 @@ class _ItemCapsulaBtnState<T> extends State<_ItemCapsulaBtn<T>> {
               ),
               child: Text(
                 widget.item.badge!,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: widget.item.corBadge ?? widget.corDestaque,
-                ),
+                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: widget.item.corBadge ?? widget.corDestaque),
               ),
             ),
           ],

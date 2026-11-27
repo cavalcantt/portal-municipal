@@ -5,10 +5,12 @@ Vale para o Claude Code, o Antigravity e qualquer dev. Leia antes de mudar algo.
 ## 1. Estrutura
 
 ```
-pacotes/nucleo      município, módulos, usuário, permissões (não conhece módulo nenhum)
+pacotes/nucleo      organização (prefeitura ou empresa), módulos, usuário, permissões (não conhece módulo nenhum)
 pacotes/nucleo_ui   design system: tema, componentes, ajuda passo a passo
+pacotes/cadastros   cadastros usados por mais de um módulo (itens com código e descrição, fornecedores,
+                    locais, setores) e os eventos entre módulos (não conhece módulo nenhum)
 modulos/<nome>      um módulo por pasta (educacao, saude, compras...)
-apps/<nome>         apps que juntam os módulos (portal_prefeitura...)
+apps/<nome>         apps que juntam os módulos (portal_prefeitura, portal_empresas)
 docs/               arquitetura, escopo, fluxogramas (Mermaid), tarefas
 ferramentas/        scripts (mapa do código etc.)
 ```
@@ -25,7 +27,7 @@ lib/src/widgets/         peças usadas só neste módulo
 
 ## 2. Regras (os testes em `apps/portal_prefeitura/test/arquitetura_test.dart` conferem)
 
-1. **Módulo não importa outro módulo.** Só `nucleo` e `nucleo_ui`. Se dois módulos precisam da mesma coisa, ela sobe para o núcleo.
+1. **Módulo não importa outro módulo.** Só `nucleo`, `nucleo_ui` e `cadastros`. Se dois módulos precisam da mesma coisa, ela sobe para um pacote. Quando um módulo precisa saber o que outro fez, ele lê um evento ou um resumo do `cadastros`, e o app liga os dois (ex.: `apps/portal_empresas/lib/integracoes.dart`).
 2. **O núcleo não conhece módulo nenhum.**
 3. **Toda tela usa `TelaPadrao` e tem `passos:` (o "Como funciona").** Marque as partes da tela com `AlvoAjuda(id: ...)` e explique cada uma em um passo.
 4. **Arquivo com no máximo 450 linhas.** Passou disso, divida por assunto.
@@ -48,6 +50,11 @@ lib/src/widgets/         peças usadas só neste módulo
 - Ao tocar, o cartão **afunda e volta** (`Toque`); com o mouse, sobe de leve.
 - Modal entra subindo com fade. Passos do cadastro deslizam.
 - Respeitar "reduzir movimento" do sistema (os componentes já respeitam).
+
+### Onde ficam os botões
+- **No topo da tela só o título e o "Como funciona".** Botão que muda dados (Novo, Entrada, Saída, Transferir, Salvar) fica **perto do que ele muda**: logo acima da lista (`BarraAcoesLista` ou `VisaoDados(acoes: ...)`), no canto da seção (`Secao(acao: ...)`) ou no fim do formulário.
+- Exceção: botão que só **troca a visualização da página** (ex.: "Ver gráficos" no painel) pode ficar ao lado do "Como funciona".
+- **Cartões ou Grade** é o seletor pequeno (`SeletorVisao`), no **canto direito da barra de filtros**: `VisaoDados(filtros: (seletor) => BarraFiltros(..., direita: seletor))`.
 
 ### Filtros
 - **Toda tela com informação tem a `BarraFiltros`:** busca (**atalho Ctrl K ou /**, Esc limpa) e **período** quando a informação tiver data.
