@@ -33,11 +33,7 @@ class PainelPlanosClinicos extends ConsumerWidget {
             color: Color.lerp(Cores.superficie, Cores.inclusao, 0.08),
             borderRadius: BorderRadius.circular(Raio.m),
           ),
-          child: Wrap(
-            spacing: Espaco.p,
-            runSpacing: Espaco.p,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.spaceBetween,
+          child: Row(
             children: [
               const Expanded(
                 child: Column(
@@ -49,6 +45,7 @@ class PainelPlanosClinicos extends ConsumerWidget {
                   ],
                 ),
               ),
+              const SizedBox(width: Espaco.m),
               FilledButton.icon(
                 style: FilledButton.styleFrom(backgroundColor: Cores.inclusao),
                 onPressed: () => mostrarImportarPtiModal(context, ref, alunoId: aluno.id, alunoNome: aluno.nome),

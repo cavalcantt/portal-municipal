@@ -29,5 +29,13 @@ void main() {
     await tester.tap(find.text('Currículo Adaptado'));
     await tester.pumpAndSettle();
     expect(find.text('Adaptações Curriculares Ativas'), findsOneWidget);
+
+    await tester.tap(find.text('PTI Clínica'));
+    await tester.pumpAndSettle();
+    expect(find.text('Integrar PTI'), findsOneWidget);
+
+    await tester.tap(find.text('Diário AEE'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registrar dia'), findsOneWidget);
   });
 }
