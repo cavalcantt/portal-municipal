@@ -17,6 +17,10 @@ O caminho de uma criança com TEA, por exemplo:
 
 A criança treina **na clínica, na escola e em casa, sobre o mesmo plano**. Isso é o centro do produto: toda tela que tocar em inclusão, PEI, PTI ou atividades precisa deixar esse caminho claro e fácil.
 
+### Professor de AEE e profissional de apoio
+
+No app do professor e no portal, o **professor de AEE** (sala de recursos) e o **profissional de apoio** (acompanha o aluno em sala) veem **somente a parte de AEE e inclusão**: os alunos da inclusão que estão com eles, o PEI e o PTI desses alunos, o registro diário, as atividades adaptadas e a conversa com a família e com a professora da turma. Nada de notas, frequência da turma ou dados de outros alunos.
+
 ### Atividades para todas as crianças, com e sem neurodivergência
 
 - A professora passa atividades para **a turma toda** (tarefa de casa, leitura, exercício) e também **atividades individuais** para quem tem PEI, adaptadas ao plano dele.

@@ -11,11 +11,16 @@
 
 ### 041 · Controle por cargo de verdade (o mais importante)
 Hoje todo perfil vê tudo: nenhuma `TelaModulo` usa `cargos:` e nenhuma tela filtra pela escola de quem entrou.
-- Incluir os cargos **professor**, **secretário escolar** e **nutricionista** no `Cargo` (núcleo).
+- Incluir os cargos **professor**, **professor de AEE**, **profissional de apoio**, **secretário escolar** e **nutricionista** no `Cargo` (núcleo).
 - Definir em cada `TelaModulo` quem vê (`cargos:`). Ex.: VAAR, Seleção e remoção e Perfis e acessos só Secretaria; Diário e Frequência para professor; Alimentação para nutricionista.
 - **Escopo por escola:** diretor, coordenador e secretário escolar veem só a escola dele (`Usuario.unidade`); professor só as turmas dele. Fazer isso num provider único (ex.: `escopoProvider`) que todas as telas usam para filtrar, não tela por tela.
 - Ações também por cargo: só a Secretaria roda a matrícula automática; só o professor lança nota da própria turma.
-- Perfis de demonstração na entrada: Secretária, Diretora, Professora e Nutricionista, cada um vendo o que deve.
+- **Professor de AEE e profissional de apoio veem somente a parte de AEE e inclusão:**
+  - cargos novos: **professor de AEE** (sala de recursos) e **profissional de apoio** (acompanha o aluno em sala);
+  - o menu deles mostra só: os **alunos da inclusão que estão com eles**, o **PEI** desses alunos, o **PTI da saúde**, o **registro diário** (como foi o dia, metas, comportamento, crises), as **atividades adaptadas** (com a biblioteca) e a conversa com a família e com a professora da turma;
+  - não veem notas, frequência da turma, matrícula, merenda, transporte nem dados de outros alunos;
+  - o profissional de apoio **registra**, mas quem aprova o PEI é a escola (professor de AEE e coordenação).
+- Perfis de demonstração na entrada: Secretária, Diretora, Professora, Professora de AEE, Profissional de apoio e Nutricionista, cada um vendo o que deve.
 - Teste: entrar como diretora e conferir que só aparece a escola dela; entrar como professora e conferir o menu reduzido.
 
 ### 042 · Plano de aula
