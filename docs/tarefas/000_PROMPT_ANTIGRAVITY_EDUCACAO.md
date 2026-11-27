@@ -82,6 +82,8 @@ As tarefas **010 a 017** já foram feitas (revisar e manter). Siga a ordem: **02
 
 ## Próximo passo: revisão do Claude
 
+Leia também `docs/INTEGRACAO_APPS.md`: o portal conversa com o **EducaIn família** (`Downloads/educain_familia_app`) e com o **app do professor** (`Downloads/educain_professor`). Analise os dois e escreva `docs/tarefas/050_ANALISE_INTEGRACAO.md` (sem alterar os apps até o Ruan aprovar).
+
 Antes de qualquer outra coisa, faça os itens de `docs/tarefas/040_REVISAO_CLAUDE_EDUCACAO.md` (controle por cargo, plano de aula, cadastro de profissionais, textos, conferência do edital e melhorias de layout).
 
 ## Foco e ordem (decisão do Ruan)
@@ -94,7 +96,7 @@ Antes de qualquer outra coisa, faça os itens de `docs/tarefas/040_REVISAO_CLAUD
 - [ ] `flutter analyze` sem avisos e todos os testes passando;
 - [ ] revisão do Claude feita e a branch juntada na `main`.
 
-O Ruan decidiu: **o Antigravity desenvolve o portal inteiro**, e o Claude Code revisa o código e propõe melhorias. Não mexa nos projetos do Quati (`aprendiz_ia`) nem do EducaIn família (`educain_familia_app`): eles ficam com o Claude.
+O Ruan decidiu: **o Antigravity desenvolve o portal inteiro**, e o Claude Code revisa o código e propõe melhorias. Não mexa no Quati do aprendiz (`aprendiz_ia`). O EducaIn família e o app do professor você pode ler e analisar; alterar, só depois que o Ruan aprovar a análise de integração.
 
 | Ordem | O que fazer | Onde está o escopo |
 |---|---|---|
