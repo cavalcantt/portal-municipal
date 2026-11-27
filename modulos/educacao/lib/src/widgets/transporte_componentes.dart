@@ -62,10 +62,12 @@ class CartaoRotaTransporte extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(rota.codigo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Cores.primaria)),
-                          const SizedBox(width: 6),
                           if (rota.zonaRural)
                             const Etiqueta('Rural', cor: Cores.alerta)
                           else
@@ -94,14 +96,19 @@ class CartaoRotaTransporte extends StatelessWidget {
             const SizedBox(height: Espaco.m),
 
             // Informações do Veículo e Equipe
-            Row(
+            Wrap(
+              spacing: Espaco.p,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const Icon(Icons.person_pin_rounded, size: 16, color: Cores.textoSuave),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text('Motorista: ${v.motorista}', style: t.bodySmall?.copyWith(fontSize: 11.5)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.person_pin_rounded, size: 16, color: Cores.textoSuave),
+                    const SizedBox(width: 4),
+                    Flexible(child: Text('Motorista: ${v.motorista}', style: t.bodySmall?.copyWith(fontSize: 11.5))),
+                  ],
                 ),
-                const SizedBox(width: Espaco.p),
                 Text('${v.prefixo} (${v.placa})', style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700, fontSize: 11, color: Color(0xFF475569))),
               ],
             ),

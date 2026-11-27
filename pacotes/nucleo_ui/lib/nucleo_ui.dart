@@ -10,6 +10,8 @@ export 'src/componentes/cartoes.dart';
 export 'src/componentes/exportacao.dart';
 export 'src/componentes/filtros.dart';
 export 'src/componentes/graficos.dart';
+export 'src/componentes/graficos_modernos.dart';
+export 'src/componentes/mapa_hud.dart';
 export 'src/componentes/modal.dart';
 export 'src/componentes/movimento.dart';
 export 'src/componentes/pasta_3d.dart';

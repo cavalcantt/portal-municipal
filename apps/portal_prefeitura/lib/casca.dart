@@ -73,11 +73,11 @@ class _Menu extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(Espaco.g, Espaco.gg, Espaco.g, Espaco.g),
               child: Row(
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(color: cor, borderRadius: BorderRadius.circular(Raio.m)),
-                    child: const Icon(Icons.account_balance_rounded, color: Colors.white, size: 20),
+                  const Emblema3D(
+                    assetNome: 'boas_vindas.png',
+                    iconeFallback: Icons.account_balance_rounded,
+                    tamanho: 42,
+                    flutuar: false,
                   ),
                   const SizedBox(width: Espaco.m),
                   Expanded(
@@ -187,7 +187,10 @@ class _TituloModulo extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(Espaco.m, Espaco.p, Espaco.m, Espaco.p),
     child: Row(
       children: [
-        Icon(id.iconeAtivo, size: 18, color: Theme.of(context).colorScheme.primary),
+        if (id == ModuloId.educacao)
+          Emblema3D(assetNome: 'modulo_educacao.png', iconeFallback: id.iconeAtivo, tamanho: 26, flutuar: false)
+        else
+          Icon(id.iconeAtivo, size: 18, color: Theme.of(context).colorScheme.primary),
         const SizedBox(width: Espaco.p),
         Text(id.nome, style: Theme.of(context).textTheme.titleMedium),
       ],
@@ -206,15 +209,28 @@ class _ItemMenu extends StatelessWidget {
     final cor = Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
-      child: ListTile(
-        dense: true,
-        selected: ativo,
-        selectedTileColor: cor.withValues(alpha: .09),
-        selectedColor: cor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
-        leading: Icon(tela.icone, size: 20),
-        title: Text(tela.titulo, style: TextStyle(fontWeight: ativo ? FontWeight.w700 : FontWeight.w500, fontSize: 14)),
-        onTap: aoTocar,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        decoration: BoxDecoration(
+          color: ativo ? cor.withValues(alpha: .09) : Colors.transparent,
+          borderRadius: BorderRadius.circular(Raio.m),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: ListTile(
+            dense: true,
+            selected: ativo,
+            selectedTileColor: Colors.transparent,
+            selectedColor: cor,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
+            leading: Icon(tela.icone, size: 20),
+            title: Text(tela.titulo, style: TextStyle(fontWeight: ativo ? FontWeight.w700 : FontWeight.w500, fontSize: 14)),
+            trailing: ativo
+                ? Container(width: 6, height: 6, decoration: BoxDecoration(color: cor, shape: BoxShape.circle))
+                : null,
+            onTap: aoTocar,
+          ),
+        ),
       ),
     );
   }

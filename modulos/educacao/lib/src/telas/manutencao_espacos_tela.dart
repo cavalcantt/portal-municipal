@@ -7,18 +7,19 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/unidades_demo.dart';
 import '../dominio/unidades.dart';
+import '../widgets/mapa_componentes.dart';
 
-/// 030 · Manutenção predial, TI, telefonia, infraestrutura e agendamento de espaços sem conflito.
+/// 030 · Manutenção predial, TI, telefonia e agenda de espaços com mapa HUD e tela cheia.
 class ManutencaoEspacosTela extends ConsumerStatefulWidget {
   const ManutencaoEspacosTela({super.key});
 
   static const passos = [
     PassoAjuda(
       titulo: 'Manutenção, TI, Telefonia e Espaços Físicos',
-      texto: 'Registre chamados prediais, de suporte técnico e telefonia com localização no mapa, e agende espaços físicos sem choque de horário.',
+      texto: 'Registre chamados prediais e de TI sobre o mapa com expansão em tela cheia, e agende espaços físicos sem choque de horário.',
     ),
-    PassoAjuda(alvo: 'modo', titulo: 'Chamados ou Espaços', texto: 'Alterne na cápsula fluida 3D entre ordens de serviço georreferenciadas e a agenda de espaços.'),
-    PassoAjuda(alvo: 'acao', titulo: 'Novo chamado ou reserva', texto: 'Abra uma solicitação ou reserve quadra/auditório com verificação automática de conflito.'),
+    PassoAjuda(alvo: 'modo', titulo: 'Chamados ou Espaços', texto: 'Alterne na cápsula fluida 3D entre ordens de serviço georreferenciadas e agenda de reservas.'),
+    PassoAjuda(alvo: 'acao', titulo: 'Novo chamado ou reserva', texto: 'Abra uma solicitação ou reserve um espaço com bloqueio automático de conflitos.'),
   ];
 
   @override
@@ -26,9 +27,17 @@ class ManutencaoEspacosTela extends ConsumerStatefulWidget {
 }
 
 class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
+  final ControladorMapaDuplo _mapa = ControladorMapaDuplo();
   int _aba = 0;
   String _busca = '';
   String? _chamadoSelId;
+  bool _estiloLimpo = true;
+
+  @override
+  void dispose() {
+    _mapa.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +59,7 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
 
     return TelaPadrao(
       titulo: 'Manutenção, infraestrutura e espaços',
-      subtitulo: 'Chamados prediais, TI, telefonia e agenda de espaços físicos escolares',
+      subtitulo: 'Chamados sobre o mapa com expansão em tela cheia e agenda escolar sem conflito',
       passos: ManutencaoEspacosTela.passos,
       acoes: [
         AlvoAjuda(
@@ -88,31 +97,101 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
           aoExportarPdf: () => _exportar(context, chamados),
         ),
         if (_aba == 0)
-          SplitDetalhe(
-            flexLista: 5,
-            flexDetalhe: 5,
-            lista: ListaCartoes<ChamadoUnidade>(
-              itens: chamados,
-              vazio: const EstadoVazio(titulo: 'Sem chamados', texto: 'Nenhuma solicitação encontrada.'),
-              cartao: (c) => CartaoItem(
-                inicio: Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(color: c.categoria.cor.withValues(alpha: .14), borderRadius: BorderRadius.circular(Raio.m)),
-                  child: Icon(c.categoria.icone, color: c.categoria.cor),
-                ),
-                titulo: c.titulo,
-                subtitulo: '${c.protocolo} · ${c.escolaNome} · ${Formato.diaMes(c.abertoEm)}',
-                alerta: c.urgente && c.status != 'Concluído' ? (texto: 'Urgente', cor: Cores.perigo) : null,
-                explicacaoAlerta: 'Ocorrência com impacto direto em aula ou segurança escolar.',
-                etiquetas: [
-                  Etiqueta(c.categoria.rotulo, cor: c.categoria.cor),
-                  Etiqueta(c.status, cor: c.status == 'Concluído' ? Cores.sucesso : Cores.info),
-                ],
-                onTap: () => setState(() => _chamadoSelId = c.id),
+          MapaHudFlutuante(
+            altura: 560,
+            larguraPainelEsquerdo: 332,
+            rotuloListaEsquerda: 'Chamados (${chamados.length})',
+            estiloLimpo: _estiloLimpo,
+            aoAlternarEstilo: () => setState(() => _estiloLimpo = !_estiloLimpo),
+            aoAlterarTelaCheia: _mapa.aoAlterarTelaCheia,
+            aoZoomMais: _mapa.zoomMais,
+            aoZoomMenos: _mapa.zoomMenos,
+            aoCentralizar: ativo == null ? null : () => _mapa.mover(ativo.coordenada, 14.5),
+            painelEsquerdo: chamados.isEmpty
+                ? const Center(child: Text('Nenhum chamado'))
+                : ListView.separated(
+                    itemCount: chamados.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: Espaco.p),
+                    itemBuilder: (_, i) => _cartaoChamadoHud(chamados[i], ativo?.id == chamados[i].id),
+                  ),
+            painelInferior: ativo == null
+                ? null
+                : VidroFlutuante(
+                    padding: const EdgeInsets.all(Espaco.m),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(color: ativo.categoria.cor.withValues(alpha: .15), borderRadius: BorderRadius.circular(Raio.m)),
+                          child: Icon(ativo.categoria.icone, color: ativo.categoria.cor, size: 20),
+                        ),
+                        const SizedBox(width: Espaco.m),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('${ativo.protocolo} · ${ativo.escolaNome}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                              Text('${ativo.titulo} — ${ativo.descricao}', style: Theme.of(context).textTheme.bodySmall),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: Espaco.m),
+                        if (ativo.status != 'Concluído')
+                          FilledButton.icon(
+                            onPressed: () => ref.read(manutencaoProvider.notifier).concluirChamado(ativo.id),
+                            icon: const Icon(Icons.task_alt_rounded, size: 17),
+                            label: const Text('Concluir'),
+                          )
+                        else
+                          const Etiqueta('Concluído', cor: Cores.sucesso),
+                      ],
+                    ),
+                  ),
+            construirMapa: (_, expandido) => FlutterMap(
+              mapController: _mapa.controllerPara(expandido),
+              options: MapOptions(
+                initialCenter: expandido
+                    ? _mapa.centroAtual(ativo?.coordenada ?? const LatLng(-21.258, -50.474))
+                    : (ativo?.coordenada ?? const LatLng(-21.258, -50.474)),
+                initialZoom: expandido ? 14.8 : 14.3,
               ),
+              children: [
+                TileLayer(
+                  urlTemplate: _estiloLimpo
+                      ? 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'
+                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'br.sp.gov.guararapes.portal',
+                  maxZoom: 19,
+                ),
+                MarkerLayer(
+                  markers: [
+                    for (final c in chamados)
+                      Marker(
+                        point: c.coordenada,
+                        width: ativo?.id == c.id ? 44 : 34,
+                        height: ativo?.id == c.id ? 44 : 34,
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() => _chamadoSelId = c.id);
+                            _mapa.mover(c.coordenada, 15.0);
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: c.categoria.cor,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: ativo?.id == c.id ? 3 : 2),
+                              boxShadow: Sombras.media,
+                            ),
+                            child: Icon(c.categoria.icone, color: Colors.white, size: ativo?.id == c.id ? 20 : 16),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ),
-            detalhe: ativo == null ? const SizedBox.shrink() : _PainelMapaChamado(chamado: ativo, aoConcluir: () => ref.read(manutencaoProvider.notifier).concluirChamado(ativo.id)),
           )
         else
           ListaCartoes<AgendamentoEspaco>(
@@ -134,6 +213,41 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _cartaoChamadoHud(ChamadoUnidade c, bool sel) {
+    return Toque(
+      onTap: () {
+        setState(() => _chamadoSelId = c.id);
+        _mapa.mover(c.coordenada, 15.0);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.all(Espaco.m),
+        decoration: BoxDecoration(
+          color: sel ? Cores.primariaSuave : Cores.superficie,
+          borderRadius: BorderRadius.circular(Raio.m),
+          border: Border.all(color: sel ? Cores.primaria : Cores.borda, width: sel ? 1.5 : 1),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                Etiqueta(c.categoria.rotulo, cor: c.categoria.cor),
+                if (c.urgente && c.status != 'Concluído') const Etiqueta('Urgente', cor: Cores.perigo),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(c.titulo, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+            Text('${c.protocolo} · ${c.escolaNome}', style: const TextStyle(fontSize: 11.5, color: Cores.textoSuave)),
+          ],
+        ),
+      ),
     );
   }
 
@@ -187,7 +301,6 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
     var espaco = 'Quadra Poliesportiva Coberta';
     const escola = 'EMEB Adelmo Almeida';
     var horaIni = 9;
-    var conflito = false;
     final finCtrl = TextEditingController(text: 'Ensaio formatura 5º ano');
 
     mostrarModal<void>(
@@ -206,10 +319,7 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
                 DropdownMenuItem(value: 'Auditório Paulo Freire', child: Text('Auditório Paulo Freire')),
                 DropdownMenuItem(value: 'Laboratório de Informática', child: Text('Laboratório de Informática')),
               ],
-              onChanged: (v) => setM(() {
-                espaco = v ?? espaco;
-                conflito = false;
-              }),
+              onChanged: (v) => setM(() => espaco = v ?? espaco),
             ),
             const SizedBox(height: Espaco.p),
             DropdownButtonFormField<int>(
@@ -220,17 +330,10 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
                 DropdownMenuItem(value: 14, child: Text('14:00 às 16:00')),
                 DropdownMenuItem(value: 16, child: Text('16:00 às 18:00')),
               ],
-              onChanged: (v) => setM(() {
-                horaIni = v ?? horaIni;
-                conflito = false;
-              }),
+              onChanged: (v) => setM(() => horaIni = v ?? horaIni),
             ),
             const SizedBox(height: Espaco.p),
             TextField(controller: finCtrl, decoration: const InputDecoration(labelText: 'Finalidade do uso')),
-            if (conflito) ...[
-              const SizedBox(height: Espaco.m),
-              const DicaSistema(texto: 'Horário já ocupado neste espaço e unidade! Escolha outra faixa ou outro espaço.'),
-            ],
           ],
         ),
       ),
@@ -257,9 +360,7 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
               return;
             }
             Navigator.of(ctx).pop();
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Espaço agendado com sucesso sem conflitos!')),
-            );
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Espaço agendado com sucesso!')));
           },
           child: const Text('Confirmar reserva'),
         ),
@@ -276,62 +377,6 @@ class _ManutencaoEspacosTelaState extends ConsumerState<ManutencaoEspacosTela> {
       linhas: [
         for (final c in lista) [c.protocolo, c.titulo, c.categoria.rotulo, c.escolaNome, c.status],
       ],
-    );
-  }
-}
-
-class _PainelMapaChamado extends StatelessWidget {
-  const _PainelMapaChamado({required this.chamado, required this.aoConcluir});
-  final ChamadoUnidade chamado;
-  final VoidCallback aoConcluir;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Superficie(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('${chamado.protocolo} · ${chamado.escolaNome}', style: t.titleMedium),
-          const SizedBox(height: 4),
-          Text(chamado.descricao, style: t.bodySmall),
-          const SizedBox(height: Espaco.m),
-          SizedBox(
-            height: 220,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(Raio.m),
-              child: FlutterMap(
-                options: MapOptions(initialCenter: chamado.coordenada, initialZoom: 14.5),
-                children: [
-                  TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'br.sp.gov.guararapes.portal'),
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: chamado.coordenada,
-                        width: 36,
-                        height: 36,
-                        child: Container(
-                          decoration: BoxDecoration(color: chamado.categoria.cor, shape: BoxShape.circle, boxShadow: Sombras.media),
-                          child: Icon(chamado.categoria.icone, color: Colors.white, size: 18),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: Espaco.m),
-          if (chamado.status != 'Concluído')
-            FilledButton.icon(
-              onPressed: aoConcluir,
-              icon: const Icon(Icons.task_alt_rounded, size: 18),
-              label: const Text('Marcar manutenção concluída'),
-            )
-          else
-            const Etiqueta('Ordem de serviço concluída', cor: Cores.sucesso),
-        ],
-      ),
     );
   }
 }

@@ -42,5 +42,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Fila da Creche'), findsWidgets);
+
+    // Testa expansão do mapa em tela cheia e botão Recolher
+    final botaoExpandir = find.byTooltip('Expandir mapa em tela cheia');
+    expect(botaoExpandir, findsOneWidget);
+    await tester.tap(botaoExpandir);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recolher'), findsOneWidget);
+    await tester.tap(find.text('Recolher'));
+    await tester.pumpAndSettle();
   });
 }
