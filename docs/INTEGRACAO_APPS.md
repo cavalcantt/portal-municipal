@@ -2,6 +2,35 @@
 
 > Os três conversam entre si. Antes de mexer na Educação do portal, entenda os dois apps abaixo.
 
+## Como funciona e qual é o nosso diferencial
+
+Todo concorrente tem matrícula, diário, notas e frequência. **O nosso diferencial é ligar a clínica e a escola para as crianças neurodivergentes (TEA, TDAH e outras), com a família junto.** É isso que a prefeitura não encontra em nenhum outro sistema, e é o que vende.
+
+O caminho de uma criança com TEA, por exemplo:
+
+1. **Clínica ou UBS:** a terapeuta (fono, TO, psicóloga) faz o **PTI**, o plano terapêutico, com as metas da criança.
+2. **Escola:** o PTI chega ao app da professora. A escola monta o **PEI** (Plano Educacional Individualizado) continuando aquelas metas em sala.
+3. **Professora no dia a dia:** pelo app, ela **lança as informações** da criança: como foi o dia, o avanço em cada meta do PEI, comportamento, crises, o que funcionou.
+4. **Atividades:** a professora **passa atividades** para a criança fazer em sala e em casa.
+5. **Família:** recebe a atividade no EducaIn família, faz com a criança e marca como feita. O diário de casa (sono, crises, rotina) também volta para a escola.
+6. **Relatório:** tudo vira a evolução da criança, que a Secretaria de Educação, a Secretaria de Saúde e a clínica acompanham, com a autorização da família.
+
+A criança treina **na clínica, na escola e em casa, sobre o mesmo plano**. Isso é o centro do produto: toda tela que tocar em inclusão, PEI, PTI ou atividades precisa deixar esse caminho claro e fácil.
+
+### Atividades para todas as crianças, com e sem neurodivergência
+
+- A professora passa atividades para **a turma toda** (tarefa de casa, leitura, exercício) e também **atividades individuais** para quem tem PEI, adaptadas ao plano dele.
+- Uma atividade pode ser para a turma inteira, para um grupo ou para um aluno só. A versão adaptada aparece para o aluno com PEI, e a comum para os outros.
+
+### Biblioteca de atividades
+
+- Uma **biblioteca única de atividades** (as mais de 100 atividades do EducaIn, feitas em passos curtos, mais os jogos educativos) fica disponível em **dois lugares**:
+  - **no Portal**, onde a Secretaria e a coordenação organizam, aprovam e podem acrescentar atividades da rede;
+  - **no app da professora**, onde ela **busca, filtra** (área: comunicação, autonomia, coordenação, regulação, leitura, matemática; idade; tempo) e **seleciona** a atividade para mandar à turma ou ao aluno.
+- Cada atividade tem: objetivo, área, faixa de idade, passos, material necessário, a versão adaptada e a ligação com as metas do PEI e as habilidades da BNCC.
+- A atividade enviada aparece para a família no EducaIn, que marca como feita. A professora e o portal veem quem fez.
+- A biblioteca é **um dado só**, lido pelos três apps (não copiar atividades em cada app).
+
 ## Os apps
 
 | App | Para quem | Pasta | Repositório | Publicado em |
@@ -56,7 +85,9 @@ flowchart LR
 | Notas e boletim | Professor | Portal (rendimento) e família |
 | Diário e plano de aula | Professor | Portal (supervisão); o coordenador aprova |
 | Comunicados e eventos | Portal ou escola | Família (aviso no celular) e professor |
-| Tarefas e atividades para casa | Professor | Família |
+| Tarefas e atividades para casa | Professor (escolhendo da biblioteca) | Família, que marca como feita; portal acompanha |
+| Biblioteca de atividades | Rede (portal) e EducaIn | Professor (seleciona), família (faz), portal (organiza e aprova) |
+| Informações diárias da criança com PEI | Professor | Portal (inclusão), família e clínica (com autorização) |
 | PEI e evolução | Professor com a escola | Portal (inclusão), família e clínica (com autorização) |
 | PTI da clínica ou UBS | Saúde | Professor e família |
 | Retirada segura (QR) | Família gera o código | Escola confere |

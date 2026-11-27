@@ -82,7 +82,7 @@ As tarefas **010 a 017** já foram feitas (revisar e manter). Siga a ordem: **02
 
 ## Próximo passo: revisão do Claude
 
-Leia também `docs/INTEGRACAO_APPS.md`: o portal conversa com o **EducaIn família** (`Downloads/educain_familia_app`) e com o **app do professor** (`Downloads/educain_professor`). Analise os dois e escreva `docs/tarefas/050_ANALISE_INTEGRACAO.md` (sem alterar os apps até o Ruan aprovar).
+Leia também `docs/INTEGRACAO_APPS.md`, a começar por **"Como funciona e qual é o nosso diferencial"**: a ligação entre clínica, escola e família para crianças neurodivergentes, a professora lançando as informações e as atividades, e a biblioteca de atividades no portal e no app da professora. O portal o portal conversa com o **EducaIn família** (`Downloads/educain_familia_app`) e com o **app do professor** (`Downloads/educain_professor`). Analise os dois e escreva `docs/tarefas/050_ANALISE_INTEGRACAO.md` (sem alterar os apps até o Ruan aprovar).
 
 Antes de qualquer outra coisa, faça os itens de `docs/tarefas/040_REVISAO_CLAUDE_EDUCACAO.md` (controle por cargo, plano de aula, cadastro de profissionais, textos, conferência do edital e melhorias de layout).
 
