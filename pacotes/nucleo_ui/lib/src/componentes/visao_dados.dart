@@ -5,6 +5,7 @@ import 'capsula_fluida.dart';
 import 'cartoes.dart';
 import 'grade_funcional.dart';
 import 'grade_funcional_modelos.dart';
+import 'textos.dart';
 
 /// Alternador fluido entre visualização em Cards e Grade Funcional tabular
 /// com importação CSV, ordenação, filtros por palavra, cálculos e agregações.
@@ -57,7 +58,7 @@ class _VisaoDadosState<T> extends State<VisaoDados<T>> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cor = Theme.of(context).colorScheme.primary;
-    final contagem = widget.rotuloContagem ?? '${widget.itens.length} registro(s)';
+    final contagem = widget.rotuloContagem ?? Formato.plural(widget.itens.length, 'registro');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

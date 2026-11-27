@@ -12,6 +12,7 @@ void mostrarFichaAlunoModal(
   BuildContext context, {
   required Aluno aluno,
   required RedeEducacao rede,
+  bool ocultarDadosClinicos = false,
 }) {
   mostrarModal<void>(
     context,
@@ -23,15 +24,24 @@ void mostrarFichaAlunoModal(
         child: const Text('Fechar'),
       ),
     ],
-    conteudo: (ctx) => _ConteudoFichaAluno(aluno: aluno, rede: rede),
+    conteudo: (ctx) => _ConteudoFichaAluno(
+      aluno: aluno,
+      rede: rede,
+      ocultarDadosClinicos: ocultarDadosClinicos,
+    ),
   );
 }
 
 class _ConteudoFichaAluno extends StatefulWidget {
-  const _ConteudoFichaAluno({required this.aluno, required this.rede});
+  const _ConteudoFichaAluno({
+    required this.aluno,
+    required this.rede,
+    this.ocultarDadosClinicos = false,
+  });
 
   final Aluno aluno;
   final RedeEducacao rede;
+  final bool ocultarDadosClinicos;
 
   @override
   State<_ConteudoFichaAluno> createState() => _ConteudoFichaAlunoState();
@@ -143,7 +153,10 @@ class _ConteudoFichaAlunoState extends State<_ConteudoFichaAluno> with SingleTic
                           Text(a.nome, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                           Etiqueta(a.codigo, cor: Cores.primaria),
                           if (a.bolsaFamilia) const Etiqueta('Bolsa Família', cor: Cores.alerta),
-                          if (i != null) Etiqueta(i.condicao.rotulo, cor: Cores.inclusao),
+                          if (i != null && !widget.ocultarDadosClinicos)
+                            Etiqueta(i.condicao.rotulo, cor: Cores.inclusao)
+                          else if (i != null)
+                            const Etiqueta('Acompanhado pelo AEE · Prof.ª Luciana Ferreira', cor: Cores.inclusao),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -241,8 +254,8 @@ class _ConteudoFichaAlunoState extends State<_ConteudoFichaAluno> with SingleTic
             ],
           ),
 
-          // Bloco Especial Inclusão (quando for neurodivergente / inclusão)
-          if (i != null) ...[
+          // Bloco Especial Inclusão (quando for neurodivergente / inclusão e usuário tiver permissão clínica)
+          if (i != null && !widget.ocultarDadosClinicos) ...[
             const SizedBox(height: Espaco.m),
             Container(
               padding: const EdgeInsets.all(Espaco.m),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
+import '../dados/escopo.dart';
 import '../dados/providers.dart';
 import '../dominio/modelos.dart';
 import '../dominio/rede.dart';
@@ -63,7 +64,8 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
 
   @override
   Widget build(BuildContext context) {
-    final rede = ref.watch(redeProvider);
+    final escopo = ref.watch(escopoProvider);
+    final rede = escopo.redeVisivel;
     final hoje = rede.hoje;
     final filtro = _filtroAtual;
     final busca = _busca.toLowerCase();
@@ -211,7 +213,10 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
                 explicacaoAlerta: 'Frequência de ${Formato.porcento(a.frequencia)}, abaixo do mínimo de '
                     '${Formato.porcento(a.minimoBolsaFamilia(hoje), casas: 0)}. A escola precisa fazer a busca ativa.',
                 etiquetas: [
-                  if (a.inclusao != null) Etiqueta(a.inclusao!.condicao.rotulo, cor: Cores.inclusao),
+                  if (a.inclusao != null && escopo.podeVerDadosClinicos)
+                    Etiqueta(a.inclusao!.condicao.rotulo, cor: Cores.inclusao)
+                  else if (a.inclusao != null)
+                    const Etiqueta('Acompanhado pelo AEE · Prof.ª Luciana Ferreira', cor: Cores.inclusao),
                   if (a.bolsaFamilia) const Etiqueta('Bolsa Família', cor: Cores.info),
                   if (a.transporte)
                     const Etiqueta('Transporte', cor: Cores.textoSuave, icone: Icons.directions_bus_outlined),
@@ -236,8 +241,13 @@ class _AlunosTelaState extends ConsumerState<AlunosTela> {
   }
 
   void _ficha(BuildContext context, Aluno a) {
-    final rede = ref.read(redeProvider);
-    mostrarFichaAlunoModal(context, aluno: a, rede: rede);
+    final escopo = ref.read(escopoProvider);
+    mostrarFichaAlunoModal(
+      context,
+      aluno: a,
+      rede: escopo.redeVisivel,
+      ocultarDadosClinicos: !escopo.podeVerDadosClinicos,
+    );
   }
 
   void _exportarAlunos(BuildContext context, List<Aluno> alunos, RedeEducacao rede, {required String formato}) {

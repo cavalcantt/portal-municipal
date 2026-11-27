@@ -142,6 +142,10 @@ class ProfessoresNotifier extends Notifier<List<ProfessorServidor>> {
             : s,
     ];
   }
+
+  void adicionar(ProfessorServidor novo) {
+    state = [novo, ...state];
+  }
 }
 
 final atribuicaoProvider = NotifierProvider<AtribuicaoNotifier, List<TurmaVagaAtribuicao>>(AtribuicaoNotifier.new);

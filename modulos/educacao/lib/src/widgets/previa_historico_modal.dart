@@ -49,7 +49,7 @@ class _ConteudoPreviaHistorico extends StatelessWidget {
                 ),
                 const SizedBox(height: Espaco.xs),
                 Text(
-                  'Aluno com ${h.anos.length} ano(s) registrado(s). Situação regular na rede municipal. '
+                  'Aluno com ${Formato.plural(h.anos.length, 'ano registrado', 'anos registrados')}. Situação regular na rede municipal. '
                   'Frequência global preservada em ${Formato.porcento(h.aluno.frequencia)}. '
                   'Documento apto para expedição e transferência.',
                   style: t.bodySmall,

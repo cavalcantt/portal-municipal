@@ -7,6 +7,10 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 const perfisDemonstracao = [
   Usuario(nome: 'Ana Paula Ribeiro', cargo: Cargo.secretario, modulos: {ModuloId.educacao}),
   Usuario(nome: 'Márcia Regina Lopes', cargo: Cargo.diretor, modulos: {ModuloId.educacao}, unidade: 'EMEF Prof.ª Clara Carvalho Ferreira'),
+  Usuario(nome: 'Prof.ª Adriana Silva', cargo: Cargo.professor, modulos: {ModuloId.educacao}, unidade: 'EMEF Prof.ª Clara Carvalho Ferreira'),
+  Usuario(nome: 'Prof.ª Luciana Ferreira', cargo: Cargo.professorAee, modulos: {ModuloId.educacao}, unidade: 'EMEF Prof.ª Clara Carvalho Ferreira'),
+  Usuario(nome: 'Camila Mendes', cargo: Cargo.profissionalApoio, modulos: {ModuloId.educacao}, unidade: 'EMEF Prof.ª Clara Carvalho Ferreira'),
+  Usuario(nome: 'Dra. Renata Oliveira', cargo: Cargo.nutricionista, modulos: {ModuloId.educacao}),
 ];
 
 /// Entrada do portal com vitrine 3D editorial no desktop e seleção rápida de perfil.

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
-import '../dados/providers.dart';
+import '../dados/escopo.dart';
+import '../dados/plano_aula_demo.dart';
 import '../dominio/diario.dart';
 import '../dominio/modelos.dart';
+import '../dominio/plano_aula.dart';
 import '../dominio/rede.dart';
 import '../widgets/comum.dart';
 
@@ -53,7 +56,8 @@ class _DiarioTelaState extends ConsumerState<DiarioTela> {
 
   @override
   Widget build(BuildContext context) {
-    final rede = ref.watch(redeProvider);
+    final rede = ref.watch(escopoProvider).redeVisivel;
+    final planosAprovados = ref.watch(planosAulaProvider).where((p) => p.status == StatusPlanoAula.aprovado).length;
     final diarios = _diariosMemoria ??= gerarDiariosRede(rede);
     final t = Theme.of(context).textTheme;
 
@@ -107,6 +111,11 @@ class _DiarioTelaState extends ConsumerState<DiarioTela> {
       subtitulo: 'Conteúdos, tarefas e notas · ${diarios.length} registros',
       passos: DiarioTela.passos,
       acoes: [
+        OutlinedButton.icon(
+          onPressed: () => context.go('/educacao/planos-aula'),
+          icon: const Icon(Icons.edit_calendar_outlined, size: 18),
+          label: Text('Planos de aula ($planosAprovados aprov.)'),
+        ),
         OutlinedButton.icon(
           onPressed: () => setState(() => _modoNotas = !_modoNotas),
           icon: Icon(_modoNotas ? Icons.menu_book_outlined : Icons.score_outlined, size: 18),

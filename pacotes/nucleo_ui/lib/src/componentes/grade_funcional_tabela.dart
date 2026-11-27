@@ -4,6 +4,7 @@ import '../tema/tokens.dart';
 import 'cartoes.dart';
 import 'grade_funcional_modelos.dart';
 import 'grade_funcional_motor.dart';
+import 'textos.dart';
 
 /// Corpo tabular da [GradeFuncional] com cabeçalho ordenável, filtros por palavra e grupos recolhíveis.
 class TabelaGradeFuncional<T> extends StatelessWidget {
@@ -177,8 +178,8 @@ class TabelaGradeFuncional<T> extends StatelessWidget {
           ? null
           : MotorGradeFuncional.calcularAgregacao([for (final i in entry.value) primeiraNum.numero?.call(i)]);
       final resumo = agg == null
-          ? '${entry.value.length} item(ns)'
-          : '${entry.value.length} item(ns) · Soma ${primeiraNum!.titulo}: '
+          ? Formato.plural(entry.value.length, 'item', 'itens')
+          : '${Formato.plural(entry.value.length, 'item', 'itens')} · Soma ${primeiraNum!.titulo}: '
               '${MotorGradeFuncional.formatarAgregacao(TipoAgregacao.soma, agg, formatador: primeiraNum.formatarNumero)}';
 
       out.add(

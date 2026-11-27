@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
+import '../dados/escopo.dart';
 import '../dados/providers.dart';
 import '../dominio/evasao.dart';
 import '../widgets/colunas_grade_extra.dart';
@@ -52,7 +53,7 @@ class _RiscoEvasaoTelaState extends ConsumerState<RiscoEvasaoTela> {
 
   @override
   Widget build(BuildContext context) {
-    final rede = ref.watch(redeProvider);
+    final rede = ref.watch(escopoProvider).redeVisivel;
     final listaRisco = ref.watch(riscoEvasaoProvider);
     final t = Theme.of(context).textTheme;
 

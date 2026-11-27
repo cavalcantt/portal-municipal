@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
-import '../dados/providers.dart';
+import '../dados/escopo.dart';
 import '../dominio/modelos.dart';
 import '../dominio/rede.dart';
 import '../dominio/rendimento.dart';
@@ -52,7 +52,7 @@ class _RendimentoTelaState extends ConsumerState<RendimentoTela> {
 
   @override
   Widget build(BuildContext context) {
-    final rede = ref.watch(redeProvider);
+    final rede = ref.watch(escopoProvider).redeVisivel;
     final t = Theme.of(context).textTheme;
 
     // Filtra apenas alunos com média ou do fundamental

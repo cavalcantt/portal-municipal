@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/pedagogico_demo.dart';
+import '../dados/plano_aula_demo.dart';
 import '../dominio/pedagogico.dart';
+import '../dominio/plano_aula.dart';
 
 /// 032 · Supervisão escolar e planejamento: visitas com roteiro, checklist e termo oficial.
 class SupervisaoTela extends ConsumerStatefulWidget {
@@ -45,12 +48,32 @@ class _SupervisaoTelaState extends ConsumerState<SupervisaoTela> {
       titulo: 'Supervisão escolar e planejamento',
       subtitulo: 'Roteiros de acompanhamento pedagógico, pendências e termos de visita',
       passos: SupervisaoTela.passos,
+      acoes: [
+        OutlinedButton.icon(
+          onPressed: () => context.go('/educacao/planos-aula'),
+          icon: const Icon(Icons.edit_calendar_outlined, size: 18),
+          label: const Text('Planos de aula'),
+        ),
+      ],
       filhos: [
         Grade(
           filhos: [
             CartaoIndicador(rotulo: 'Visitas no bimestre', valor: '${visitas.length}', detalhe: 'com roteiro técnico', icone: Icons.fact_check_outlined, cor: Cores.primaria),
             CartaoIndicador(rotulo: 'Pendências abertas', valor: '${visitas.fold(0, (a, v) => a + v.pendencias)}', detalhe: 'itens em acompanhamento', icone: Icons.pending_actions_outlined, cor: Cores.alerta),
             CartaoIndicador(rotulo: 'Termos emitidos', valor: '${visitas.where((v) => v.termoEmitido).length}', detalhe: 'validados com QR Code', icone: Icons.verified_outlined, cor: Cores.sucesso),
+            Builder(
+              builder: (_) {
+                final aguardando = ref.watch(planosAulaProvider).where((p) => p.status == StatusPlanoAula.aguardandoAprovacao).length;
+                return CartaoIndicador(
+                  rotulo: 'Planos p/ aprovar',
+                  valor: '$aguardando',
+                  detalhe: 'planos de aula enviados',
+                  icone: Icons.edit_calendar_outlined,
+                  cor: aguardando > 0 ? Cores.alerta : Cores.sucesso,
+                  onTap: () => context.go('/educacao/planos-aula'),
+                );
+              },
+            ),
           ],
         ),
         AlvoAjuda(
@@ -86,7 +109,7 @@ class _SupervisaoTelaState extends ConsumerState<SupervisaoTela> {
               ),
               titulo: v.escolaNome,
               subtitulo: '${v.protocolo} · ${v.supervisor} · ${Formato.diaMes(v.data)}\n${v.objetivo}',
-              alerta: v.pendencias > 0 ? (texto: '${v.pendencias} pendência(s)', cor: Cores.alerta) : null,
+              alerta: v.pendencias > 0 ? (texto: Formato.plural(v.pendencias, 'pendência'), cor: Cores.alerta) : null,
               explicacaoAlerta: 'Há itens no roteiro de supervisão ainda não concluídos pela unidade.',
               etiquetas: [Etiqueta(v.termoEmitido ? 'Termo emitido' : 'Em visita', cor: v.termoEmitido ? Cores.sucesso : Cores.info)],
               onTap: () => setState(() => _selecionadaId = v.id),
@@ -122,7 +145,7 @@ class _SupervisaoTelaState extends ConsumerState<SupervisaoTela> {
                       campos: [
                         (rotulo: 'Unidade visitada', valor: ativa.escolaNome),
                         (rotulo: 'Supervisor(a)', valor: ativa.supervisor),
-                        (rotulo: 'Pendências restantes', valor: '${ativa.pendencias} item(ns)'),
+                        (rotulo: 'Pendências restantes', valor: Formato.plural(ativa.pendencias, 'item')),
                         (rotulo: 'Data da vistoria', valor: Formato.data(ativa.data)),
                       ],
                     );

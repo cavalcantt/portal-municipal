@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
+import '../dados/escopo.dart';
 import '../dados/providers.dart';
 import '../dominio/modelos.dart';
 import '../widgets/comum.dart';
@@ -46,7 +47,7 @@ class PainelEducacaoTela extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rede = ref.watch(redeProvider);
+    final rede = ref.watch(escopoProvider).redeVisivel;
     final fila = ref.watch(filaVagasProvider);
     final usuario = ref.watch(usuarioProvider);
     final hoje = ref.watch(hojeProvider);
@@ -137,10 +138,10 @@ class PainelEducacaoTela extends ConsumerWidget {
             children: [
               BlocoLeituraIA(
                 resumo: 'Rede com ${Formato.porcento(rede.frequenciaRede)} de frequência e ${rede.bolsaFamiliaEmRisco.length} estudantes do Bolsa Família pedindo busca ativa. '
-                    'Há ${rede.semPei.length} aluno(s) da inclusão aguardando elaboração do PEI.',
+                    'Há ${Formato.plural(rede.semPei.length, 'aluno')} da inclusão aguardando elaboração do PEI.',
                 nivel: rede.bolsaFamiliaEmRisco.isNotEmpty ? NivelLeituraIA.medio : NivelLeituraIA.baixo,
                 pontosChave: [
-                  'Fila creche: $aguardando aguardando · $encaixados vaga(s) encontrada(s)',
+                  'Fila creche: $aguardando aguardando · ${Formato.plural(encaixados, 'vaga encontrada', 'vagas encontradas')}',
                   'Educação Inclusiva: ${rede.comPtiDaSaude.length} de ${rede.inclusao.length} com PTI da saúde',
                 ],
               ),
@@ -245,7 +246,7 @@ class PainelEducacaoTela extends ConsumerWidget {
 class _CartaoInclusao extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rede = ref.watch(redeProvider);
+    final rede = ref.watch(escopoProvider).redeVisivel;
     final t = Theme.of(context).textTheme;
     final porCondicao = rede.inclusaoPorCondicao.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     const cores = [Cores.inclusao, Cores.info, Cores.sucesso, Cores.alerta, Cores.perigo, Cores.textoSuave];

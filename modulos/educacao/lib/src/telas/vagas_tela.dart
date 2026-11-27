@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
+import '../dados/escopo.dart';
 import '../dados/providers.dart';
 import '../dominio/modelos.dart';
 import '../dominio/rede.dart';
@@ -112,23 +113,24 @@ class _VagasTelaState extends ConsumerState<VagasTela> {
             label: const Text('Novo pedido'),
           ),
         ),
-        AlvoAjuda(
-          id: 'automatica',
-          child: FilledButton.icon(
-            onPressed: conta(SituacaoPedido.aguardando) == 0
-                ? null
-                : () {
-                    final n = ref.read(filaVagasProvider.notifier).encaixar();
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(n == 0
-                          ? 'Nenhuma vaga livre para os pedidos da fila.'
-                          : '$n crianças ganharam vaga. Confira e confirme a matrícula.'),
-                    ));
-                  },
-            icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
-            label: const Text('Matrícula automática'),
+        if (ref.watch(escopoProvider).podeRodarMatricula)
+          AlvoAjuda(
+            id: 'automatica',
+            child: FilledButton.icon(
+              onPressed: conta(SituacaoPedido.aguardando) == 0
+                  ? null
+                  : () {
+                      final n = ref.read(filaVagasProvider.notifier).encaixar();
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(n == 0
+                            ? 'Nenhuma vaga livre para os pedidos da fila.'
+                            : '$n crianças ganharam vaga. Confira e confirme a matrícula.'),
+                      ));
+                    },
+              icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
+              label: const Text('Matrícula automática'),
+            ),
           ),
-        ),
       ],
       filhos: [
         Grade(

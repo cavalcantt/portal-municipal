@@ -27,6 +27,10 @@ abstract final class Formato {
   static String data(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
+  /// 1 -> "1 aluno", 2 -> "2 alunos"
+  static String plural(int n, String singular, [String? plural]) =>
+      '$n ${n == 1 ? singular : (plural ?? '${singular}s')}';
+
   /// "Bom dia", "Boa tarde" ou "Boa noite" pela hora.
   static String saudacao(DateTime agora) {
     final h = agora.hour;

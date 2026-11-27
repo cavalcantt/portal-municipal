@@ -72,7 +72,10 @@ final rotasProvider = Provider<GoRouter>((ref) {
 
 String? _primeiraTela(Usuario u, Municipio m) {
   for (final mod in catalogoModulos.values) {
-    if (m.contratou(mod.id) && u.podeAbrir(mod.id)) return mod.inicio.caminho;
+    if (!m.contratou(mod.id) || !u.podeAbrir(mod.id)) continue;
+    for (final tela in mod.todasAsTelas) {
+      if (u.podeVer(tela)) return tela.caminho;
+    }
   }
   return null;
 }

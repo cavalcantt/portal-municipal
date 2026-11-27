@@ -173,7 +173,7 @@ class _MenuState extends ConsumerState<_Menu> {
                 children: [
                   for (final mod in abertos) ...[
                     if (q.isEmpty) _TituloModulo(mod.id),
-                    if (q.isEmpty || mod.inicio.titulo.toLowerCase().contains(q))
+                    if ((u?.podeVer(mod.inicio) ?? false) && (q.isEmpty || mod.inicio.titulo.toLowerCase().contains(q)))
                       _ItemMenu(tela: mod.inicio, ativo: widget.caminho == mod.inicio.caminho, aoTocar: () => ir(mod.inicio.caminho)),
                     for (final g in mod.grupos) ...[
                       Builder(

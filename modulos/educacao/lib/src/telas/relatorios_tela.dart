@@ -106,7 +106,7 @@ class _RelatoriosTelaState extends ConsumerState<RelatoriosTela> {
               ),
               titulo: m.titulo,
               subtitulo: '${m.codigo} · ${m.pasta} · ${m.subtitulo}\nIA: ${m.leituraIA}',
-              etiquetas: [Etiqueta('${m.linhas.length} linha(s) na amostra', cor: Cores.info)],
+              etiquetas: [Etiqueta('${Formato.plural(m.linhas.length, 'linha')} na amostra', cor: Cores.info)],
               direita: FilledButton.icon(
                 onPressed: () => mostrarPreviaExportacaoModal(
                   context,

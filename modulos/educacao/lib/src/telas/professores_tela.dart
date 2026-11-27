@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
+import '../dados/escopo.dart';
 import '../dados/pessoas_demo.dart';
 import '../dominio/pessoas.dart';
 import '../widgets/colunas_grade_extra.dart';
 import '../widgets/comum.dart';
+import '../widgets/novo_profissional_modal.dart';
 
 /// 020 · Professores e lotação: perfil docente, carga horária, acúmulo de cargo e sugestão automática.
 class ProfessoresTela extends ConsumerStatefulWidget {
@@ -75,6 +77,12 @@ class _ProfessoresTelaState extends ConsumerState<ProfessoresTela> {
       subtitulo: '${servidores.length} servidores lotados · docentes, apoio e acúmulo de cargo',
       passos: ProfessoresTela.passos,
       acoes: [
+        if (ref.watch(escopoProvider).podeGerenciarLotacao)
+          OutlinedButton.icon(
+            onPressed: () => mostrarNovoProfissionalModal(context, ref),
+            icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+            label: const Text('Novo profissional'),
+          ),
         AlvoAjuda(
           id: 'sugerir',
           child: FilledButton.icon(
@@ -97,8 +105,8 @@ class _ProfessoresTelaState extends ConsumerState<ProfessoresTela> {
           ),
         ),
         BlocoLeituraIA(
-          resumo: 'Foram identificados ${sugestoes.length} encaixe(s) automático(s) entre turmas sem professor e docentes com carga livre compatível. '
-              'Há $pendAcumulo registro(s) de acúmulo de cargo aguardando conferência de compatibilidade horária.',
+          resumo: '${sugestoes.length == 1 ? 'Foi identificado' : 'Foram identificados'} ${Formato.plural(sugestoes.length, 'encaixe automático', 'encaixes automáticos')} entre turmas sem professor e docentes com carga livre compatível. '
+              'Há ${Formato.plural(pendAcumulo, 'registro')} de acúmulo de cargo aguardando conferência de compatibilidade horária.',
           nivel: pendAcumulo > 0 ? NivelLeituraIA.medio : NivelLeituraIA.baixo,
         ),
         AlvoAjuda(

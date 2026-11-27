@@ -11,6 +11,7 @@ class Usuario {
     required this.cargo,
     required this.modulos,
     this.unidade,
+    this.turmaId,
   });
 
   final String nome;
@@ -19,8 +20,11 @@ class Usuario {
   /// Módulos que esta pessoa pode abrir (dentro dos contratados).
   final Set<ModuloId> modulos;
 
-  /// Escola ou unidade, quando a pessoa trabalha numa só (diretor, coordenador).
+  /// Escola ou unidade, quando a pessoa trabalha numa só (diretor, coordenador, professor).
   final String? unidade;
+
+  /// Turma principal vinculada ao docente regular, quando aplicável.
+  final String? turmaId;
 
   String get primeiroNome => nome.split(' ').first;
 
@@ -29,6 +33,36 @@ class Usuario {
     if (partes.length == 1) return partes.first.substring(0, 1).toUpperCase();
     return (partes.first[0] + partes.last[0]).toUpperCase();
   }
+
+  bool get ehGestaoRede =>
+      cargo == Cargo.prefeito ||
+      cargo == Cargo.secretario ||
+      cargo == Cargo.equipeSecretaria ||
+      cargo == Cargo.administrador;
+
+  bool get ehGestaoUnidade =>
+      cargo == Cargo.diretor ||
+      cargo == Cargo.coordenador ||
+      cargo == Cargo.secretarioEscolar;
+
+  bool get ehProfessorRegular => cargo == Cargo.professor;
+
+  bool get ehEquipeAee =>
+      cargo == Cargo.professorAee || cargo == Cargo.profissionalApoio;
+
+  bool get podeVerInclusaoClinica =>
+      !ehProfessorRegular && cargo != Cargo.nutricionista;
+
+  bool get podeAprovarPei =>
+      ehGestaoRede ||
+      cargo == Cargo.diretor ||
+      cargo == Cargo.coordenador ||
+      cargo == Cargo.professorAee;
+
+  bool get podeAprovarPlanoAula =>
+      ehGestaoRede || cargo == Cargo.diretor || cargo == Cargo.coordenador;
+
+  bool get podeRodarMatricula => ehGestaoRede;
 
   bool podeAbrir(ModuloId id) => modulos.contains(id);
 

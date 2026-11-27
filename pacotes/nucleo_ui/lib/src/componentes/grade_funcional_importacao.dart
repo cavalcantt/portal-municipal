@@ -6,6 +6,7 @@ import 'cartoes.dart';
 import 'grade_funcional_modelos.dart';
 import 'grade_funcional_motor.dart';
 import 'modal.dart';
+import 'textos.dart';
 
 /// Modal de importação em lote via CSV, TSV ou colagem direta do Excel/Planilhas.
 void mostrarImportacaoGradeModal(
@@ -106,7 +107,11 @@ void mostrarImportacaoGradeModal(
                 spacing: Espaco.p,
                 runSpacing: Espaco.p,
                 children: [
-                  Etiqueta('${res.linhas.length} linha(s) pronta(s)', cor: cor, icone: Icons.table_rows_rounded),
+                  Etiqueta(
+                    '${Formato.plural(res.linhas.length, 'linha')} ${res.linhas.length == 1 ? 'pronta' : 'prontas'}',
+                    cor: cor,
+                    icone: Icons.table_rows_rounded,
+                  ),
                   Etiqueta('${res.colunas.length} colunas · $sepNome', cor: Cores.info),
                 ],
               ),
@@ -130,11 +135,15 @@ void mostrarImportacaoGradeModal(
                     final importados = aoConfirmarImportacao(res.linhas, res.colunas);
                     Navigator.of(ctx).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('$importados registro(s) importado(s) para a grade.')),
+                      SnackBar(
+                        content: Text(
+                          '${Formato.plural(importados, 'registro')} ${importados == 1 ? 'importado' : 'importados'} para a grade.',
+                        ),
+                      ),
                     );
                   },
             icon: const Icon(Icons.file_download_done_rounded, size: 18),
-            label: Text('Importar ${res.linhas.length} registro(s)'),
+            label: Text('Importar ${Formato.plural(res.linhas.length, 'registro')}'),
           );
         },
       ),

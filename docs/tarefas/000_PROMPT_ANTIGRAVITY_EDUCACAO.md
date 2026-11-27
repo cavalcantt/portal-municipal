@@ -175,4 +175,12 @@ Ao usar uma referência nova, acrescente uma linha na tabela de `docs/REFERENCIA
 037 · feito · Central de Relatórios em `modulos/educacao/lib/src/telas/relatorios_tela.dart` e exportação unificada com prévia obrigatória e leitura por IA em todas as telas.
 038 · feito · tela Perfis e Acessos em `modulos/educacao/lib/src/telas/acessos_tela.dart` (matriz de permissões por cargo/unidade e auditoria imutável LGPD).
 039 · feito · tela Reconhecimento Facial e Portaria em `modulos/educacao/lib/src/telas/reconhecimento_facial_tela.dart` (consentimento expresso LGPD de menores e alternativa via QR Code na entrada).
+041 · feito · perfis reais de acesso por cargo (`Cargo.secretarioEscolar`, `Cargo.professor`, `Cargo.professorAee`, `Cargo.profissionalApoio`, `Cargo.nutricionista`) e escopo por escola/turma (`escopoProvider`), ocultando diagnóstico/PEI do professor regular e isolando equipe AEE nas telas de Inclusão, Atividades e Comunicação.
+042 · feito · tela Planos de Aula (`/educacao/planos-aula`) em `modulos/educacao/lib/src/telas/plano_aula_tela.dart` com busca BNCC, preenchimento rápido, adaptações para alunos com PEI e trilha de aprovação pela coordenação integrada ao Diário e Supervisão.
+043 · feito · cadastro de novos profissionais (`mostrarNovoProfissionalModal`) com leitura simulada de documento, validador real de CPF, alerta de acúmulo > 60h semanais e criação de login/cargo na tela de Professores.
+044 · feito · helper `Formato.plural` em `nucleo_ui` substituindo placeholders `(s)`/`(ns)` nas telas e na Grade Funcional.
+045 · feito · padronização visual e fluxos de integração nos apps `educain_professor` (paleta Esmeralda de Auriflama + 3 perfis + envio de atividade adaptada) e `educain_familia_app` (Clínica + Escola + Família e consentimento LGPD do PTI).
+046 · feito · integração do PTI da clínica/UBS ao PEI escolar em `PainelPlanosClinicos`, `mostrarImportarPtiModal` (Quati Gestão/Cinic, OCR PDF/foto e manual), trava LGPD obrigatória de consentimento da família, Diário AEE (`PainelDiarioAee`) e Biblioteca Única de Atividades (`/educacao/atividades`).
+050 · feito · análise cruzada de integração e proposta de schema Supabase em `docs/tarefas/050_ANALISE_INTEGRACAO.md` (sem alterar tabelas antes da aprovação do Ruan).
+
 

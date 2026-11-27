@@ -78,6 +78,11 @@ enum Cargo {
   equipeSecretaria('Equipe da Secretaria'),
   diretor('Diretor(a) de escola'),
   coordenador('Coordenador(a) pedagógico(a)'),
+  secretarioEscolar('Secretário(a) escolar'),
+  professor('Professor(a) da turma'),
+  professorAee('Professor(a) de AEE'),
+  profissionalApoio('Profissional de apoio'),
+  nutricionista('Nutricionista'),
   administrador('Administrador do sistema');
 
   const Cargo(this.rotulo);

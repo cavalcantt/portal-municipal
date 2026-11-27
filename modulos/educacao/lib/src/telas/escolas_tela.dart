@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
+import '../dados/escopo.dart';
 import '../dados/providers.dart';
 import '../dominio/modelos.dart';
 import '../widgets/colunas_grade.dart';
@@ -32,7 +33,7 @@ class _EscolasTelaState extends ConsumerState<EscolasTela> {
 
   @override
   Widget build(BuildContext context) {
-    final rede = ref.watch(redeProvider);
+    final rede = ref.watch(escopoProvider).redeVisivel;
     final t = Theme.of(context).textTheme;
     final b = _busca.toLowerCase();
     final escolas = [

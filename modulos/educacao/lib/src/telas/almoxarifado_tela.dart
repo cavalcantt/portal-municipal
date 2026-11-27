@@ -52,7 +52,7 @@ class _AlmoxarifadoTelaState extends ConsumerState<AlmoxarifadoTela> {
           titulo: 'Acurácia de Inventário e Patrimônio',
           subtitulo: '${dados.itens.length} itens no estoque central/unidades e ${dados.patrimonio.length} bens tombados conferidos.',
           metrica: '98,4% de acurácia',
-          variacao: emAlerta > 0 ? '$emAlerta item(ns) abaixo do mínimo' : 'Saldo em conformidade',
+          variacao: emAlerta > 0 ? '${Formato.plural(emAlerta, 'item')} abaixo do mínimo' : 'Saldo em conformidade',
           emblema: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [

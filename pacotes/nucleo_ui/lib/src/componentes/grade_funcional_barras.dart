@@ -4,6 +4,7 @@ import '../tema/tokens.dart';
 import 'cartoes.dart';
 import 'grade_funcional_modelos.dart';
 import 'grade_funcional_motor.dart';
+import 'textos.dart';
 
 /// Barra de comandos superior da grade funcional (importação, cálculos, colunas, filtros e exportação).
 class BarraFerramentasGrade extends StatelessWidget {
@@ -59,9 +60,9 @@ class BarraFerramentasGrade extends StatelessWidget {
             children: [
               Etiqueta('$filtrados de $total reg.', cor: cor, icone: Icons.table_rows_rounded),
               if (filtrosAtivos > 0)
-                Etiqueta('$filtrosAtivos filtro(s)', cor: Cores.info, icone: Icons.filter_alt_rounded),
+                Etiqueta(Formato.plural(filtrosAtivos, 'filtro'), cor: Cores.info, icone: Icons.filter_alt_rounded),
               if (calculadasAtivas > 0)
-                Etiqueta('$calculadasAtivas cálculo(s)', cor: Cores.inclusao, icone: Icons.functions_rounded),
+                Etiqueta(Formato.plural(calculadasAtivas, 'cálculo'), cor: Cores.inclusao, icone: Icons.functions_rounded),
             ],
           ),
           Wrap(
@@ -307,7 +308,9 @@ class BarraResumoGrade<T> extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                selecaoAtiva ? '${baseResumo.length} selecionado(s)' : 'Agregações (${baseResumo.length} reg.)',
+                selecaoAtiva
+                    ? Formato.plural(baseResumo.length, 'selecionado')
+                    : 'Agregações (${baseResumo.length} reg.)',
                 style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Cores.texto),
               ),
               if (numericas.length > 1)

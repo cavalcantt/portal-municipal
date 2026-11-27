@@ -49,7 +49,7 @@ class _AlimentacaoTelaState extends ConsumerState<AlimentacaoTela> {
           ],
         ),
         BlocoLeituraIA(
-          resumo: 'Existem $criticos item(ns) na despensa abaixo do estoque mínimo ou próximos ao vencimento (ex.: Leite Integral na Creche São Francisco). '
+          resumo: '${criticos == 1 ? 'Existe' : 'Existem'} ${Formato.plural(criticos, 'item')} na despensa abaixo do estoque mínimo ou próximos ao vencimento (ex.: Leite Integral na Creche São Francisco). '
               'Todos os ${dados.restricoes.length} alunos com restrição possuem cardápio alternativo vinculado.',
           nivel: criticos > 0 ? NivelLeituraIA.alto : NivelLeituraIA.baixo,
         ),

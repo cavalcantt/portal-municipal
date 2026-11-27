@@ -5,6 +5,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/pei_demo.dart';
 import '../dominio/modelos.dart';
 import '../dominio/pei.dart';
+import 'painel_planos_clinicos.dart';
 
 /// Painel de detalhe do aluno inclusivo: mapa das áreas do PEI, metas ligadas ao PTI,
 /// currículo adaptado e linha do tempo clínica-pedagógica.
@@ -93,7 +94,9 @@ class _PainelDetalhePeiState extends ConsumerState<PainelDetalhePei> {
             itens: [
               ItemCapsula(valor: 0, rotulo: 'Metas PEI', icone: Icons.flag_outlined, badge: '${dossie.metas.length}'),
               ItemCapsula(valor: 1, rotulo: 'Currículo Adaptado', icone: Icons.menu_book_outlined, badge: '${dossie.adaptacoes.length}'),
-              const ItemCapsula(valor: 2, rotulo: 'Linha do Tempo', icone: Icons.timeline_rounded),
+              const ItemCapsula(valor: 2, rotulo: 'PTI Clínica', icone: Icons.health_and_safety_outlined),
+              const ItemCapsula(valor: 3, rotulo: 'Diário AEE', icone: Icons.note_alt_outlined),
+              const ItemCapsula(valor: 4, rotulo: 'Linha Tempo', icone: Icons.timeline_rounded),
             ],
             aoMudar: (v) => setState(() => _aba = v),
           ),
@@ -188,6 +191,10 @@ class _PainelDetalhePeiState extends ConsumerState<PainelDetalhePei> {
               ),
               const SizedBox(height: Espaco.p),
             ],
+          ] else if (_aba == 2) ...[
+            PainelPlanosClinicos(aluno: a),
+          ] else if (_aba == 3) ...[
+            PainelDiarioAee(aluno: a),
           ] else ...[
             Text('Linha do Tempo Integrada (Saúde ↔ Escola)', style: t.titleMedium),
             const SizedBox(height: Espaco.m),

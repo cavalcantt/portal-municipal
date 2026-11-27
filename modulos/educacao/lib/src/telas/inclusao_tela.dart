@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
+import '../dados/escopo.dart';
 import '../dados/pei_demo.dart';
-import '../dados/providers.dart';
+import '../dados/planos_clinicos_demo.dart';
 import '../dominio/modelos.dart';
 import '../widgets/comum.dart';
 import '../widgets/mapa_sensorial_pei.dart';
@@ -41,7 +43,9 @@ class _InclusaoTelaState extends ConsumerState<InclusaoTela> {
 
   @override
   Widget build(BuildContext context) {
-    final rede = ref.watch(redeProvider);
+    final rede = ref.watch(escopoProvider).redeVisivel;
+    final hoje = ref.watch(hojeProvider);
+    final planosClinicos = ref.watch(planosClinicosProvider).planos;
     final dossies = ref.watch(peiProvider);
     final t = Theme.of(context).textTheme;
     final todos = rede.inclusao;
@@ -75,29 +79,38 @@ class _InclusaoTelaState extends ConsumerState<InclusaoTela> {
         : lista.firstWhere((a) => a.id == _selecionadoId, orElse: () => lista.first);
 
     final comPei = todos.where((a) => a.inclusao!.temPei).length;
-    final apoio = todos.where((a) => a.inclusao!.profissionalApoio).length;
+    final idsVisiveis = {for (final a in todos) a.id};
+    final comPtiIds = {
+      for (final p in planosClinicos)
+        if (idsVisiveis.contains(p.alunoId)) p.alunoId,
+      for (final a in todos)
+        if (a.inclusao!.ptiSaude != null) a.id,
+    };
+    final vencendoPti = planosClinicos.where((p) => idsVisiveis.contains(p.alunoId) && p.venceEmBreve(hoje)).length;
+    final semPti = (todos.length - comPtiIds.length).clamp(0, todos.length);
 
     return TelaPadrao(
       titulo: 'Educação inclusiva',
-      subtitulo: '${todos.length} alunos acompanhados · PEI, Currículo Adaptado e PTI Saúde',
+      subtitulo: '${Formato.plural(todos.length, 'aluno acompanhado', 'alunos acompanhados')} · PEI, Currículo Adaptado e PTI Saúde',
       passos: InclusaoTela.passos,
       filhos: [
         AlvoAjuda(
           id: 'resumo',
           child: Grade(
             filhos: [
-              CartaoIndicador(rotulo: 'Com PEI', valor: '$comPei', detalhe: 'de ${todos.length} alunos', icone: Icons.assignment_turned_in_outlined, cor: Cores.inclusao),
-              CartaoIndicador(rotulo: 'PTI da saúde recebido', valor: '${rede.comPtiDaSaude.length}', detalhe: 'UBS, CAPS e clínicas', icone: Icons.health_and_safety_outlined, cor: Cores.sucesso),
-              CartaoIndicador(rotulo: 'Sem PEI', valor: '${rede.semPei.length}', detalhe: 'precisam do plano', icone: Icons.pending_actions_outlined, cor: rede.semPei.isEmpty ? Cores.sucesso : Cores.alerta),
-              CartaoIndicador(rotulo: 'Profissional de apoio', valor: '$apoio', detalhe: 'em sala de aula', icone: Icons.support_agent_outlined, cor: Cores.info),
+              CartaoIndicador(rotulo: 'Com PEI escolar', valor: '$comPei', variacao: 'de ${todos.length}', icone: Icons.assignment_turned_in_outlined, cor: Cores.inclusao),
+              CartaoIndicador(rotulo: 'PTI da clínica integrado', valor: '${comPtiIds.length}', detalhe: '$semPti sem PTI ainda', variacao: 'Quati Gestão & UBS', icone: Icons.health_and_safety_outlined, cor: Cores.sucesso),
+              CartaoIndicador(rotulo: 'PTIs vencendo (30d)', valor: '$vencendoPti', detalhe: 'renovação clínica', icone: Icons.schedule_rounded, cor: vencendoPti > 0 ? Cores.alerta : Cores.sucesso),
+              CartaoIndicador(rotulo: 'Sem PEI escolar', valor: '${rede.semPei.length}', detalhe: 'precisam do plano', icone: Icons.pending_actions_outlined, cor: rede.semPei.isEmpty ? Cores.sucesso : Cores.alerta),
             ],
           ),
         ),
         BlocoLeituraIA(
-          resumo: 'Há ${rede.semPei.length} aluno(s) aguardando criação do PEI escolar e '
-              '${rede.comPtiDaSaude.length} com PTI terapêutico compartilhado pela Secretaria de Saúde.',
+          resumo: 'Há ${Formato.plural(rede.semPei.length, 'aluno')} aguardando criação do PEI escolar, '
+              '${Formato.plural(comPtiIds.length, 'aluno')} com PTI da clínica/UBS conectado e '
+              '${Formato.plural(vencendoPti, 'plano')} próximo do vencimento.',
           nivel: rede.semPei.isNotEmpty ? NivelLeituraIA.medio : NivelLeituraIA.baixo,
-          pontosChave: const ['Integração ativa com UBS e CAPS', 'Alertas de alergias integrados à merenda'],
+          pontosChave: const ['Integração direta Quati Gestão / UBS com trava LGPD', 'Diário de AEE e apoio integrado'],
         ),
         AlvoAjuda(
           id: 'filtros',

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tema/tokens.dart';
 import 'modal.dart';
 import 'tabela.dart';
+import 'textos.dart';
 
 /// Modal oficial de prévia antes da exportação de dados em Excel (CSV) ou PDF.
 ///
@@ -78,7 +79,7 @@ class _ConteudoPreviaExportacao extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         leituraResumo ??
-                            'Total de ${linhas.length} registro(s) filtrados e prontos para exportação. '
+                            'Total de ${Formato.plural(linhas.length, 'registro filtrado', 'registros filtrados')} e ${Formato.plural(linhas.length, 'pronto', 'prontos')} para exportação. '
                             'Selecione o formato desejado abaixo.',
                         style: t.bodySmall,
                       ),

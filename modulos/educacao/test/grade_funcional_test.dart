@@ -156,7 +156,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Carregar modelo CSV'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Importar 2 registro(s)'));
+      await tester.tap(find.text('Importar 2 registros'));
       await tester.pumpAndSettle();
 
       expect(find.text('6 de 6 reg.'), findsOneWidget);
@@ -168,7 +168,7 @@ void main() {
       await tester.tap(find.text('Adicionar coluna'));
       await tester.pumpAndSettle();
 
-      expect(find.text('1 cálculo(s)'), findsOneWidget);
+      expect(find.text('1 cálculo'), findsOneWidget);
       expect(find.textContaining('fx '), findsOneWidget);
     });
   });

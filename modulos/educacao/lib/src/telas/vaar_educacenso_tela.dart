@@ -45,9 +45,9 @@ class _VaarEducacensoTelaState extends ConsumerState<VaarEducacensoTela> {
           id: 'prontidao',
           child: CartaoDestaque3D(
             titulo: 'Prontidão para Repasse Federal VAAR (Fundeb)',
-            subtitulo: '$pendentesVaar condicionalidade(s) VAAR e $pendentesCenso pendência(s) do Censo/SED-SP em verificação.',
+            subtitulo: '${Formato.plural(pendentesVaar, 'condicionalidade')} VAAR e ${Formato.plural(pendentesCenso, 'pendência')} do Censo/SED-SP em verificação.',
             metrica: '${Formato.porcento(score, casas: 0)} em conformidade',
-            variacao: score >= 1.0 ? 'Habilitado 100%' : 'Falta $pendentesVaar condicionalidade',
+            variacao: score >= 1.0 ? 'Habilitado 100%' : 'Falta ${Formato.plural(pendentesVaar, 'condicionalidade')}',
             cor: score >= 1.0 ? Cores.sucesso : Cores.alerta,
             emblema: Medidor3D(valor: score, rotulo: 'Prontidão VAAR', cor: score >= 1.0 ? Cores.sucesso : Cores.primaria, tamanho: 96),
           ),
@@ -55,7 +55,7 @@ class _VaarEducacensoTelaState extends ConsumerState<VaarEducacensoTela> {
         BlocoLeituraIA(
           resumo: score >= 1.0 && pendentesCenso == 0
               ? 'Todas as condicionalidades do VAAR e registros do Educacenso estão 100% conformes para transmissão ao INEP e à SED-SP.'
-              : 'Restam $pendentesVaar condicionalidade(s) do VAAR e $pendentesCenso pendência(s) cadastral(is) (NIS/certidão e turma). Corrigindo aqui o município assegura integralidade da cota complementar.',
+              : '${(pendentesVaar + pendentesCenso) == 1 ? 'Resta' : 'Restam'} ${Formato.plural(pendentesVaar, 'condicionalidade')} do VAAR e ${Formato.plural(pendentesCenso, 'pendência cadastral', 'pendências cadastrais')} (NIS/certidão e turma). Corrigindo aqui o município assegura integralidade da cota complementar.',
           nivel: (pendentesVaar + pendentesCenso) > 0 ? NivelLeituraIA.medio : NivelLeituraIA.baixo,
         ),
         AlvoAjuda(

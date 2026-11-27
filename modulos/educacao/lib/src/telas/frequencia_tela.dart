@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
-import '../dados/providers.dart';
+import '../dados/escopo.dart';
 import '../dominio/frequencia.dart';
 import '../widgets/comum.dart';
 import '../widgets/lancar_chamada_modal.dart';
@@ -51,7 +51,7 @@ class _FrequenciaTelaState extends ConsumerState<FrequenciaTela> {
 
   @override
   Widget build(BuildContext context) {
-    final rede = ref.watch(redeProvider);
+    final rede = ref.watch(escopoProvider).redeVisivel;
     final data = _dataSelecionada ?? rede.hoje;
     final resumos = _resumosMemoria ??= gerarResumoFrequencia(rede, data);
 
