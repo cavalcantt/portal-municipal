@@ -80,6 +80,10 @@ Cada tarefa abaixo vira **uma tela (ou poucas) no menu do módulo**, cobrindo os
 
 As tarefas **010 a 017** já foram feitas (revisar e manter). Siga a ordem: **020, 021, 025, 026, 035** (professores, atribuição, transporte, merenda e comunicados), depois o resto da tabela, até a Educação ficar completa (veja "Foco e ordem"): são as que mais aparecem nos editais e as que mais impressionam na demonstração.
 
+## Próximo passo: revisão do Claude
+
+Antes de qualquer outra coisa, faça os itens de `docs/tarefas/040_REVISAO_CLAUDE_EDUCACAO.md` (controle por cargo, plano de aula, cadastro de profissionais, textos, conferência do edital e melhorias de layout).
+
 ## Foco e ordem (decisão do Ruan)
 
 **Os nichos principais agora são Educação, depois Documentos (GED) e Saúde.** Só saia da Educação quando ela estiver **completa**. Completa quer dizer:
