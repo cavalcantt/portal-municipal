@@ -10,12 +10,20 @@ O caminho de uma criança com TEA, por exemplo:
 
 1. **Clínica ou UBS:** a terapeuta (fono, TO, psicóloga) faz o **PTI**, o plano terapêutico, com as metas da criança.
 2. **Escola:** o PTI chega ao app da professora. A escola monta o **PEI** (Plano Educacional Individualizado) continuando aquelas metas em sala.
-3. **Professora no dia a dia:** pelo app, ela **lança as informações** da criança: como foi o dia, o avanço em cada meta do PEI, comportamento, crises, o que funcionou.
+3. **Professora de AEE e profissional de apoio no dia a dia:** pelo app, **lançam as informações** da criança (a professora da turma regular não vê essa parte): como foi o dia, o avanço em cada meta do PEI, comportamento, crises, o que funcionou.
 4. **Atividades:** a professora **passa atividades** para a criança fazer em sala e em casa.
 5. **Família:** recebe a atividade no EducaIn família, faz com a criança e marca como feita. O diário de casa (sono, crises, rotina) também volta para a escola.
 6. **Relatório:** tudo vira a evolução da criança, que a Secretaria de Educação, a Secretaria de Saúde e a clínica acompanham, com a autorização da família.
 
 A criança treina **na clínica, na escola e em casa, sobre o mesmo plano**. Isso é o centro do produto: toda tela que tocar em inclusão, PEI, PTI ou atividades precisa deixar esse caminho claro e fácil.
+
+### Integração do PEI e do PTI da clínica
+
+O portal **traz para dentro do sistema** o PTI e o PEI feitos pela clínica ou pela UBS, ligados ao aluno, de três jeitos: integração direta com o nosso sistema de saúde (Quati Gestão, Cinic), envio do arquivo com leitura por OCR ou cadastro manual. Só com a **autorização da família**, pedida pelo EducaIn família. Detalhes na tarefa 046 de `docs/tarefas/040_REVISAO_CLAUDE_EDUCACAO.md`.
+
+### Quem vê o quê
+
+- **Professor da turma (regular):** só a parte regular (turma, chamada, notas, diário, plano de aula, atividades da turma). Não vê PEI, PTI, laudos nem registros de AEE; só uma marca "Acompanhado pelo AEE" com o nome do professor de AEE.
 
 ### Professor de AEE e profissional de apoio
 

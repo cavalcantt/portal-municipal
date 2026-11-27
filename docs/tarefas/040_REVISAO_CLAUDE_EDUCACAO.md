@@ -15,6 +15,7 @@ Hoje todo perfil vê tudo: nenhuma `TelaModulo` usa `cargos:` e nenhuma tela fil
 - Definir em cada `TelaModulo` quem vê (`cargos:`). Ex.: VAAR, Seleção e remoção e Perfis e acessos só Secretaria; Diário e Frequência para professor; Alimentação para nutricionista.
 - **Escopo por escola:** diretor, coordenador e secretário escolar veem só a escola dele (`Usuario.unidade`); professor só as turmas dele. Fazer isso num provider único (ex.: `escopoProvider`) que todas as telas usam para filtrar, não tela por tela.
 - Ações também por cargo: só a Secretaria roda a matrícula automática; só o professor lança nota da própria turma.
+- **Professor da turma (regular) vê somente a parte regular:** as turmas dele, chamada, notas, diário, plano de aula e as atividades da turma. **Não vê** PEI, PTI, laudos, registros de AEE nem o diário clínico dos alunos. Para um aluno da inclusão, aparece só uma marca discreta "Acompanhado pelo AEE" e o nome do professor de AEE, para os dois conversarem.
 - **Professor de AEE e profissional de apoio veem somente a parte de AEE e inclusão:**
   - cargos novos: **professor de AEE** (sala de recursos) e **profissional de apoio** (acompanha o aluno em sala);
   - o menu deles mostra só: os **alunos da inclusão que estão com eles**, o **PEI** desses alunos, o **PTI da saúde**, o **registro diário** (como foi o dia, metas, comportamento, crises), as **atividades adaptadas** (com a biblioteca) e a conversa com a família e com a professora da turma;
@@ -22,6 +23,17 @@ Hoje todo perfil vê tudo: nenhuma `TelaModulo` usa `cargos:` e nenhuma tela fil
   - o profissional de apoio **registra**, mas quem aprova o PEI é a escola (professor de AEE e coordenação).
 - Perfis de demonstração na entrada: Secretária, Diretora, Professora, Professora de AEE, Profissional de apoio e Nutricionista, cada um vendo o que deve.
 - Teste: entrar como diretora e conferir que só aparece a escola dela; entrar como professora e conferir o menu reduzido.
+
+### 046 · Integrar o PEI e o PTI da clínica no portal
+O portal precisa ter a opção de **trazer o PTI (plano terapêutico) e o PEI feitos pela clínica ou pela UBS** para dentro do sistema, ligados ao aluno.
+- **Três jeitos de entrar**, na ficha do aluno da inclusão (aba "Planos"):
+  1. **Integração direta:** a clínica que usa o nosso sistema de saúde (Quati Gestão, Cinic) envia o plano, e ele chega sozinho, com as metas. Começar com a ligação preparada (formato do dado e tela de "planos recebidos"), mesmo antes de a outra ponta existir.
+  2. **Enviar o arquivo:** PDF ou foto do plano, com **leitura por OCR**, que separa as metas e áreas para a pessoa revisar.
+  3. **Cadastro manual em passos**, com Preenchimento rápido.
+- Cada plano guarda: origem (clínica, UBS ou profissional), profissional e especialidade (fono, TO, psicologia), data, validade, metas por área e o arquivo original.
+- **Autorização da família obrigatória** (LGPD): sem o "autorizo compartilhar com a escola" da família, o plano não entra. O pedido de autorização sai pelo EducaIn família.
+- O professor de AEE transforma as metas do PTI em metas do **PEI da escola** (botão "Usar no PEI"), e a evolução da escola volta para a clínica, se a família autorizar.
+- Na tela de Educação inclusiva: quantos alunos têm o PTI integrado, quais estão sem e quais vencem.
 
 ### 042 · Plano de aula
 Não existe tela de planejamento (o edital tem o assunto "Planejamento").
