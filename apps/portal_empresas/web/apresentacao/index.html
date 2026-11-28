@@ -30,7 +30,7 @@
 html{scroll-behavior:smooth}
 body{font:400 17px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3{font-family:Outfit,sans-serif;font-weight:600;letter-spacing:-.025em;line-height:1.05;color:var(--ink)}
-h1{font-size:clamp(44px,6.2vw,88px)}
+h1{font-size:clamp(42px,5.3vw,78px)}
 h2{font-size:clamp(34px,4.2vw,60px)}
 h3{font-size:20px;letter-spacing:-.01em;line-height:1.25}
 p{color:var(--ink-2)}
@@ -98,7 +98,7 @@ main{position:relative;z-index:2}
 .fatos{display:flex;gap:34px;margin-top:46px;padding-top:26px;border-top:1px solid var(--line)}
 .fatos div{font:600 32px Outfit;letter-spacing:-.02em;color:var(--ink)}
 .fatos small{display:block;font:500 13px Inter;color:var(--muted);letter-spacing:0;margin-top:2px}
-.rolar{position:absolute;left:var(--edge);bottom:28px;font:500 13px Inter;color:var(--muted);display:flex;align-items:center;gap:10px}
+.rolar{position:absolute;z-index:1;left:var(--edge);bottom:28px;font:500 13px Inter;color:var(--muted);display:flex;align-items:center;gap:10px}
 .rolar i{width:22px;height:34px;border:2px solid #CBD5E1;border-radius:12px;position:relative}
 .rolar i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--navy);animation:rola 2.4s var(--ease) infinite}
 @keyframes rola{0%{opacity:0;transform:translateY(0)}30%{opacity:1}80%,100%{opacity:0;transform:translateY(10px)}}
@@ -205,6 +205,7 @@ input[type=range]{width:100%;accent-color:var(--navy);height:44px;cursor:pointer
 footer{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:28px var(--edge);background:#fff;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
 footer img{height:26px;width:auto}
 
+@media (max-height:940px){.rolar{display:none}}
 @media (max-width:1100px){.etapas{grid-template-columns:repeat(2,1fr)}.trilho{display:none}}
 @media (max-width:820px){
   #veu{background:linear-gradient(180deg,rgba(248,250,252,.15) 0,rgba(248,250,252,.9) 42%,rgba(248,250,252,.98) 100%)}
@@ -262,8 +263,8 @@ footer img{height:26px;width:auto}
   <section class="cap heroi" id="inicio" data-cam="geral">
     <div class="wrap" data-enter>
       <div class="rotulo">Feito para a Cardassi · Araçatuba</div>
-      <h1>O almoxarifado inteiro, <em>em 3D</em>, no celular.</h1>
-      <p class="lead">Um sistema de estoque desenhado para quem cuida de famílias: urnas, flores, velório e preparo no lugar certo, com aviso antes de faltar.</p>
+      <h1>O almoxarifado da Cardassi, <em style="white-space:nowrap">em 3D</em>, na palma da<em>em 3D</em>, na palma da mão.nbsp;mão.</h1>
+      <p class="lead">Urnas, flores, velório e preparo: cada material no seu lugar, cada saída com nome e hora, e o aviso chega antes de faltar.</p>
       <div class="acoes">
         <a class="btn btn-pri" href="/?demo=1">Abrir a demo navegável <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-sec" href="#filme">Ver o vídeo de 1 minuto</a>
@@ -282,7 +283,7 @@ footer img{height:26px;width:auto}
     <div class="wrap">
       <div class="rotulo"><b>1</b>O dia a dia</div>
       <h2>Um atendimento não espera <em>o estoque</em>.</h2>
-      <p class="lead">Velório montado, kit separado e família bem atendida, a qualquer hora. Hoje, três coisas podem dar errado.</p>
+      <p class="lead">Velório montado, kit separado e família bem atendida, a qualquer hora do dia ou da noite. Sem um controle de verdade, três coisas costumam dar errado.</p>
       <div class="dores">
         <div class="dor"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><h3>A urna acaba de madrugada</h3><p>E só se descobre na hora de montar o serviço.</p></div></div>
         <div class="dor"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg></div><div><h3>A contagem fica no caderno</h3><p>Ninguém sabe quem tirou, quando e para qual atendimento.</p></div></div>
@@ -296,7 +297,7 @@ footer img{height:26px;width:auto}
     <div class="wrap">
       <div class="rotulo"><b>2</b>Mapa 3D</div>
       <h2>Cada prateleira mostra <em>o que tem</em>.</h2>
-      <p class="lead">O galpão ao fundo é o mapa do próprio sistema, com os corredores de vocês: A urnas, B flores, C velório e cremação, D preparo. As caixas diminuem conforme o material sai.</p>
+      <p class="lead">O galpão que você está vendo não é ilustração: é o mapa do próprio sistema, com os corredores de vocês. A urnas, B flores, C velório e cremação, D preparo. Cada saída tira uma caixa da prateleira, na hora.</p>
       <div class="peca">
         <div class="legenda">
           <div class="leg"><div class="caixas"><i style="background:var(--ok)"></i><i style="background:var(--ok)"></i><i style="background:var(--ok)"></i><i style="background:var(--ok)"></i><i style="background:var(--ok)"></i></div><b>Tudo certo</b><small>5 caixas</small></div>
@@ -314,7 +315,7 @@ footer img{height:26px;width:auto}
     <div class="wrap">
       <div class="rotulo"><b>3</b>Placas NFC e QR Code</div>
       <h2>Encostou o celular. <em>Registrou.</em></h2>
-      <p class="lead">Cada prateleira ganha uma placa. Quem tira o material não digita nada: a saída já vem preenchida e leva o nome de quem fez.</p>
+      <p class="lead">Cada prateleira ganha uma placa com NFC e QR Code. Quem tira o material não digita nada: a saída vem preenchida, a contagem é conferida e o registro leva o nome de quem fez.</p>
       <div class="peca nfc" id="nfc">
         <div class="placa">
           <div class="onda"></div><div class="onda"></div>
@@ -338,7 +339,7 @@ footer img{height:26px;width:auto}
     <div class="wrap">
       <div class="rotulo"><b>4</b>Regras de cada prateleira</div>
       <h2>Vocês decidem <em>quando avisar</em>.</h2>
-      <p class="lead">Para urnas, 4 já é pouco. Para velas, 40. Cada prateleira tem a sua regra. Arraste e veja a prateleira A, nível 3, mudar no galpão.</p>
+      <p class="lead">Para urnas, 4 já é pouco; para velas, 40. Cada prateleira tem a sua regra. Arraste o controle e veja a prateleira A, nível 3, mudar no galpão ao lado.</p>
       <div class="peca">
         <div class="regra-topo">
           <div><b id="qtd">9</b> <small>urnas na prateleira</small></div>
@@ -356,7 +357,7 @@ footer img{height:26px;width:auto}
     <div class="wrap" style="width:min(640px,100%)">
       <div class="rotulo"><b>5</b>No automático</div>
       <h2>Ninguém precisa <em>lembrar</em>.</h2>
-      <p class="lead">Dois fluxos que rodam sozinhos, de dia, de noite e no fim de semana.</p>
+      <p class="lead">Dois fluxos que rodam sozinhos, de dia, de noite e no fim de semana. A equipe só confirma.</p>
       <div class="peca dois" id="fluxos">
         <div class="fluxo">
           <h3>Entrou um atendimento</h3>
@@ -402,7 +403,7 @@ footer img{height:26px;width:auto}
     <div class="wrap">
       <div class="rotulo"><b>7</b>Em 1 minuto</div>
       <h2>Enquanto vocês cuidam das famílias, o sistema cuida do estoque.</h2>
-      <div class="filme"><video src="video.mp4" poster="img/capa.jpg" controls preload="none" playsinline></video></div>
+      <div class="filme"><video src="video.mp4?v=4" poster="img/capa.jpg" controls preload="none" playsinline></video></div>
     </div>
   </section>
 
@@ -427,7 +428,7 @@ footer img{height:26px;width:auto}
     <div class="wrap">
       <div class="rotulo">Próximo passo</div>
       <h2>Abra a demo e <em>mexa à vontade</em>.</h2>
-      <p class="lead">Entra direto como Guilherme Cardassi. Nada do que fizer lá apaga dado real.</p>
+      <p class="lead">O link entra direto como Guilherme Cardassi. Pode clicar em tudo: é uma demonstração, nada ali mexe em dado real.</p>
       <div class="acoes"><a class="btn btn-pri" href="/?demo=1">Abrir a demo navegável <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </div>
   </section>
@@ -477,7 +478,52 @@ footer img{height:26px;width:auto}
     try { id = G.criar(el, dados(), function () {}); } catch (e) { id = null; }
   }
   if (id === null) el.classList.add('sem3d');
-  const focar = (a) => { if (id !== null) G.focar(id, a); };
+  const g = id !== null && G._inst ? G._inst[id] : null;
+  if (g) {
+    g.cena.fog.density = 0.008;
+    g.renderer.toneMappingExposure = 1.12;
+  }
+  const focar = (a) => { if (id !== null && !g) G.focar(id, a); };
+
+  // quadros de câmera por capítulo: [posição, para onde olha]
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const QUADROS = g ? (() => {
+    const x = (i) => g.xCorredor(i), y = (n) => g.yNivel(n) + 0.66, meio = (x(0) + x(3)) / 2;
+    return {
+      inicio: [V(meio + 7, 8.2, 20), V(meio + 1, 3.0, -1.5)],
+      dia: [V((x(0) + x(1)) / 2 + 0.4, 2.1, 12.5), V((x(0) + x(1)) / 2, 2.6, -8)],
+      mapa: [V(x(1) + 3.6, 4.6, 9.4), V(x(1) - 0.4, 3.3, -1)],
+      placas: [V(x(2) + 2.3, y(1) + 0.8, 6.4), V(x(2), y(1), 0)],
+      regras: [V(x(0) + 2.5, y(2) + 0.9, 6.6), V(x(0), y(2), 0)],
+      auto: [V(meio + 3, 15.5, 15.5), V(meio, 1.2, -2.5)],
+      fim: [V(meio - 10, 2.6, 13.5), V(meio + 1, 3.4, -1.5)],
+    };
+  })() : null;
+  if (g) {
+    const comCam = () => [...document.querySelectorAll('main > section')].filter((s) => QUADROS[s.id]);
+    const pos = new THREE.Vector3(), olhar = new THREE.Vector3();
+    const suave = (t) => t * t * (3 - 2 * t);
+    (function quadro(t) {
+      const secs = comCam(), c = innerHeight / 2;
+      const centros = secs.map((s) => { const r = s.getBoundingClientRect(); return r.top + r.height / 2 - c; });
+      let i = 0;
+      while (i < secs.length - 1 && centros[i + 1] <= 0) i++;
+      const a = QUADROS[secs[i].id], b = QUADROS[secs[Math.min(i + 1, secs.length - 1)].id];
+      let k = 0;
+      if (b !== a && centros[i] < 0) k = Math.min(1, -centros[i] / (centros[i + 1] - centros[i]));
+      k = suave(k);
+      pos.lerpVectors(a[0], b[0], k);
+      olhar.lerpVectors(a[1], b[1], k);
+      if (!reduz) {
+        const s = t / 1000;
+        pos.x += Math.sin(s * 0.23) * 0.6;
+        pos.y += Math.sin(s * 0.31) * 0.25;
+      }
+      g.destinoPos = pos.clone();
+      g.destinoOlhar = olhar.clone();
+      requestAnimationFrame(quadro);
+    })(0);
+  }
   const selecionar = (k) => { if (id !== null) G.selecionar(id, k); };
 
   // ---------- capítulo ativo: câmera + trilho ----------

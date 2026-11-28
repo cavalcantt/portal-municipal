@@ -1201,6 +1201,7 @@
   }
 
   window.Galpao3D = {
+    _inst: instancias,
     suportado,
     criar(div, json, aoEvento) {
       const id = ++seq;
