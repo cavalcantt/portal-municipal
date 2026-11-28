@@ -142,9 +142,8 @@ class ConteudoCartaoAcao extends StatelessWidget {
   }
 }
 
-/// Quantidade em casinhas, como um código: cada algarismo numa caixa, com
-/// "menos" e "mais" dos lados e atalhos (+1, +5, +10). Tocar nas casinhas
-/// abre o teclado numérico.
+/// Quantidade para confirmar: um campo grande onde se digita à mão (teclado
+/// numérico), com "menos" e "mais" dos lados e atalhos (+1, +5, +10) embaixo.
 class QuantidadeEmCaixas extends StatefulWidget {
   const QuantidadeEmCaixas({super.key, required this.valor, required this.aoMudar, this.unidade, this.passo = 1, this.atalhos = const [1, 5, 10], this.maximo});
   final double valor;
@@ -164,13 +163,24 @@ class _QuantidadeEmCaixasState extends State<QuantidadeEmCaixas> {
   final _foco = FocusNode();
   late final _texto = TextEditingController(text: _formatar(widget.valor));
 
-  String _formatar(double v) => v == v.roundToDouble() ? v.toInt().toString() : Formato.quantidade(v);
+  static String _formatar(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString().replaceAll('.', ',');
+
+  @override
+  void initState() {
+    super.initState();
+    // ao tocar no campo, seleciona o número para digitar por cima
+    _foco.addListener(() {
+      if (_foco.hasFocus) _texto.selection = TextSelection(baseOffset: 0, extentOffset: _texto.text.length);
+      setState(() {});
+    });
+  }
 
   @override
   void didUpdateWidget(QuantidadeEmCaixas old) {
     super.didUpdateWidget(old);
     final novo = _formatar(widget.valor);
-    if (!_foco.hasFocus && _texto.text != novo) _texto.text = novo;
+    final digitado = double.tryParse(_texto.text.replaceAll(',', '.'));
+    if (digitado != widget.valor && _texto.text != novo) _texto.text = novo;
   }
 
   @override
@@ -180,9 +190,13 @@ class _QuantidadeEmCaixasState extends State<QuantidadeEmCaixas> {
     super.dispose();
   }
 
+  double _limitar(double v) {
+    final m = widget.maximo;
+    return (m != null && v > m ? m : v).clamp(0, double.infinity).toDouble();
+  }
+
   void _mudar(double v) {
-    final limite = widget.maximo;
-    final ajustado = (limite != null && v > limite ? limite : v).clamp(0, double.infinity).toDouble();
+    final ajustado = _limitar(v);
     _texto.text = _formatar(ajustado);
     widget.aoMudar(ajustado);
   }
@@ -191,78 +205,42 @@ class _QuantidadeEmCaixasState extends State<QuantidadeEmCaixas> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cor = Theme.of(context).colorScheme.primary;
-    final algarismos = _texto.text.isEmpty ? '0' : _texto.text;
-    final casas = algarismos.padLeft(3, ' ').split('');
+    final passou = widget.maximo != null && (double.tryParse(_texto.text.replaceAll(',', '.')) ?? 0) > widget.maximo!;
     Widget redondo(IconData icone, String dica, VoidCallback? acao) => IconButton.filledTonal(
       tooltip: dica,
       onPressed: acao,
-      style: IconButton.styleFrom(minimumSize: const Size(48, 48), backgroundColor: cor.withValues(alpha: .08), foregroundColor: cor),
+      style: IconButton.styleFrom(minimumSize: const Size(52, 52), backgroundColor: cor.withValues(alpha: .08), foregroundColor: cor),
       icon: Icon(icone),
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             redondo(Icons.remove_rounded, 'Menos', widget.valor - widget.passo < 0 ? null : () => _mudar(widget.valor - widget.passo)),
             const SizedBox(width: Espaco.m),
-            Flexible(
-              child: Semantics(
-                label: 'Quantidade ${Formato.quantidade(widget.valor)} ${widget.unidade ?? ''}',
-                textField: true,
-                child: GestureDetector(
-                  onTap: () {
-                    _foco.requestFocus();
-                    _texto.selection = TextSelection(baseOffset: 0, extentOffset: _texto.text.length);
-                  },
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // campo invisível que recebe o teclado numérico
-                      Opacity(
-                        opacity: 0,
-                        child: SizedBox(
-                          width: 1,
-                          height: 1,
-                          child: TextField(
-                            focusNode: _foco,
-                            controller: _texto,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]')), LengthLimitingTextInputFormatter(6)],
-                            onChanged: (v) {
-                              setState(() {});
-                              widget.aoMudar(double.tryParse(v.replaceAll(',', '.')) ?? 0);
-                            },
-                          ),
-                        ),
-                      ),
-                      ListenableBuilder(
-                        listenable: _foco,
-                        builder: (_, _) => Wrap(
-                          spacing: Espaco.p,
-                          runSpacing: Espaco.p,
-                          alignment: WrapAlignment.center,
-                          children: [
-                            for (final c in casas)
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 160),
-                                width: 46,
-                                height: 54,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: c == ' ' ? Cores.fundo : Cores.superficie,
-                                  borderRadius: BorderRadius.circular(Raio.m),
-                                  border: Border.all(color: _foco.hasFocus ? cor : Cores.borda, width: _foco.hasFocus ? 1.6 : 1),
-                                ),
-                                child: Text(c == ' ' ? '0' : c, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: c == ' ' ? Cores.textoFraco : Cores.texto)),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+            Expanded(
+              child: TextField(
+                focusNode: _foco,
+                controller: _texto,
+                textAlign: TextAlign.center,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                textInputAction: TextInputAction.done,
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]')), LengthLimitingTextInputFormatter(8)],
+                style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                decoration: InputDecoration(
+                  labelText: 'Quantidade',
+                  floatingLabelAlignment: FloatingLabelAlignment.center,
+                  hintText: 'Digite',
+                  suffixText: widget.unidade,
+                  errorText: passou ? 'Aqui só tem ${Formato.quantidade(widget.maximo!)}' : null,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.m),
                 ),
+                onChanged: (v) {
+                  setState(() {});
+                  widget.aoMudar(double.tryParse(v.replaceAll(',', '.')) ?? 0);
+                },
+                onSubmitted: (_) => _foco.unfocus(),
               ),
             ),
             const SizedBox(width: Espaco.m),
@@ -274,9 +252,7 @@ class _QuantidadeEmCaixasState extends State<QuantidadeEmCaixas> {
           spacing: Espaco.p,
           runSpacing: Espaco.p,
           alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            if (widget.unidade != null) Text(widget.unidade!, style: t.bodyMedium?.copyWith(color: Cores.textoSuave, fontWeight: FontWeight.w600)),
             for (final a in widget.atalhos)
               ActionChip(
                 label: Text('+$a'),
