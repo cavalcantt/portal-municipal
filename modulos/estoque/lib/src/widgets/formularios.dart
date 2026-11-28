@@ -6,6 +6,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/motor.dart';
+import 'comprovante.dart';
 
 enum _Modo { entrada, saida, transferencia, ajuste }
 
@@ -31,10 +32,17 @@ Future<void> _abrir(BuildContext context, WidgetRef ref, _Modo modo, String? ite
       TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
       FilledButton(
         onPressed: () {
+          final antes = ref.read(lancamentosProvider).length;
           final msg = chave.currentState?.confirmar(ref);
           if (msg == null) return;
           Navigator.pop(ctx);
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+          final novos = ref.read(lancamentosProvider);
+          // celular: comprovante em ticket; computador: o aviso de sempre
+          if (MediaQuery.sizeOf(context).width < Quebra.celular && novos.length > antes) {
+            mostrarComprovante(context, ref, novos.last);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+          }
         },
         child: Text(botao),
       ),

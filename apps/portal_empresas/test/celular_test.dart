@@ -28,26 +28,26 @@ Future<void> abrirNoCelular(WidgetTester tester) async {
 void main() {
   testWidgets('celular: barra embaixo e início em cartões', (tester) async {
     await abrirNoCelular(tester);
-    expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(Drawer), findsNothing);
-    for (final r in ['Início', 'Mapa 3D', 'Lançar', 'Serviço', 'Mais']) {
+    expect(find.byTooltip('Lançar'), findsOneWidget);
+    for (final r in ['Início', 'Mapa', 'Serviço', 'Mais']) {
       expect(find.text(r), findsOneWidget, reason: r);
     }
     expect(find.text('Precisa de atenção'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Últimos lançamentos'), 300);
+    await tester.scrollUntilVisible(find.text('Últimos lançamentos'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Últimos lançamentos'), findsOneWidget);
     expect(find.text('Ver gráficos'), findsNothing, reason: 'os gráficos ficam no computador');
   });
 
   testWidgets('celular: Lançar abre entrada, saída e leitura', (tester) async {
     await abrirNoCelular(tester);
-    await tester.tap(find.text('Lançar'));
+    await tester.tap(find.byTooltip('Lançar'));
     await tester.pumpAndSettle();
-    for (final r in ['Transferência', 'Ajuste', 'Ler placa ou código', 'Baixa por serviço']) {
+    for (final r in ['Entrada', 'Saída', 'Transferência', 'Ajuste', 'Ler placa ou código', 'Baixa por serviço']) {
       expect(find.text(r), findsOneWidget, reason: r);
     }
     expect(tester.takeException(), isNull, reason: 'folha do Lançar');
-    await tester.tap(find.text('Chegou material'));
+    await tester.tap(find.text('Entrada'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
