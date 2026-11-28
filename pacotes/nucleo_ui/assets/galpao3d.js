@@ -888,6 +888,16 @@
       el.addEventListener('pointerup', this.aoSoltar);
       el.addEventListener('pointermove', this.aoMover);
       el.addEventListener('pointerleave', this.aoSair);
+      // tirar o zoom com a roda: a cena volta aos poucos para o centro do galpão
+      this.centro = new THREE.Vector3(0, 3.8, -1.5);
+      this.recentrar = 0;
+      this.aoRoda = (e) => {
+        if (e.deltaY > 0) {
+          this.destinoPos = null;
+          this.recentrar = 14;
+        }
+      };
+      el.addEventListener('wheel', this.aoRoda, { passive: true });
     }
 
     redimensionar() {
@@ -906,6 +916,16 @@
       if (this.anel) {
         const s = 1 + Math.sin(t * 4) * 0.12;
         this.anel.scale.set(s, s, s);
+      }
+      if (this.recentrar > 0) {
+        this.recentrar--;
+        const ctl = this.controles;
+        const passo = this.centro.clone().sub(ctl.target).multiplyScalar(0.09);
+        ctl.target.add(passo);
+        this.camera.position.add(passo);
+        // longe o bastante: alinha a câmera de frente para o meio do galpão
+        const longe = this.camera.position.distanceTo(ctl.target) > 16;
+        if (longe) this.camera.position.x += (ctl.target.x - this.camera.position.x) * 0.08;
       }
       if (this.destinoPos) {
         this.camera.position.lerp(this.destinoPos, 0.07);
@@ -926,6 +946,7 @@
       el.removeEventListener('pointermove', this.aoMover);
       el.removeEventListener('pointerleave', this.aoSair);
       el.removeEventListener('pointerenter', this.aoEntrar);
+      el.removeEventListener('wheel', this.aoRoda);
       window.removeEventListener('keydown', this.aoTecla);
       this.controles.dispose();
       this.cena.traverse((o) => {
