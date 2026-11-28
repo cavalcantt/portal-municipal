@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nucleo/nucleo.dart';
+import 'package:nucleo_ui/nucleo_ui.dart';
 import 'package:portal_empresas/casca_celular.dart';
 import 'package:portal_empresas/integracoes.dart';
 import 'package:portal_empresas/main.dart';
@@ -64,5 +65,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sair'), findsOneWidget);
     expect(find.text('Categorias de itens'), findsNothing, reason: 'cadastros ficam no computador');
+  });
+
+  testWidgets('celular: relar na placa abre o pop-up de quantidade e confirma a saída', (tester) async {
+    await abrirNoCelular(tester);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/i/EST-0002');
+    await tester.pumpAndSettle();
+    expect(find.text('Confirmar saída'), findsOneWidget, reason: 'o pop-up abre sozinho ao chegar pela placa');
+    if (find.text('Escolha o item').evaluate().isNotEmpty) {
+      await tester.tap(find.byType(ActionChip).first);
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byTooltip('Mais'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Confirmar saída de 2'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Saída registrada!'), findsOneWidget);
+    await tester.tap(find.text('Ver o que foi feito'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saída registrada'), findsOneWidget, reason: 'a tela mostra o feito, com desfazer e conferência');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('celular: o pop-up da placa troca para entrada', (tester) async {
+    await abrirNoCelular(tester);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/i/EST-0002');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Entrada').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Confirmar entrada'), findsOneWidget);
+  });
+
+  testWidgets('celular: serviço baixa o kit inteiro de uma vez no pop-up', (tester) async {
+    await abrirNoCelular(tester);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/estoque/atendimentos');
+    await tester.pumpAndSettle();
+    final botao = find.text('Baixar kit inteiro').first;
+    await tester.ensureVisible(botao);
+    await tester.pumpAndSettle();
+    await tester.tap(botao);
+    await tester.pumpAndSettle();
+    final todos = find.textContaining('Baixar os ');
+    if (todos.evaluate().isEmpty) {
+      // kit com falta: nada sai e o pop-up diz o que falta
+      expect(find.text('Falta material no kit'), findsOneWidget);
+      return;
+    }
+    await tester.tap(todos);
+    await tester.pumpAndSettle();
+    expect(find.text('Kit baixado!'), findsOneWidget);
+    await tester.tap(find.text('Pronto'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kit baixado!'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('celular: mapa com números, galpão e corredores', (tester) async {
+    await abrirNoCelular(tester);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/estoque/mapa');
+    await tester.pumpAndSettle();
+    expect(find.text('Ocupação'), findsOneWidget);
+    expect(find.byType(GalpaoIso), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.textContaining('Posições ocupadas').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Posições ocupadas').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Corredor A'), findsOneWidget);
+    expect(find.text('A-1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
