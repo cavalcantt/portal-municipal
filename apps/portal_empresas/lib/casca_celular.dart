@@ -132,13 +132,13 @@ class CascaCelular extends ConsumerWidget {
             right: 16,
             bottom: baixo,
             width: 250,
-            child: Material(
-              color: Colors.white,
-              elevation: 0,
-              borderRadius: BorderRadius.circular(20),
-              clipBehavior: Clip.antiAlias,
-              child: DecoratedBox(
-                decoration: BoxDecoration(boxShadow: _sombra),
+            // a sombra fica por fora do menu (por dentro ela acinzenta o branco)
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: _sombra),
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                clipBehavior: Clip.antiAlias,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
