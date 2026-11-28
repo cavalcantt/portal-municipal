@@ -1,3 +1,4 @@
+import 'package:equipe/equipe.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -16,7 +17,21 @@ void main() {
   // endereços sem # (/i/EST-0001), para o link gravado nas placas
   usePathUrlStrategy();
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
-  runApp(ProviderScope(overrides: [organizacaoProvider.overrideWithValue(organizacaoAtual), ...integracoes], child: const PortalEmpresasApp()));
+  // link de demonstração: ?demo=1 já entra como o usuário padrão (Guilherme Cardassi)
+  final demo = Uri.base.queryParameters['demo'] == '1';
+  runApp(
+    ProviderScope(overrides: [organizacaoProvider.overrideWithValue(organizacaoAtual), ...integracoes, if (demo) usuarioProvider.overrideWith(_EntradaDemo.new)], child: const PortalEmpresasApp()),
+  );
+}
+
+/// Sessão já aberta como o primeiro profissional (o usuário padrão).
+class _EntradaDemo extends UsuarioNotifier {
+  @override
+  Usuario? build() {
+    final p = ref.read(profissionaisProvider).first;
+    final telas = [for (final g in ref.read(telasDoPortalProvider)) ...g.telas];
+    return RegrasAcesso.usuarioDe(p, telas, ref.read(regrasCargoProvider));
+  }
 }
 
 class PortalEmpresasApp extends ConsumerWidget {
