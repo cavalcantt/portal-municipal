@@ -30,6 +30,7 @@ class MapaGalpao extends ConsumerWidget {
     final enderecos = ref.watch(enderecosProvider);
     final alertas = ref.watch(alertasProvider);
     final hoje = ref.watch(hojeProvider);
+    final regra = ref.watch(configuracaoProvider).regraVolumes;
     final porEndereco = {
       for (final e in enderecos.entries)
         if (e.value.local == local.codigo) e.value.endereco: e.key,
@@ -52,7 +53,7 @@ class MapaGalpao extends ConsumerWidget {
       if (i == null) {
         return CelulaMapa(cor: Cores.textoFraco, sigla: codigo, chave: codigo, dica: '$end · $codigo fora do cadastro');
       }
-      final sit = SituacaoPosicao.de(saldo, i);
+      final sit = SituacaoPosicao.de(saldo, i, regra);
       final venc = validade[codigo];
       return CelulaMapa(
         cor: sit.cor == Cores.sucesso ? normal : sit.cor,
@@ -78,6 +79,7 @@ class MapaGalpao extends ConsumerWidget {
           saldo: saldo,
           situacao: sit,
           embutido: !grade,
+          regra: regra,
           dias: motor.coberturaDias(codigo, hoje: hoje),
           vencimento: venc == null ? null : '${venc.tipo.rotulo}: ${venc.explicacao}',
         ),
@@ -180,7 +182,7 @@ void abrirPosicao(BuildContext context, WidgetRef ref, LocalEstoque local, Strin
   if (item == null) return;
   final aqui = motor.saldoItem(codigo, local: local.codigo);
   final total = motor.saldoItem(codigo);
-  final sit = SituacaoPosicao.de(aqui, item);
+  final sit = SituacaoPosicao.de(aqui, item, ref.read(configuracaoProvider).regraVolumes);
   final partes = endereco.split('-');
   void ir(BuildContext ctx, void Function() acao) {
     Navigator.pop(ctx);

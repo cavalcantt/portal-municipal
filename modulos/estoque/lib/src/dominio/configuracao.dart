@@ -19,6 +19,7 @@ class ConfiguracaoEstoque {
     this.motivosSaida = const ['Uso do setor', 'Reposição de sala', 'Doação', 'Empréstimo'],
     this.motivosAjuste = const ['Diferença na contagem', 'Erro de lançamento', 'Avaria', 'Extravio'],
     this.motivosDescarte = const ['Vencido', 'Avariado', 'Contaminado'],
+    this.regraVolumes = const RegraVolumes(),
   });
 
   /// Liga a baixa por serviço (kit). Quem só controla almoxarifado desliga.
@@ -43,6 +44,9 @@ class ConfiguracaoEstoque {
   final List<String> motivosAjuste;
   final List<String> motivosDescarte;
 
+  /// Quantos volumes o mapa mostra em cada faixa de saldo.
+  final RegraVolumes regraVolumes;
+
   ConfiguracaoEstoque copyWith({
     bool? usaServicos,
     String? servico,
@@ -57,6 +61,7 @@ class ConfiguracaoEstoque {
     List<String>? motivosSaida,
     List<String>? motivosAjuste,
     List<String>? motivosDescarte,
+    RegraVolumes? regraVolumes,
   }) => ConfiguracaoEstoque(
     usaServicos: usaServicos ?? this.usaServicos,
     servico: servico ?? this.servico,
@@ -71,5 +76,30 @@ class ConfiguracaoEstoque {
     motivosSaida: motivosSaida ?? this.motivosSaida,
     motivosAjuste: motivosAjuste ?? this.motivosAjuste,
     motivosDescarte: motivosDescarte ?? this.motivosDescarte,
+    regraVolumes: regraVolumes ?? this.regraVolumes,
   );
+}
+
+/// A regra das prateleiras do mapa (o padrão visual de volumes):
+/// - 5 volumes (tudo certo): saldo a partir de [cheioPctMaximo]% do máximo;
+/// - 3 (diminuindo): do mínimo até antes do "tudo certo";
+/// - 2 (atenção): abaixo do mínimo, mas a partir de [atencaoPctMinimo]% dele;
+/// - 1 (acabando): abaixo disso, com algum saldo;
+/// - vazia (acabou): saldo zero.
+/// Item sem máximo usa o dobro do mínimo como teto.
+@immutable
+class RegraVolumes {
+  const RegraVolumes({this.cheioPctMaximo = 60, this.atencaoPctMinimo = 50});
+  final int cheioPctMaximo;
+  final int atencaoPctMinimo;
+
+  /// Onde começa cada faixa para um item.
+  ({double cheio, double minimo, double atencao}) limites(double minimo, double maximo) {
+    final teto = maximo > 0 ? maximo : minimo * 2;
+    final cheio = teto * cheioPctMaximo / 100;
+    return (cheio: cheio < minimo ? minimo : cheio, minimo: minimo, atencao: minimo * atencaoPctMinimo / 100);
+  }
+
+  RegraVolumes copyWith({int? cheioPctMaximo, int? atencaoPctMinimo}) =>
+      RegraVolumes(cheioPctMaximo: cheioPctMaximo ?? this.cheioPctMaximo, atencaoPctMinimo: atencaoPctMinimo ?? this.atencaoPctMinimo);
 }

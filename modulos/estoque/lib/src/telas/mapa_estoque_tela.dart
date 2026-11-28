@@ -7,6 +7,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/providers.dart';
 import '../widgets/apoio.dart';
 import '../widgets/mapa_galpao.dart';
+import '../widgets/regras_volumes.dart';
 
 /// Mapa do estoque: o galpão de cada local em 3D, com as estantes, os volumes
 /// de cada posição e as operações (entrada, baixa, contagem, transferência)
@@ -30,7 +31,7 @@ class MapaEstoqueTela extends ConsumerStatefulWidget {
     PassoAjuda(
       alvo: 'mapa',
       titulo: 'Como ler a prateleira',
-      texto: 'A quantidade de volumes é um padrão, não a quantidade real: 5 tudo certo, 3 diminuindo, 2 atenção, 1 acabando e vazia é que acabou. A etiqueta da viga tem o número do item e a cor; a bolinha que flutua pede atenção.',
+      texto: 'A quantidade de volumes é um padrão, não a quantidade real: 5 tudo certo, 3 diminuindo, 2 atenção, 1 acabando e vazia é que acabou. As faixas de cada um ficam em Regras da prateleira e aparecem no cartão de cada item. A etiqueta da viga tem o número do item e a cor; a bolinha que flutua pede atenção.',
     ),
   ];
 
@@ -183,6 +184,7 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
                   onPressed: () => setState(() => _grade = !_grade),
                   icon: Icon(_grade ? Icons.view_in_ar_rounded : Icons.grid_view_rounded, size: 20),
                 ),
+                OutlinedButton.icon(onPressed: () => abrirRegrasPrateleira(context, ref), icon: const Icon(Icons.rule_rounded, size: 18), label: const Text('Regras da prateleira')),
                 OutlinedButton.icon(onPressed: () => _novaEstante(local), icon: const Icon(Icons.add_rounded, size: 18), label: const Text('Nova estante')),
                 OutlinedButton.icon(
                   onPressed: () => abrirLocal(context, ref, editar: local),

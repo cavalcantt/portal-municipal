@@ -2,6 +2,7 @@ import 'package:cadastros/cadastros.dart';
 import 'package:flutter/material.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
+import '../dominio/configuracao.dart';
 import 'apoio.dart';
 
 /// Situação de uma posição do mapa, em palavras de quem está no galpão.
@@ -22,12 +23,12 @@ enum SituacaoPosicao {
 
   /// Sem saldo: acabou. Menos da metade do mínimo: acabando. Abaixo do
   /// mínimo: atenção. Até o meio do caminho para o máximo: diminuindo.
-  static SituacaoPosicao de(double saldo, ItemCadastro item) {
+  static SituacaoPosicao de(double saldo, ItemCadastro item, [RegraVolumes regra = const RegraVolumes()]) {
+    final l = regra.limites(item.minimo, item.maximo);
     if (saldo <= 0) return acabou;
-    if (saldo < item.minimo * .5) return acabando;
-    if (saldo < item.minimo) return atencao;
-    final meio = item.maximo > item.minimo ? (item.minimo + item.maximo) / 2 : item.minimo * 1.5;
-    if (saldo < meio) return diminuindo;
+    if (saldo < l.atencao) return acabando;
+    if (saldo < l.minimo) return atencao;
+    if (saldo < l.cheio) return diminuindo;
     return ok;
   }
 }
@@ -35,7 +36,17 @@ enum SituacaoPosicao {
 /// Cartão que aparece ao passar o mouse numa posição: o item, a situação
 /// explicada, a barra do saldo entre o mínimo e o máximo e o que fazer.
 class DicaPosicao extends StatelessWidget {
-  const DicaPosicao({super.key, required this.item, required this.endereco, required this.saldo, required this.situacao, this.dias, this.vencimento, this.embutido = false});
+  const DicaPosicao({
+    super.key,
+    required this.item,
+    required this.endereco,
+    required this.saldo,
+    required this.situacao,
+    this.dias,
+    this.vencimento,
+    this.embutido = false,
+    this.regra = const RegraVolumes(),
+  });
 
   final ItemCadastro item;
   final String endereco;
@@ -50,6 +61,9 @@ class DicaPosicao extends StatelessWidget {
 
   /// Dentro de outro cartão (sem fundo e sombra próprios).
   final bool embutido;
+
+  /// A regra das prateleiras (para mostrar as faixas deste item).
+  final RegraVolumes regra;
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +144,8 @@ class DicaPosicao extends StatelessWidget {
             '${situacao.volumes == 0 ? 'Prateleira vazia' : '${situacao.volumes} ${situacao.volumes == 1 ? 'volume' : 'volumes'} na prateleira'} = ${situacao.rotulo.toLowerCase()}',
             style: t.labelSmall?.copyWith(color: Cores.textoSuave),
           ),
+          const SizedBox(height: 4),
+          FaixasDoItem(minimo: item.minimo, maximo: item.maximo, unidade: item.unidade, regra: regra, atual: situacao),
         ],
       ),
     );
@@ -170,4 +186,55 @@ class _BarraSaldo extends StatelessWidget {
       );
     },
   );
+}
+
+/// As faixas de saldo deste item: a partir de quanto mostra 5, 3, 2 e 1.
+class FaixasDoItem extends StatelessWidget {
+  const FaixasDoItem({super.key, required this.minimo, required this.maximo, required this.unidade, required this.regra, this.atual});
+  final double minimo;
+  final double maximo;
+  final String unidade;
+  final RegraVolumes regra;
+  final SituacaoPosicao? atual;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final l = regra.limites(minimo, maximo);
+    String q(double v) => Formato.quantidade(v.ceilToDouble());
+    final faixas = [
+      (SituacaoPosicao.ok, 'a partir de ${q(l.cheio)} $unidade'),
+      (SituacaoPosicao.diminuindo, l.cheio <= l.minimo ? 'não se aplica' : 'de ${q(l.minimo)} a ${Formato.quantidade(l.cheio.ceilToDouble() - 1)}'),
+      (SituacaoPosicao.atencao, 'de ${q(l.atencao)} a ${Formato.quantidade(l.minimo.ceilToDouble() - 1)}'),
+      (SituacaoPosicao.acabando, 'de 1 a ${Formato.quantidade(l.atencao.ceilToDouble() - 1)}'),
+      (SituacaoPosicao.acabou, 'zero'),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (s, texto) in faixas)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 88,
+                  child: Text(
+                    '${s.volumes == 0 ? 'vazia' : '${s.volumes} vol.'} · ${s.rotulo}',
+                    style: t.labelSmall?.copyWith(fontWeight: s == atual ? FontWeight.w800 : FontWeight.w500, color: s == atual ? s.cor : Cores.textoSuave),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    texto,
+                    style: t.labelSmall?.copyWith(fontWeight: s == atual ? FontWeight.w800 : FontWeight.w500, color: s == atual ? Cores.texto : Cores.textoSuave),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 }

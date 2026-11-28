@@ -5,6 +5,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/configuracao.dart';
+import '../widgets/dica_posicao.dart';
 
 /// Configurações do estoque: os nomes que o sistema usa, os prazos dos
 /// alertas e os motivos de cada movimento. É o que adapta o mesmo sistema
@@ -172,6 +173,29 @@ class _ConfiguracoesEstoqueTelaState extends ConsumerState<ConfiguracoesEstoqueT
                   titulo: 'Conferir depois da saída',
                   subtitulo: 'Na placa, depois de tirar, pergunta quantos ficaram (contagem sem parar o estoque)',
                 ),
+                const SizedBox(height: Espaco.g),
+                Text('Regras da prateleira (mapa)', style: Theme.of(context).textTheme.titleSmall),
+                Text('Tudo certo (5 volumes) a partir de ${_c.regraVolumes.cheioPctMaximo}% do máximo', style: Theme.of(context).textTheme.bodyMedium),
+                Slider(
+                  value: _c.regraVolumes.cheioPctMaximo.toDouble(),
+                  min: 30,
+                  max: 100,
+                  divisions: 14,
+                  label: '${_c.regraVolumes.cheioPctMaximo}%',
+                  onChanged: (v) => setState(() => _c = _c.copyWith(regraVolumes: _c.regraVolumes.copyWith(cheioPctMaximo: v.round()))),
+                ),
+                Text('Acabando (1 volume) abaixo de ${_c.regraVolumes.atencaoPctMinimo}% do mínimo', style: Theme.of(context).textTheme.bodyMedium),
+                Slider(
+                  value: _c.regraVolumes.atencaoPctMinimo.toDouble(),
+                  min: 10,
+                  max: 90,
+                  divisions: 16,
+                  label: '${_c.regraVolumes.atencaoPctMinimo}%',
+                  onChanged: (v) => setState(() => _c = _c.copyWith(regraVolumes: _c.regraVolumes.copyWith(atencaoPctMinimo: v.round()))),
+                ),
+                Text('Exemplo: item com mínimo 200 e máximo 1000', style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 4),
+                FaixasDoItem(minimo: 200, maximo: 1000, unidade: 'un', regra: _c.regraVolumes),
               ],
             ),
           ),

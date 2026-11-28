@@ -1,5 +1,6 @@
 import 'package:cadastros/cadastros.dart';
 import 'package:estoque/src/dados/providers.dart';
+import 'package:estoque/src/dominio/configuracao.dart';
 import 'package:estoque/src/telas/mapa_estoque_tela.dart';
 import 'package:estoque/src/widgets/dica_posicao.dart';
 import 'package:estoque/src/widgets/mapa_galpao.dart';
@@ -97,6 +98,16 @@ void main() {
     expect(SituacaoPosicao.de(3, item).volumes, 2);
     expect(SituacaoPosicao.de(6, item).volumes, 3);
     expect(SituacaoPosicao.de(10, item).volumes, 5);
+  });
+
+  test('regra configurável: item com mínimo 200 e máximo 1000', () {
+    const item = ItemCadastro(codigo: '1', descricao: 'Teste', categoria: CatalogoDemo.urnas, unidade: 'un', minimo: 200, maximo: 1000);
+    int v(double saldo, [RegraVolumes r = const RegraVolumes()]) => SituacaoPosicao.de(saldo, item, r).volumes;
+    // padrão: 5 a partir de 600 (60% do máximo); 3 de 200 a 599; 2 de 100 a 199; 1 de 1 a 99
+    expect([v(1000), v(600), v(599), v(200), v(199), v(100), v(99), v(1), v(0)], [5, 5, 3, 3, 2, 2, 1, 1, 0]);
+    // a empresa muda: 5 só a partir de 80% (800) e acabando abaixo de 30% do mínimo (60)
+    const r = RegraVolumes(cheioPctMaximo: 80, atencaoPctMinimo: 30);
+    expect([v(800, r), v(799, r), v(60, r), v(59, r)], [5, 3, 2, 1]);
   });
 
   testWidgets('baixa até zerar muda a posição para "acabou"', (t) async {
