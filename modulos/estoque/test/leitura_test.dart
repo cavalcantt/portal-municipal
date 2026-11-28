@@ -50,7 +50,12 @@ void main() {
       return http.Response(
         jsonEncode({
           'status': 1,
-          'product': {'product_name_pt': 'Biscoito maisena', 'brands': 'Marca Y, Outra', 'quantity': '200 g', 'categories_tags': ['en:biscuits']},
+          'product': {
+            'product_name_pt': 'Biscoito maisena',
+            'brands': 'Marca Y, Outra',
+            'quantity': '200 g',
+            'categories_tags': ['en:biscuits'],
+          },
         }),
         200,
         headers: {'content-type': 'application/json; charset=utf-8'},

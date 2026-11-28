@@ -42,25 +42,9 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
   String? _local;
   bool _grade = false;
 
-  /// O galpão ocupando a tela toda, com os mesmos dados ao vivo.
-  void _telaCheia(LocalEstoque local) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (ctx) => Scaffold(
-        backgroundColor: Cores.fundo,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(Espaco.m),
-            child: LayoutBuilder(
-              builder: (ctx, c) => SingleChildScrollView(
-                child: MapaGalpao(local: local, altura: (c.maxHeight - 120).clamp(420, 4000).toDouble(), telaCheia: true),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
+  /// Expandido: o galpão ocupa a área toda do conteúdo, na mesma página
+  /// (o menu continua funcionando).
+  bool _cheio = false;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +68,14 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
       );
     }
     final local = comPrateleira.firstWhere((l) => l.codigo == _local, orElse: () => comPrateleira.first);
+    if (_cheio && !_grade) {
+      return LayoutBuilder(
+        builder: (context, c) => Padding(
+          padding: const EdgeInsets.all(Espaco.m),
+          child: MapaGalpao(local: local, altura: c.hasBoundedHeight ? (c.maxHeight - 110).clamp(420, 4000).toDouble() : 680, telaCheia: true, aoTelaCheia: () => setState(() => _cheio = false)),
+        ),
+      );
+    }
     final ocupadas = enderecos.values.where((e) => e.local == local.codigo).length;
 
     final fora = <(String, String), double>{};
@@ -126,7 +118,7 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
             ),
             subtitulo:
                 '${Formato.plural(local.corredores.length, 'corredor', 'corredores')} · ${Formato.plural(local.niveis, 'nível', 'níveis')} · $ocupadas de ${local.enderecos.length} posições ocupadas',
-            child: MapaGalpao(local: local, grade: _grade, aoTelaCheia: () => _telaCheia(local)),
+            child: MapaGalpao(local: local, grade: _grade, aoTelaCheia: () => setState(() => _cheio = true)),
           ),
         ),
         if (fora.isNotEmpty)

@@ -53,7 +53,16 @@ void main() {
     final kit = kitsDemo.firstWhere((k) => k.codigo == 'KIT-INF');
     for (final l in kit.linhas) {
       final i = cad.item(l.item)!;
-      m.registrarTodos(op(m).entrada(item: l.item, local: 'ALM', quantidade: l.item == '4' ? 1 : 5, custoUnitario: i.custoReferencia, lote: 'L1', validade: i.controle == ControleItem.loteValidade ? hoje.add(const Duration(days: 30)) : null));
+      m.registrarTodos(
+        op(m).entrada(
+          item: l.item,
+          local: 'ALM',
+          quantidade: l.item == '4' ? 1 : 5,
+          custoUnitario: i.custoReferencia,
+          lote: 'L1',
+          validade: i.controle == ControleItem.loteValidade ? hoje.add(const Duration(days: 30)) : null,
+        ),
+      );
     }
     expect(kit.possiveis(m, local: 'ALM', hoje: hoje), (quantidade: 1, gargalo: '4'));
     final at = Atendimento(codigo: 'AT-1', familia: 'Família Teste', kit: 'KIT-INF', abertura: _data, sala: 'VE1', etapa: EtapaAtendimento.aberto);

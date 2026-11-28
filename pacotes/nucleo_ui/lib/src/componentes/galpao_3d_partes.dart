@@ -256,16 +256,19 @@ class CartaoPosicao extends StatelessWidget {
 
 /// Como ler a prateleira: a quantidade de volumes é um padrão visual.
 class LegendaVolumes extends StatelessWidget {
-  const LegendaVolumes({super.key});
+  const LegendaVolumes({super.key, this.vidro = false});
+
+  /// Em vidro claro, por cima da cena.
+  final bool vidro;
 
   static const _itens = [(5, 'Tudo certo', Cores.sucesso), (3, 'Diminuindo', Cores.sucesso), (2, 'Atenção', Cores.alerta), (1, 'Acabando', Cores.perigo), (0, 'Acabou', Cores.perigo)];
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Wrap(
-      spacing: Espaco.g,
-      runSpacing: Espaco.m,
+    final conteudo = Wrap(
+      spacing: vidro ? Espaco.m : Espaco.g,
+      runSpacing: Espaco.p,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text('Como ler a prateleira:', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
@@ -300,10 +303,16 @@ class LegendaVolumes extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Text(n == 0 ? 'vazia · $rotulo' : '$n · $rotulo', style: t.bodySmall),
+              Text(n == 0 ? 'vazia · $rotulo' : '$n · $rotulo', style: t.bodySmall?.copyWith(color: Cores.texto)),
             ],
           ),
       ],
+    );
+    if (!vidro) return conteudo;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .92), borderRadius: BorderRadius.circular(Raio.m), boxShadow: Sombras.leve),
+      child: conteudo,
     );
   }
 }

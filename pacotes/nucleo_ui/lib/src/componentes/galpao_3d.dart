@@ -251,7 +251,15 @@ class _Galpao3DState extends State<Galpao3D> {
     },
   );
 
+  bool _existe(String? chave) {
+    if (chave == null) return false;
+    final (c, n) = _cn(chave);
+    return c < widget.corredores.length && n < widget.niveis && !widget.celula(c, n).vazia;
+  }
+
   Widget _cena3d(BuildContext context) {
+    if (_selecionada != null && !_existe(_selecionada)) _selecionada = null;
+    if (_sobre != null && !_existe(_sobre)) _sobre = null;
     final fila = _fila();
     final sel = _selecionada == null ? null : _cel(_selecionada!);
     final sobre = _sobre == null ? null : _cel(_sobre!);
@@ -290,7 +298,7 @@ class _Galpao3DState extends State<Galpao3D> {
           escuro: _escuro,
           aoEscuro: () => setState(() => _escuro = !_escuro),
           telaCheia: widget.telaCheia,
-          aoTelaCheia: widget.telaCheia ? () => Navigator.of(context).maybePop() : widget.aoTelaCheia,
+          aoTelaCheia: widget.aoTelaCheia,
         ),
         const SizedBox(height: Espaco.m),
         SizedBox(
@@ -331,10 +339,18 @@ class _Galpao3DState extends State<Galpao3D> {
                     ),
                   ),
                 ),
+                Positioned(
+                  left: Espaco.m,
+                  bottom: Espaco.m,
+                  right: sel == null ? Espaco.m : 360,
+                  child: const IgnorePointer(
+                    child: Align(alignment: Alignment.bottomLeft, child: LegendaVolumes(vidro: true)),
+                  ),
+                ),
                 if (_faixaTour != null)
                   Positioned(
                     left: Espaco.g,
-                    bottom: Espaco.g,
+                    bottom: 76,
                     child: FaixaTour(titulo: _faixaTour!.titulo, texto: _faixaTour!.texto, passo: _passo + 1, total: widget.corredores.length + 1),
                   ),
                 if (sel != null)
@@ -347,8 +363,6 @@ class _Galpao3DState extends State<Galpao3D> {
             ),
           ),
         ),
-        const SizedBox(height: Espaco.m),
-        const LegendaVolumes(),
       ],
     );
   }
