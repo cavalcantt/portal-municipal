@@ -209,21 +209,50 @@ footer img{height:26px;width:auto}
 @media (max-height:940px){.rolar{display:none}}
 @media (max-width:1100px){.etapas{grid-template-columns:repeat(2,1fr)}.trilho{display:none}}
 @media (max-width:820px){
-  #veu{background:linear-gradient(180deg,rgba(248,250,252,.15) 0,rgba(248,250,252,.9) 42%,rgba(248,250,252,.98) 100%)}
-  .cap{align-items:flex-end;padding:96px var(--edge) 48px}
-  .cap.claro,.cap.escuro{align-items:stretch}
-  .dois{grid-template-columns:1fr}
+  /* celular: o 3D nítido no topo e o texto num cartão que sobe por cima */
+  #veu{display:none}
+  .topo{padding:12px var(--edge);background:rgba(248,250,252,.72);backdrop-filter:blur(12px)}
   .marca span{display:none}
+  .marca img{height:28px}
   .topo .btn{height:44px;padding:0 16px;font-size:14px}
   .rolar{display:none}
+  .cap{min-height:0;display:block;padding:48vh 12px 14px}
+  .cap.heroi{padding-top:30vh}
+  .cap .wrap,.cap.heroi .wrap{width:100%;background:rgba(255,255,255,.97);border-radius:24px;padding:26px 20px 24px;
+    box-shadow:0 -10px 40px -12px rgba(15,23,42,.22),0 1px 0 rgba(15,23,42,.04)}
+  .cap .wrap::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:#CBD5E1;margin:-12px auto 18px}
+  h1{font-size:clamp(34px,9.6vw,44px)}
+  h2{font-size:clamp(28px,8vw,36px)}
+  .lead{font-size:16.5px}
+  .rotulo{margin-bottom:14px}
+  .peca{margin-top:22px;padding:16px;box-shadow:none;border:1px solid var(--line)}
+  .dor{box-shadow:none;border:1px solid var(--line)}
+  .fatos{margin-top:28px;padding-top:20px}
+  .acoes{margin-top:24px}
+  .dois{grid-template-columns:1fr;gap:6px}
+  /* capítulos com chão próprio cobrem o 3D, sem cartão */
+  .cap.claro,.cap.escuro{padding:72px var(--edge) 56px}
+  .cap.claro .wrap,.cap.escuro .wrap{background:none;box-shadow:none;padding:0;border-radius:0}
+  .cap.claro .wrap::before,.cap.escuro .wrap::before{display:none}
+  .cab{margin-bottom:18px}
+  .abas{flex-wrap:nowrap;overflow-x:auto;border-radius:999px;scrollbar-width:none;max-width:100%}
+  .abas::-webkit-scrollbar{display:none}
+  .abas button{flex:none}
+  .janela .barra{height:34px}
+  .janela .vista{aspect-ratio:4/3.6;max-height:none}
+  .janela img{object-position:18% top}
+  .filme{margin-top:22px;border-radius:14px}
+  .etapas{display:grid;grid-auto-flow:column;grid-auto-columns:80%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;
+    gap:12px;margin:28px calc(var(--edge) * -1) 0;padding:4px var(--edge) 18px;scrollbar-width:none}
+  .etapas::-webkit-scrollbar{display:none}
+  .etapa{scroll-snap-align:start;min-height:210px}
+  footer{flex-direction:column;align-items:flex-start;gap:10px}
 }
 @media (max-width:520px){
-  .etapas{grid-template-columns:1fr}
-  .nfc{grid-template-columns:1fr}.placa{width:140px;margin:0 auto}
+    .nfc{grid-template-columns:1fr}.placa{width:140px;margin:0 auto}
   .legenda{gap:4px}.leg{padding:10px 2px}.leg small{display:none}
   .fatos{gap:22px}.fatos div{font-size:26px}
   .acoes .btn{width:100%;justify-content:center}
-  .abas{border-radius:16px}
   .faixas span{font-size:10px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -471,6 +500,14 @@ footer img{height:26px;width:auto}
   if (id === null) el.classList.add('sem3d');
   const g = id !== null && G._inst ? G._inst[id] : null;
   if (g) {
+    const deslocar = () => {
+      const w = el.clientWidth, h = el.clientHeight;
+      if (innerWidth <= 820) g.camera.setViewOffset(w, h, 0, h * 0.2, w, h);
+      else g.camera.clearViewOffset();
+      g.camera.updateProjectionMatrix();
+    };
+    deslocar();
+    addEventListener('resize', () => requestAnimationFrame(deslocar));
     g.cena.fog.density = 0.008;
     g.renderer.toneMappingExposure = 1.12;
   }
