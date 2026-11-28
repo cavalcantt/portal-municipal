@@ -22,6 +22,7 @@ dependencies:
   estoque:
   compras:
   identificacao:
+  equipe:
   financeiro:
 
 dev_dependencies:

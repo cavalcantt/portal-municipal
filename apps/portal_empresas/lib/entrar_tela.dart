@@ -1,16 +1,14 @@
+import 'package:equipe/equipe.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
-const _todos = {ModuloId.almoxarifado, ModuloId.identificacao, ModuloId.compras};
-
-/// Perfis da demonstração (enquanto o login de verdade não entra).
-const perfisDemonstracao = [
-  Usuario(nome: 'Roberto Cardoso', cargo: Cargo.diretoria, modulos: _todos),
-  Usuario(nome: 'Patrícia Gomes', cargo: Cargo.comprador, modulos: {ModuloId.compras, ModuloId.almoxarifado}),
-  Usuario(nome: 'Juliana Prado', cargo: Cargo.almoxarife, modulos: {ModuloId.almoxarifado, ModuloId.identificacao}),
-];
+/// Usuário da sessão a partir do cadastro (cargo, regras do cargo e exceções da pessoa).
+Usuario usuarioDoProfissional(WidgetRef ref, Profissional p) {
+  final telas = [for (final g in ref.read(telasDoPortalProvider)) ...g.telas];
+  return RegrasAcesso.usuarioDe(p, telas, ref.read(regrasCargoProvider));
+}
 
 /// Entrada do portal das empresas: vitrine dos módulos e escolha do perfil.
 class EntrarTela extends ConsumerWidget {
@@ -47,13 +45,13 @@ class EntrarTela extends ConsumerWidget {
           const SizedBox(height: Espaco.gg),
           Text('ENTRAR COMO', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1)),
           const SizedBox(height: Espaco.p),
-          for (final u in perfisDemonstracao)
+          for (final p in ref.watch(profissionaisProvider).where((p) => p.ativo))
             Padding(
               padding: const EdgeInsets.only(bottom: Espaco.m),
               child: Superficie(
                 padding: const EdgeInsets.all(Espaco.m + 2),
                 raio: Raio.m,
-                onTap: () => ref.read(usuarioProvider.notifier).entrar(u),
+                onTap: () => ref.read(usuarioProvider.notifier).entrar(usuarioDoProfissional(ref, p)),
                 child: Row(
                   children: [
                     Container(
@@ -65,7 +63,7 @@ class EntrarTela extends ConsumerWidget {
                       ),
                       alignment: Alignment.center,
                       child: Text(
-                        u.iniciais,
+                        Usuario(nome: p.nome, cargo: p.cargo, modulos: const {}).iniciais,
                         style: const TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w800),
                       ),
                     ),
@@ -74,8 +72,8 @@ class EntrarTela extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(u.nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-                          Text(u.cargo.rotulo, style: t.bodySmall),
+                          Text(p.nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(p.codigo == '1' ? '${p.cargo.rotulo} · usuário padrão' : p.cargo.rotulo, style: t.bodySmall),
                         ],
                       ),
                     ),

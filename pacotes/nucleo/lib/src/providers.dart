@@ -4,9 +4,7 @@ import 'municipio.dart';
 import 'usuario.dart';
 
 /// Município em uso. O app sobrescreve na inicialização (cada cidade tem o seu).
-final municipioProvider = Provider<Municipio>(
-  (ref) => throw UnimplementedError('defina o municipioProvider no app'),
-);
+final municipioProvider = Provider<Municipio>((ref) => throw UnimplementedError('defina o municipioProvider no app'));
 
 /// Mesmo provider com o nome novo: a organização (prefeitura ou empresa) em uso.
 final organizacaoProvider = municipioProvider;

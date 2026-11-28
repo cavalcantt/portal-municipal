@@ -16,6 +16,7 @@ workspace:
   - modulos/rh
   - modulos/financeiro
   - modulos/identificacao
+  - modulos/equipe
   - apps/portal_prefeitura
   - apps/portal_empresas
 

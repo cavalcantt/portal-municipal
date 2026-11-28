@@ -11,7 +11,7 @@ const _empresas = {
     ramo: 'Serviços funerários',
     tipo: TipoOrganizacao.empresa,
     corPrincipal: Color(0xFF2F4A7A),
-    modulosContratados: {ModuloId.almoxarifado, ModuloId.identificacao, ModuloId.compras},
+    modulosContratados: {ModuloId.almoxarifado, ModuloId.identificacao, ModuloId.compras, ModuloId.equipe},
   ),
   'demonstracao': Organizacao(
     nome: 'Empresa Demonstração',
@@ -20,7 +20,7 @@ const _empresas = {
     ramo: 'Serviços',
     tipo: TipoOrganizacao.empresa,
     corPrincipal: Color(0xFF3F51C8),
-    modulosContratados: {ModuloId.almoxarifado, ModuloId.compras},
+    modulosContratados: {ModuloId.almoxarifado, ModuloId.compras, ModuloId.equipe},
   ),
 };
 

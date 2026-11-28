@@ -6,13 +6,7 @@ import 'modulo.dart';
 /// nunca de algo que a própria pessoa edita.
 @immutable
 class Usuario {
-  const Usuario({
-    required this.nome,
-    required this.cargo,
-    required this.modulos,
-    this.unidade,
-    this.turmaId,
-  });
+  const Usuario({required this.nome, required this.cargo, required this.modulos, this.unidade, this.turmaId, this.telasExtras = const {}, this.telasOcultas = const {}});
 
   final String nome;
   final Cargo cargo;
@@ -26,6 +20,12 @@ class Usuario {
   /// Turma principal vinculada ao docente regular, quando aplicável.
   final String? turmaId;
 
+  /// Telas (caminho) que a pessoa vê mesmo o cargo não vendo.
+  final Set<String> telasExtras;
+
+  /// Telas (caminho) que a pessoa não vê mesmo o cargo vendo.
+  final Set<String> telasOcultas;
+
   String get primeiroNome => nome.split(' ').first;
 
   String get iniciais {
@@ -34,37 +34,28 @@ class Usuario {
     return (partes.first[0] + partes.last[0]).toUpperCase();
   }
 
-  bool get ehGestaoRede =>
-      cargo == Cargo.prefeito ||
-      cargo == Cargo.secretario ||
-      cargo == Cargo.equipeSecretaria ||
-      cargo == Cargo.administrador;
+  bool get ehGestaoRede => cargo == Cargo.prefeito || cargo == Cargo.secretario || cargo == Cargo.equipeSecretaria || cargo == Cargo.administrador;
 
-  bool get ehGestaoUnidade =>
-      cargo == Cargo.diretor ||
-      cargo == Cargo.coordenador ||
-      cargo == Cargo.secretarioEscolar;
+  bool get ehGestaoUnidade => cargo == Cargo.diretor || cargo == Cargo.coordenador || cargo == Cargo.secretarioEscolar;
 
   bool get ehProfessorRegular => cargo == Cargo.professor;
 
-  bool get ehEquipeAee =>
-      cargo == Cargo.professorAee || cargo == Cargo.profissionalApoio;
+  bool get ehEquipeAee => cargo == Cargo.professorAee || cargo == Cargo.profissionalApoio;
 
-  bool get podeVerInclusaoClinica =>
-      !ehProfessorRegular && cargo != Cargo.nutricionista;
+  bool get podeVerInclusaoClinica => !ehProfessorRegular && cargo != Cargo.nutricionista;
 
-  bool get podeAprovarPei =>
-      ehGestaoRede ||
-      cargo == Cargo.diretor ||
-      cargo == Cargo.coordenador ||
-      cargo == Cargo.professorAee;
+  bool get podeAprovarPei => ehGestaoRede || cargo == Cargo.diretor || cargo == Cargo.coordenador || cargo == Cargo.professorAee;
 
-  bool get podeAprovarPlanoAula =>
-      ehGestaoRede || cargo == Cargo.diretor || cargo == Cargo.coordenador;
+  bool get podeAprovarPlanoAula => ehGestaoRede || cargo == Cargo.diretor || cargo == Cargo.coordenador;
 
   bool get podeRodarMatricula => ehGestaoRede;
 
   bool podeAbrir(ModuloId id) => modulos.contains(id);
 
-  bool podeVer(TelaModulo tela) => tela.cargos == null || tela.cargos!.contains(cargo);
+  /// A pessoa vê a tela: a exceção dela vale primeiro, depois o padrão do cargo.
+  bool podeVer(TelaModulo tela) {
+    if (telasOcultas.contains(tela.caminho)) return false;
+    if (telasExtras.contains(tela.caminho)) return true;
+    return tela.cargos == null || tela.cargos!.contains(cargo);
+  }
 }

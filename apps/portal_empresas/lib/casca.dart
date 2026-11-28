@@ -1,3 +1,4 @@
+import 'package:equipe/equipe.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import 'avisos.dart';
 import 'catalogo.dart';
+import 'entrar_tela.dart';
 
 /// Moldura do portal das empresas: menu lateral (ou gaveta no celular) com os módulos.
 /// Módulos não contratados aparecem com cadeado, como vitrine.
@@ -14,8 +16,20 @@ class Casca extends ConsumerWidget {
   final String caminho;
   final Widget child;
 
+  /// Mudou o cadastro ou as regras: a sessão de quem está dentro acompanha.
+  void _atualizarSessao(WidgetRef ref) {
+    final u = ref.read(usuarioProvider);
+    if (u == null) return;
+    final p = ref.read(profissionaisProvider).where((p) => p.nome == u.nome).firstOrNull;
+    if (p == null) return;
+    if (!p.ativo) return ref.read(usuarioProvider.notifier).sair();
+    ref.read(usuarioProvider.notifier).entrar(usuarioDoProfissional(ref, p));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(profissionaisProvider, (_, _) => _atualizarSessao(ref));
+    ref.listen(regrasCargoProvider, (_, _) => _atualizarSessao(ref));
     final largo = MediaQuery.sizeOf(context).width >= Quebra.celular;
     final menu = _Menu(caminho: caminho);
     if (largo) {
@@ -190,7 +204,11 @@ class _MenuState extends ConsumerState<_Menu> {
                         builder: (_) {
                           final visiveis = [
                             for (final tela in g.telas)
-                              if (tela.mostrarNoMenu && (!tela.somenteCelular || MediaQuery.sizeOf(context).width < Quebra.celular) && (u?.podeVer(tela) ?? false) && (q.isEmpty || tela.titulo.toLowerCase().contains(q))) tela,
+                              if (tela.mostrarNoMenu &&
+                                  (!tela.somenteCelular || MediaQuery.sizeOf(context).width < Quebra.celular) &&
+                                  (u?.podeVer(tela) ?? false) &&
+                                  (q.isEmpty || tela.titulo.toLowerCase().contains(q)))
+                                tela,
                           ];
                           if (visiveis.isEmpty) return const SizedBox.shrink();
                           return Column(

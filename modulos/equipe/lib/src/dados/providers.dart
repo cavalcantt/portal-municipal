@@ -1,0 +1,67 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nucleo/nucleo.dart';
+
+import '../dominio/equipe.dart';
+
+const _todos = {ModuloId.almoxarifado, ModuloId.identificacao, ModuloId.compras, ModuloId.equipe};
+
+/// Equipe da demonstração. Guilherme Cardassi é o usuário padrão enquanto o
+/// login de verdade não entra.
+const equipeDemo = [
+  Profissional(codigo: '1', nome: 'Guilherme Cardassi', cargo: Cargo.diretoria, modulos: _todos, setor: 'ADM'),
+  Profissional(codigo: '2', nome: 'Roberto Cardoso', cargo: Cargo.diretoria, modulos: _todos, setor: 'ADM'),
+  Profissional(codigo: '3', nome: 'Patrícia Gomes', cargo: Cargo.comprador, modulos: {ModuloId.compras, ModuloId.almoxarifado}, setor: 'ADM'),
+  Profissional(codigo: '4', nome: 'Juliana Prado', cargo: Cargo.almoxarife, modulos: {ModuloId.almoxarifado, ModuloId.identificacao}, setor: 'PRP'),
+  Profissional(codigo: '5', nome: 'Marcos Lima', cargo: Cargo.operacional, modulos: {ModuloId.almoxarifado, ModuloId.identificacao}, setor: 'OPE'),
+];
+
+final profissionaisProvider = NotifierProvider<ProfissionaisNotifier, List<Profissional>>(ProfissionaisNotifier.new);
+
+class ProfissionaisNotifier extends Notifier<List<Profissional>> {
+  @override
+  List<Profissional> build() => equipeDemo;
+
+  String proximoCodigo() => '${state.fold(0, (m, p) => (int.tryParse(p.codigo) ?? 0) > m ? int.parse(p.codigo) : m) + 1}';
+
+  /// Novo ou alterado. Nome obrigatório; CPF, quando informado, válido e sem repetir.
+  void salvar(Profissional p) {
+    if (p.nome.trim().length < 3) throw ArgumentError('Informe o nome completo.');
+    final cpf = p.cpf?.replaceAll(RegExp(r'\D'), '');
+    if (cpf != null && cpf.isNotEmpty) {
+      if (!RegrasAcesso.cpfValido(cpf)) throw ArgumentError('CPF inválido.');
+      if (state.any((o) => o.codigo != p.codigo && o.cpf?.replaceAll(RegExp(r'\D'), '') == cpf)) throw ArgumentError('Já existe alguém com esse CPF.');
+    }
+    if (p.modulos.isEmpty) throw ArgumentError('Escolha pelo menos um módulo.');
+    final limpo = p.copyWith(nome: p.nome.trim());
+    state = state.any((o) => o.codigo == p.codigo) ? [for (final o in state) o.codigo == p.codigo ? limpo : o] : [...state, limpo];
+  }
+
+  void alternar(String codigo) => state = [for (final o in state) o.codigo == codigo ? o.copyWith(ativo: !o.ativo) : o];
+}
+
+/// Ajustes do padrão por cargo ("Quem vê o quê").
+final regrasCargoProvider = NotifierProvider<RegrasCargoNotifier, RegrasCargo>(RegrasCargoNotifier.new);
+
+class RegrasCargoNotifier extends Notifier<RegrasCargo> {
+  @override
+  RegrasCargo build() => const {};
+
+  /// Liga ou desliga a tela para o cargo, partindo do que vale hoje.
+  void alternar(TelaModulo tela, Cargo cargo) {
+    final atual = {
+      for (final c in cargosEmpresa)
+        if (RegrasAcesso.cargoVe(tela, c, state)) c,
+    };
+    atual.contains(cargo) ? atual.remove(cargo) : atual.add(cargo);
+    state = {...state, tela.caminho: atual};
+  }
+
+  /// Volta a tela ao padrão do módulo.
+  void restaurar(String caminho) => state = {
+    for (final e in state.entries)
+      if (e.key != caminho) e.key: e.value,
+  };
+}
+
+/// As telas de cada módulo contratado. O app preenche (ele conhece o catálogo).
+final telasDoPortalProvider = Provider<List<TelasDoModulo>>((ref) => const []);

@@ -12,9 +12,11 @@ enum ModuloId {
   rh('Pessoas e RH', Icons.badge_outlined, Icons.badge_rounded, empresa: false),
   // Financeiro: fora da oferta para empresas por enquanto (o código fica em modulos/financeiro).
   financeiro('Financeiro', Icons.account_balance_wallet_outlined, Icons.account_balance_wallet_rounded, empresa: false),
-  protocolo('Protocolo e Documentos', Icons.description_outlined, Icons.description_rounded, empresa: false);
+  protocolo('Protocolo e Documentos', Icons.description_outlined, Icons.description_rounded, empresa: false),
+  // Cadastro de profissionais e quem vê o quê (por enquanto só no portal das empresas).
+  equipe('Equipe e acessos', Icons.groups_outlined, Icons.groups_rounded, prefeitura: false);
 
-  const ModuloId(this.nome, this.icone, this.iconeAtivo, {this.empresa = true, this.nomeEmpresa});
+  const ModuloId(this.nome, this.icone, this.iconeAtivo, {this.empresa = true, this.prefeitura = true, this.nomeEmpresa});
 
   final String nome;
   final IconData icone;
@@ -23,17 +25,19 @@ enum ModuloId {
   /// Se o módulo também é vendido para empresas privadas.
   final bool empresa;
 
+  /// Se o módulo aparece no portal da prefeitura.
+  final bool prefeitura;
+
   /// Nome no portal das empresas, quando é diferente (ex.: "Compras", sem licitação).
   final String? nomeEmpresa;
 
   /// Nome do módulo para o tipo de organização.
-  String nomePara(TipoOrganizacao tipo) =>
-      tipo == TipoOrganizacao.empresa ? (nomeEmpresa ?? nome) : nome;
+  String nomePara(TipoOrganizacao tipo) => tipo == TipoOrganizacao.empresa ? (nomeEmpresa ?? nome) : nome;
 
   /// Módulos que aparecem (abertos ou com cadeado) para o tipo de organização.
   static List<ModuloId> disponiveisPara(TipoOrganizacao tipo) => [
     for (final m in values)
-      if (tipo == TipoOrganizacao.prefeitura || m.empresa) m,
+      if (tipo == TipoOrganizacao.prefeitura ? m.prefeitura : m.empresa) m,
   ];
 }
 
@@ -43,16 +47,7 @@ enum TipoOrganizacao { prefeitura, empresa }
 /// Uma tela de um módulo, como aparece no menu e nas rotas.
 @immutable
 class TelaModulo {
-  const TelaModulo({
-    required this.caminho,
-    required this.titulo,
-    required this.icone,
-    required this.construir,
-    this.descricao,
-    this.cargos,
-    this.mostrarNoMenu = true,
-    this.somenteCelular = false,
-  });
+  const TelaModulo({required this.caminho, required this.titulo, required this.icone, required this.construir, this.descricao, this.cargos, this.mostrarNoMenu = true, this.somenteCelular = false});
 
   /// Só aparece no menu do celular (ex.: ler com a câmera).
   final bool somenteCelular;
@@ -83,12 +78,7 @@ class GrupoTelas {
 /// dos módulos contratados e monta o menu e as rotas.
 @immutable
 class DefinicaoModulo {
-  const DefinicaoModulo({
-    required this.id,
-    required this.inicio,
-    required this.grupos,
-    this.acoesPlaca = const [],
-  });
+  const DefinicaoModulo({required this.id, required this.inicio, required this.grupos, this.acoesPlaca = const []});
 
   final ModuloId id;
 
