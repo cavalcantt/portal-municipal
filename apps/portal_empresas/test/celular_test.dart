@@ -137,4 +137,38 @@ void main() {
     expect(find.text('A-1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('celular: a quantidade do pop-up também se digita à mão', (tester) async {
+    await abrirNoCelular(tester);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/i/EST-0002');
+    await tester.pumpAndSettle();
+    if (find.text('Escolha o item').evaluate().isNotEmpty) {
+      await tester.tap(find.byType(ActionChip).first);
+      await tester.pumpAndSettle();
+    }
+    await tester.enterText(find.widgetWithText(TextField, 'Quantidade'), '3');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Confirmar saída de 3'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Quantidade'), '999');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Aqui só tem'), findsOneWidget, reason: 'na saída não passa do saldo');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('celular: leitor com câmera, NFC e rótulo; digitar a placa abre o pop-up', (tester) async {
+    await abrirNoCelular(tester);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/estoque/leitor');
+    await tester.pumpAndSettle();
+    expect(find.text('Ler placa ou código'), findsOneWidget);
+    expect(find.byTooltip('Abrir a câmera'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Digitar o código'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Digitar o código'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Código'), 'EST-0002');
+    await tester.tap(find.text('Ler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirmar saída'), findsOneWidget, reason: 'o QR da placa dá no mesmo pop-up da tag NFC');
+    expect(tester.takeException(), isNull);
+  });
 }
