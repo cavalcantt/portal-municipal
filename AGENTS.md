@@ -65,6 +65,8 @@ lib/src/widgets/         peças usadas só neste módulo
 ### Modais e botões
 - **Toda modal é a `mostrarModal`:** mesmo tamanho em todo o sistema, perto de metade da tela (56% da largura e 76% da altura, entre 560 e 960 px); tela cheia no celular. Proibido `showDialog` direto nos módulos (o teste confere).
 - **Na web não existe painel de baixo (bottom sheet):** é sempre a modal padrão. `showModalBottomSheet` é proibido em todo o projeto (o teste confere). Escolha de período: `escolherPeriodo`.
+- **Ação rápida é o pop-up de ação** (`mostrarCartaoAcao` + `ConteudoCartaoAcao`): o fundo desfoca e um cartão branco sobe, preso embaixo no celular e no meio no computador, com ilustração 3D, um botão cheio e um suave. Serve para confirmar quantidade (placa NFC, `QuantidadeEmCaixas`), baixar um kit, ver um corredor. Depois de feito, `mostrarSucessoCaixa`. Formulário grande continua na `mostrarModal`.
+- **Ilustração de caixa em 3D:** `Caixa3D` (caixa, pilha, palete, esteira), desenhada em tela, em papelão ou na cor da marca. **Rastreio de etapas numa linha só:** `TrilhaPontos`.
 - **Botões padronizados pelo tema:** mesma altura (44 px), mesma largura mínima e mesmo raio. Um botão principal (`FilledButton`) por área; os outros `OutlinedButton` ou `TextButton`.
 - **Formulário grande vira cadastro em passos** (`mostrarCadastroEmPassos`), com a barra de etapas, a revisão no fim e o **Preenchimento rápido**, que completa com os valores mais comuns para a pessoa só revisar.
 
