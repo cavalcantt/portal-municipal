@@ -87,6 +87,24 @@
           "destination": "/index.html"
         }
       ]
+    },
+    {
+      "target": "apresentacao",
+      "public": "apps/portal_empresas/web/apresentacao",
+      "ignore": [
+        "**/.*"
+      ],
+      "headers": [
+        {
+          "source": "index.html",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

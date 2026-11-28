@@ -10,6 +10,9 @@
         ],
         "empresas": [
           "portal-empresas"
+        ],
+        "apresentacao": [
+          "cardassi-estoque"
         ]
       }
     }
