@@ -268,7 +268,6 @@ class _EtiquetaAlertaState extends State<EtiquetaAlerta> with SingleTickerProvid
             Flexible(
               child: Text(
                 widget.texto,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: widget.cor),
               ),
             ),

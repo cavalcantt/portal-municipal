@@ -358,10 +358,11 @@ class BotaoFiltro extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(Raio.m),
           onTap: onTap,
-          child: SizedBox(
-            height: Medidas.botao,
+          // altura mínima do botão; se o rótulo quebrar a linha, o botão cresce
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Medidas.botao),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Espaco.g),
+              padding: const EdgeInsets.symmetric(horizontal: Espaco.g, vertical: Espaco.xs),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -370,7 +371,6 @@ class BotaoFiltro extends StatelessWidget {
                   Flexible(
                     child: Text(
                       rotulo,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontWeight: FontWeight.w600, color: frente),
                     ),
                   ),

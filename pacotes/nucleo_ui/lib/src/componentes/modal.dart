@@ -98,13 +98,19 @@ class _ModalPadrao extends StatelessWidget {
                 const Divider(),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Espaco.xg, vertical: Espaco.g),
-                  // Wrap: no celular os botões descem de linha em vez de estourar
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: Espaco.m,
-                    runSpacing: Espaco.p,
-                    children: botoes,
-                  ),
+                  // computador: uma linha (o Spacer empurra os botões); celular:
+                  // os botões descem de linha em vez de estourar (sem o Spacer)
+                  child: celular
+                      ? Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: Espaco.m,
+                          runSpacing: Espaco.p,
+                          children: [for (final b in botoes) if (b is! Spacer) b],
+                        )
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [for (final (i, b) in botoes.indexed) ...[if (i > 0 && b is! Spacer && botoes[i - 1] is! Spacer) const SizedBox(width: Espaco.m), b]],
+                        ),
                 ),
               ],
             ],

@@ -188,67 +188,68 @@ class CascaCelular extends ConsumerWidget {
       for (final c in telasNoCelular)
         if (!naBarra.contains(c) && pode(c)) telas[c]!,
     ];
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      backgroundColor: Cores.fundo,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) {
+    // modal padrão (no celular ocupa a tela): na web não existe painel de baixo
+    mostrarModal<void>(
+      context,
+      titulo: 'Mais',
+      subtitulo: 'As outras telas que funcionam no celular.',
+      conteudo: (ctx) {
         final t = Theme.of(ctx).textTheme;
-        return SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            children: [
-              if (u != null)
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 22,
-                        child: Text(u.iniciais, style: const TextStyle(fontWeight: FontWeight.w800)),
+        final cor = Theme.of(ctx).colorScheme.primary;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (u != null) ...[
+              Superficie(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 22,
+                      child: Text(u.iniciais, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                    const SizedBox(width: Espaco.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(u.nome, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(u.unidade ?? u.cargo.rotulo, style: t.bodySmall),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(u.nome, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
-                            Text(u.unidade ?? u.cargo.rotulo, style: t.bodySmall),
-                          ],
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          ref.read(usuarioProvider.notifier).sair();
-                        },
-                        child: const Text('Sair'),
-                      ),
-                    ],
-                  ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        ref.read(usuarioProvider.notifier).sair();
+                      },
+                      child: const Text('Sair'),
+                    ),
+                  ],
                 ),
-              const SizedBox(height: 12),
-              Material(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
+              ),
+              const SizedBox(height: Espaco.m),
+            ],
+            Superficie(
+              padding: EdgeInsets.zero,
+              child: Material(
+                type: MaterialType.transparency,
+                borderRadius: BorderRadius.circular(Raio.g),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
                     for (final (i, tela) in lista.indexed) ...[
                       if (i > 0) const Divider(height: 1, indent: 60),
                       ListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: Espaco.g, vertical: 2),
                         leading: Container(
                           width: 36,
                           height: 36,
-                          decoration: BoxDecoration(color: Theme.of(ctx).colorScheme.primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(10)),
-                          child: Icon(tela.icone, size: 19, color: Theme.of(ctx).colorScheme.primary),
+                          decoration: BoxDecoration(color: cor.withValues(alpha: .08), borderRadius: BorderRadius.circular(Raio.p)),
+                          child: Icon(tela.icone, size: 19, color: cor),
                         ),
                         title: Text(tela.titulo, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: tela.descricao == null ? null : Text(tela.descricao!),
                         trailing: const Icon(Icons.chevron_right_rounded, color: Cores.textoFraco),
                         onTap: () {
                           Navigator.pop(ctx);
@@ -259,12 +260,12 @@ class CascaCelular extends ConsumerWidget {
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
-                child: Text('Cadastros, configurações e acessos ficam no computador.', style: t.bodySmall, textAlign: TextAlign.center),
-              ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Espaco.p, Espaco.g, Espaco.p, 0),
+              child: Text('Cadastros, configurações e acessos ficam no computador.', style: t.bodySmall, textAlign: TextAlign.center),
+            ),
+          ],
         );
       },
     );

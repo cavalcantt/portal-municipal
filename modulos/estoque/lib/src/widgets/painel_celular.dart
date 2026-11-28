@@ -107,20 +107,24 @@ class PainelCelular extends ConsumerWidget {
             ),
           )
         else
-          SizedBox(
-            height: 132,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              itemCount: urgentes.length.clamp(0, 8),
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, i) {
-                final a = urgentes[i];
-                return SizedBox(
-                  width: 236,
-                  child: _CartaoAlerta(alerta: a, nome: cad.item(a.item)?.descricao ?? a.item, aoTocar: () => abrirFichaItem(context, ref, a.item)),
-                );
-              },
+          // desliza para o lado; o texto fica inteiro e todos os cartões
+          // ficam com a altura do maior
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, a) in urgentes.take(8).indexed) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    SizedBox(
+                      width: 236,
+                      child: _CartaoAlerta(alerta: a, nome: cad.item(a.item)?.descricao ?? a.item, aoTocar: () => abrirFichaItem(context, ref, a.item)),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         const SizedBox(height: 28),
@@ -219,7 +223,7 @@ class _Mini extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(valor, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-          Text(rotulo, style: t.bodySmall?.copyWith(fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(rotulo, style: t.bodySmall?.copyWith(fontSize: 13)),
         ],
       ),
     );
@@ -244,7 +248,6 @@ class _Cabeca extends StatelessWidget {
                 child: Text(
                   titulo,
                   style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 18),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (contagem != null && contagem! > 0) ...[const SizedBox(width: 8), _Chip(texto: '$contagem', cor: Cores.perigo)],
@@ -281,11 +284,9 @@ class _CartaoAlerta extends StatelessWidget {
           Text(
             nome,
             style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 2),
-          Text(alerta.explicacao, style: t.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+          Text(alerta.explicacao, style: t.bodySmall),
         ],
       ),
     );
@@ -332,11 +333,9 @@ class _LinhaMovimento extends StatelessWidget {
                 Text(
                   nome,
                   style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 1),
-                Text('${m.tipo.rotulo} · ${_quando(m.quando, agora)}', style: t.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text('${m.tipo.rotulo} · ${_quando(m.quando, agora)}', style: t.bodySmall),
               ],
             ),
           ),

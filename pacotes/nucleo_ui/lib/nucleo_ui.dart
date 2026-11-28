@@ -34,6 +34,7 @@ export 'src/componentes/selecao.dart';
 export 'src/componentes/tabela.dart';
 export 'src/componentes/tela_padrao.dart';
 export 'src/componentes/textos.dart';
+export 'src/componentes/ticket.dart';
 export 'src/componentes/visao_dados.dart';
 export 'src/componentes/visuais_3d.dart';
 export 'src/plataforma/nfc.dart';
