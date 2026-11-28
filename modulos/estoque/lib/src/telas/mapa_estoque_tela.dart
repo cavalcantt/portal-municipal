@@ -6,6 +6,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../widgets/apoio.dart';
+import '../widgets/mapa_celular.dart';
 import '../widgets/mapa_galpao.dart';
 import '../widgets/regras_volumes.dart';
 
@@ -112,7 +113,7 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
     final local = comPrateleira.firstWhere((l) => l.codigo == _local, orElse: () => comPrateleira.first);
     // celular: o galpão ocupa a tela; os cadastros de prateleira ficam no computador
     if (MediaQuery.sizeOf(context).width < Quebra.celular) {
-      return _MapaCelular(locais: comPrateleira, local: local, ocupadas: enderecos.values.where((e) => e.local == local.codigo).length, aoMudar: (v) => setState(() => _local = v));
+      return MapaCelular(locais: comPrateleira, local: local, aoMudarLocal: (v) => setState(() => _local = v));
     }
     if (_cheio && !_grade) {
       return LayoutBuilder(
@@ -215,57 +216,6 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// Mapa no celular: escolha do local em cápsulas e o 3D compacto na tela toda.
-class _MapaCelular extends StatelessWidget {
-  const _MapaCelular({required this.locais, required this.local, required this.ocupadas, required this.aoMudar});
-  final List<LocalEstoque> locais;
-  final LocalEstoque local;
-  final int ocupadas;
-  final ValueChanged<String> aoMudar;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Espaco.m, Espaco.m, Espaco.m, Espaco.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(local.nome, style: t.titleLarge),
-          Text('${Formato.plural(local.corredores.length, 'corredor', 'corredores')} · $ocupadas de ${local.enderecos.length} posições ocupadas', style: t.bodySmall),
-          if (locais.length > 1) ...[
-            const SizedBox(height: Espaco.p),
-            SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final l in locais)
-                    Padding(
-                      padding: const EdgeInsets.only(right: Espaco.p),
-                      child: ChoiceChip(
-                        label: Text(l.nome),
-                        avatar: Icon(l.tipo.icone, size: 16),
-                        selected: l.codigo == local.codigo,
-                        onSelected: (_) => aoMudar(l.codigo),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: Espaco.m),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, c) => MapaGalpao(local: local, compacto: true, altura: c.maxHeight.isFinite ? c.maxHeight : 520),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

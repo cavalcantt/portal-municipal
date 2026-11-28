@@ -29,6 +29,46 @@ class MapaGalpao extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cad = ref.watch(cadastrosProvider);
+    final porEndereco = {
+      for (final e in ref.watch(enderecosProvider).entries)
+        if (e.value.local == local.codigo) e.value.endereco: e.key,
+    };
+    final normal = grade ? Color.lerp(Cores.superficie, Theme.of(context).colorScheme.primary, .35)! : Cores.sucesso;
+    final celula = celulasDoLocal(context, ref, local, grade: grade);
+
+    if (grade) {
+      return MapaCalor(
+        linhas: [for (var n = local.niveis; n >= 1; n--) 'Nível $n'],
+        colunas: [for (final c in local.corredores) 'Corredor $c'],
+        celula: (linha, c) => celula(local.niveis - 1 - linha, c),
+        alturaCelula: 52,
+        legenda: [(cor: Cores.perigo, texto: 'Acabou ou acabando'), (cor: Cores.alerta, texto: 'Atenção'), (cor: normal, texto: 'Normal'), (cor: Cores.fundo, texto: 'Livre')],
+      );
+    }
+    return Galpao3D(
+      key: ValueKey('${local.codigo}$telaCheia'),
+      corredores: [for (final c in local.corredores) 'Corredor $c'],
+      temas: [for (final c in local.corredores) temaDoCorredor(cad, porEndereco, c)],
+      niveis: local.niveis,
+      celula: (c, n) => celula(n, c),
+      altura: altura,
+      telaCheia: telaCheia,
+      aoTelaCheia: aoTelaCheia,
+      compacto: compacto,
+      aoMover: (codigo, c, n) {
+        final destino = '${local.corredores[c]}-${n + 1}';
+        ref.read(enderecosProvider.notifier).definir(codigo, local.codigo, destino);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Nº $codigo foi para a posição $destino.')));
+      },
+    );
+  }
+}
+
+/// A célula de cada posição do [local] (nível 0 = o de baixo): cor pela
+/// situação, os volumes, o cartão e as operações. O 3D, a grade e o galpão
+/// isométrico do celular usam a mesma.
+CelulaMapa Function(int nivel, int corredor) celulasDoLocal(BuildContext context, WidgetRef ref, LocalEstoque local, {bool grade = false}) {
+    final cad = ref.watch(cadastrosProvider);
     final motor = ref.watch(motorProvider);
     final enderecos = ref.watch(enderecosProvider);
     final alertas = ref.watch(alertasProvider);
@@ -44,8 +84,7 @@ class MapaGalpao extends ConsumerWidget {
     };
     final normal = grade ? Color.lerp(Cores.superficie, Theme.of(context).colorScheme.primary, .35)! : Cores.sucesso;
 
-    /// nivel 0 = o de baixo.
-    CelulaMapa celula(int nivel, int corredor) {
+    return (int nivel, int corredor) {
       final end = '${local.corredores[corredor]}-${nivel + 1}';
       final codigo = porEndereco[end];
       if (codigo == null) {
@@ -96,34 +135,7 @@ class MapaGalpao extends ConsumerWidget {
         ],
         aoTocar: () => abrirPosicao(context, ref, local, end, codigo, venc != null),
       );
-    }
-
-    if (grade) {
-      return MapaCalor(
-        linhas: [for (var n = local.niveis; n >= 1; n--) 'Nível $n'],
-        colunas: [for (final c in local.corredores) 'Corredor $c'],
-        celula: (linha, c) => celula(local.niveis - 1 - linha, c),
-        alturaCelula: 52,
-        legenda: [(cor: Cores.perigo, texto: 'Acabou ou acabando'), (cor: Cores.alerta, texto: 'Atenção'), (cor: normal, texto: 'Normal'), (cor: Cores.fundo, texto: 'Livre')],
-      );
-    }
-    return Galpao3D(
-      key: ValueKey('${local.codigo}$telaCheia'),
-      corredores: [for (final c in local.corredores) 'Corredor $c'],
-      temas: [for (final c in local.corredores) temaDoCorredor(cad, porEndereco, c)],
-      niveis: local.niveis,
-      celula: (c, n) => celula(n, c),
-      altura: altura,
-      telaCheia: telaCheia,
-      aoTelaCheia: aoTelaCheia,
-      compacto: compacto,
-      aoMover: (codigo, c, n) {
-        final destino = '${local.corredores[c]}-${n + 1}';
-        ref.read(enderecosProvider.notifier).definir(codigo, local.codigo, destino);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Nº $codigo foi para a posição $destino.')));
-      },
-    );
-  }
+    };
 }
 
 /// O tema do corredor: a categoria que mais tem nele.
