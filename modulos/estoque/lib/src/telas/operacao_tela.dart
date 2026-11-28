@@ -9,6 +9,7 @@ import '../dominio/motor.dart';
 import '../dominio/movimento.dart';
 import '../widgets/operacao_local.dart';
 import '../widgets/operacao_pecas.dart';
+import '../widgets/operacao_rapida.dart';
 
 /// O que a placa pode abrir no estoque.
 enum TipoOperacao {
@@ -31,7 +32,10 @@ class OperacaoTela extends ConsumerStatefulWidget {
   const OperacaoTela({super.key});
 
   static const passos = [
-    PassoAjuda(titulo: 'Operação pela placa', texto: 'A placa já disse onde você está. Escolha o item, a quantidade e confirme. Fica registrado quem fez, quando e de qual lote.'),
+    PassoAjuda(
+      titulo: 'Operação pela placa',
+      texto: 'A placa já disse onde você está. No celular, ao relar na placa abre um cartão: escolha entrada ou saída, ajuste a quantidade nas casinhas e confirme. Fica registrado quem fez, quando e de qual lote.',
+    ),
     PassoAjuda(alvo: 'outra', titulo: 'Outra coisa', texto: 'Leu a placa de saída mas quer contar, consultar ou avisar falta? Troque aqui, sem precisar de outra placa.'),
     PassoAjuda(
       alvo: 'form',
@@ -58,6 +62,9 @@ class _OperacaoTelaState extends ConsumerState<OperacaoTela> {
   DateTime? _quando;
   double? _conferido;
   bool _conferenciaFeita = false;
+
+  /// O pop-up da placa abre uma vez só, ao chegar pela placa no celular.
+  bool _popupAberto = false;
 
   @override
   void dispose() {
@@ -107,6 +114,60 @@ class _OperacaoTelaState extends ConsumerState<OperacaoTela> {
     }
   }
 
+  /// Chegou pela placa (NFC ou QR) no celular: abre o pop-up de quantidade
+  /// por cima da tela, para confirmar a entrada ou a saída num toque.
+  void _talvezAbrirPopup(TipoOperacao tipo, String local, String? endereco, String? placa) {
+    if (_popupAberto || placa == null || _feito != null) return;
+    if (tipo != TipoOperacao.entrada && tipo != TipoOperacao.saida) return;
+    if (MediaQuery.sizeOf(context).width >= Quebra.celular) return;
+    _popupAberto = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _popup(tipo == TipoOperacao.entrada, local, endereco, placa));
+  }
+
+  Future<void> _popup(bool entrada, String local, String? endereco, String? placa) async {
+    if (!mounted) return;
+    final r = await abrirOperacaoRapida(
+      context,
+      ref,
+      entrada: entrada,
+      local: local,
+      endereco: endereco,
+      item: _item,
+      confirmar: (op) {
+        setState(() {
+          _tipo = op.entrada ? TipoOperacao.entrada : TipoOperacao.saida;
+          _item = op.item;
+          _qtd = op.quantidade;
+        });
+        _confirmar(local, placa);
+        return _erro;
+      },
+    );
+    if (!mounted) return;
+    switch (r) {
+      case Confirmou(:final operacao):
+        final cad = ref.read(cadastrosProvider);
+        final i = cad.item(operacao.item);
+        final onde = endereco == null ? cad.local(local)?.nome ?? local : 'a prateleira $endereco';
+        await mostrarSucessoCaixa(
+          context,
+          forma: operacao.entrada ? FormaCaixa3D.pilha : FormaCaixa3D.caixa,
+          titulo: operacao.entrada ? 'Entrada registrada!' : 'Saída registrada!',
+          texto: '${Formato.quantidade(operacao.quantidade)} ${i?.unidade ?? ''} de ${i?.descricao.toLowerCase() ?? operacao.item} ${_verbo(operacao.entrada, operacao.quantidade)}$onde. O saldo e o mapa já foram atualizados.',
+          principal: 'Outro item',
+          aoPrincipal: () {
+            _novo();
+            _popup(operacao.entrada, local, endereco, placa);
+          },
+          secundario: 'Ver o que foi feito',
+        );
+      case MaisOpcoes(:final entrada, :final item):
+        _novo(tipo: entrada ? TipoOperacao.entrada : TipoOperacao.saida, item: item);
+      case null:
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final q = GoRouterState.of(context).uri.queryParameters;
@@ -116,6 +177,7 @@ class _OperacaoTelaState extends ConsumerState<OperacaoTela> {
     final endereco = q['end'];
     final placa = q['placa'];
     final onde = [local.nome, if (endereco != null) 'prateleira $endereco', if (placa != null) 'placa $placa'].join(' · ');
+    _talvezAbrirPopup(tipo, local.codigo, endereco, placa);
 
     return TelaPadrao(
       titulo: tipo.titulo,
@@ -285,10 +347,13 @@ class _OperacaoTelaState extends ConsumerState<OperacaoTela> {
             const SizedBox(height: Espaco.m),
             ContadorGrande(rotulo: 'Ficaram', valor: _conferido ?? 0, unidade: i.unidade, aoMudar: (v) => setState(() => _conferido = v)),
             const SizedBox(height: Espaco.m),
-            Row(
+            // Wrap: no celular os dois botões não cabem lado a lado
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: Espaco.p,
+              runSpacing: Espaco.p,
               children: [
                 TextButton(onPressed: () => setState(() => _conferenciaFeita = true), child: const Text('Agora não')),
-                const Spacer(),
                 FilledButton(
                   onPressed: _conferido == null
                       ? null
@@ -331,3 +396,11 @@ class _OperacaoTelaState extends ConsumerState<OperacaoTela> {
     );
   }
 }
+
+/// "entrou na" / "entraram na", "saiu da" / "saíram da".
+String _verbo(bool entrada, double quantidade) => switch ((entrada, quantidade == 1)) {
+  (true, true) => 'entrou n',
+  (true, false) => 'entraram n',
+  (false, true) => 'saiu d',
+  (false, false) => 'saíram d',
+};
