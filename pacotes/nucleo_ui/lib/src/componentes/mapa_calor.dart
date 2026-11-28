@@ -4,6 +4,9 @@ import '../tema/tokens.dart';
 import 'estantes_3d.dart';
 import 'movimento.dart';
 
+/// Um botão do cartão da posição.
+typedef AcaoCelula = ({String rotulo, IconData icone, VoidCallback aoTocar, bool principal});
+
 /// Uma célula do mapa de calor (ex.: uma posição de prateleira).
 @immutable
 class CelulaMapa {
@@ -15,6 +18,7 @@ class CelulaMapa {
     this.vazia = false,
     this.volumes = 5,
     this.titulo,
+    this.acoes = const [],
     this.forma = FormaVolume.caixa,
     this.icone,
     this.chave,
@@ -33,6 +37,9 @@ class CelulaMapa {
 
   /// Nome do que fica na posição (vai na etiqueta do 3D).
   final String? titulo;
+
+  /// O que dá para fazer com a posição escolhida (botões do cartão no 3D).
+  final List<AcaoCelula> acoes;
 
   /// Como os volumes aparecem no 3D e o ícone carimbado neles.
   final FormaVolume forma;

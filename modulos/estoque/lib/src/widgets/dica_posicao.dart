@@ -35,7 +35,7 @@ enum SituacaoPosicao {
 /// Cartão que aparece ao passar o mouse numa posição: o item, a situação
 /// explicada, a barra do saldo entre o mínimo e o máximo e o que fazer.
 class DicaPosicao extends StatelessWidget {
-  const DicaPosicao({super.key, required this.item, required this.endereco, required this.saldo, required this.situacao, this.dias, this.vencimento});
+  const DicaPosicao({super.key, required this.item, required this.endereco, required this.saldo, required this.situacao, this.dias, this.vencimento, this.embutido = false});
 
   final ItemCadastro item;
   final String endereco;
@@ -47,6 +47,9 @@ class DicaPosicao extends StatelessWidget {
 
   /// Texto do lote vencendo ou vencido, quando houver.
   final String? vencimento;
+
+  /// Dentro de outro cartão (sem fundo e sombra próprios).
+  final bool embutido;
 
   @override
   Widget build(BuildContext context) {
@@ -62,14 +65,9 @@ class DicaPosicao extends StatelessWidget {
     };
     final teto = item.maximo > 0 ? item.maximo : (item.minimo * 2).clamp(1, double.infinity).toDouble();
     return Container(
-      width: 290,
-      padding: const EdgeInsets.all(Espaco.m),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(Raio.m),
-        boxShadow: Sombras.hover,
-        border: Border(top: BorderSide(color: situacao.cor, width: 4)),
-      ),
+      width: embutido ? null : 290,
+      padding: embutido ? EdgeInsets.zero : const EdgeInsets.all(Espaco.m),
+      decoration: embutido ? null : BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Raio.m), boxShadow: Sombras.hover),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

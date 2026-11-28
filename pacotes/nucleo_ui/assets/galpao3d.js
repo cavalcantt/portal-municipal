@@ -14,6 +14,11 @@
   const CORREDOR = 2.8;
   const UTIL_W = RACK_W - 0.34;
   const VAGA = UTIL_W / 5;
+  // módulos de fundo (só para dar profundidade; não são clicáveis)
+  const MODULOS_FUNDO = 2;
+  const PASSO_MODULO = RACK_D + 0.35;
+  const Z_PAREDE = -(RACK_D / 2 + MODULOS_FUNDO * PASSO_MODULO + 6);
+  const Z_AVENIDA = RACK_D / 2 + 4.2;
 
   function rr(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -153,10 +158,10 @@
 
   function texNivel(n) {
     const [c, x] = tela(96, 96);
-    x.fillStyle = '#334155';
+    x.fillStyle = '#1e3a8a';
     rr(x, 8, 8, 80, 80, 14);
     x.fill();
-    x.fillStyle = '#94a3b8';
+    x.fillStyle = '#93c5fd';
     x.font = '700 18px Inter, system-ui, sans-serif';
     x.textAlign = 'center';
     x.fillText('NÍV', 48, 34);
@@ -245,6 +250,20 @@
       r.domElement.style.height = '100%';
       div.appendChild(r.domElement);
 
+      // reflexo ambiente sintético (metais, vidro e piso epóxi)
+      const pmrem = new THREE.PMREMGenerator(r);
+      const ceu = new THREE.Scene();
+      ceu.background = new THREE.Color(0xe2e8f0);
+      const painel = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+      painel.rotation.x = Math.PI / 2;
+      painel.position.y = 15;
+      ceu.add(painel);
+      cena.environment = pmrem.fromScene(ceu).texture;
+      pmrem.dispose();
+
+      this.raiox = !!dados.raiox;
+      this.rota = dados.rota !== false;
+
       const ctl = (this.controles = new THREE.OrbitControls(this.camera, r.domElement));
       ctl.enableDamping = true;
       ctl.dampingFactor = 0.06;
@@ -286,6 +305,10 @@
       const contorno = new THREE.DirectionalLight(0xe0f2fe, 0.4);
       contorno.position.set(-15, 14, -18);
       c.add(contorno);
+      // holofote que acompanha a posição escolhida
+      this.holofote = new THREE.SpotLight(0x38bdf8, 0, 18, Math.PI / 6, 0.5, 1);
+      c.add(this.holofote);
+      c.add(this.holofote.target);
     }
 
     ambiente() {
@@ -297,20 +320,82 @@
       c.add(piso);
       this.matParede = new THREE.MeshStandardMaterial({ color: 0xd4dde8, roughness: 0.9 });
       const parede = new THREE.Mesh(new THREE.PlaneGeometry(120, 30), this.matParede);
-      parede.position.set(0, 15, -9);
+      parede.position.set(0, 15, Z_PAREDE);
       parede.receiveShadow = true;
       c.add(parede);
-      const pilar = new THREE.MeshStandardMaterial({ color: 0xbec9d8, roughness: 0.8 });
-      const amarelo = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
-      for (const px of [-18, -6, 6, 18]) {
-        const p = new THREE.Mesh(new THREE.BoxGeometry(0.9, 18, 0.9), pilar);
-        p.position.set(px, 9, -8.5);
+      const rodape = new THREE.Mesh(new THREE.BoxGeometry(120, 1.4, 0.12), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.5 }));
+      rodape.position.set(0, 0.7, Z_PAREDE + 0.05);
+      c.add(rodape);
+
+      // pilares com proteção amarela; os do meio têm extintor
+      const pilar = new THREE.MeshStandardMaterial({ color: 0xc2cddb, roughness: 0.8 });
+      const amarelo = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45 });
+      const vermelho = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3, metalness: 0.3 });
+      [-17, -5.7, 5.7, 17].forEach((px, i) => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.95, 20, 0.95), pilar);
+        p.position.set(px, 10, Z_PAREDE + 0.6);
         p.castShadow = true;
         c.add(p);
-        const g = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.2, 0.96), amarelo);
-        g.position.set(px, 0.6, -8.5);
+        const g = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.25, 1.02), amarelo);
+        g.position.set(px, 0.62, Z_PAREDE + 0.6);
         c.add(g);
+        if (i === 1 || i === 2) {
+          const ext = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.62, 16), vermelho);
+          ext.position.set(px, 1.85, Z_PAREDE + 1.16);
+          c.add(ext);
+          const placa = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.03), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
+          placa.position.set(px, 2.55, Z_PAREDE + 1.1);
+          c.add(placa);
+        }
+      });
+
+      // duto de climatização no teto
+      const duto = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 60, 20), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.78, roughness: 0.25 }));
+      duto.rotation.z = Math.PI / 2;
+      duto.position.set(0, 15, Z_PAREDE / 2);
+      c.add(duto);
+
+      // mezanino com guarda-corpo e sala de controle envidraçada
+      const mz = new THREE.Group();
+      const zm = Z_PAREDE + 2.6;
+      const piso2 = new THREE.Mesh(new THREE.BoxGeometry(16, 0.35, 4.5), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 }));
+      piso2.position.set(0, 6.2, zm);
+      mz.add(piso2);
+      const trilho = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.3 });
+      for (const [y, e] of [[7.35, 0.08], [6.85, 0.06]]) {
+        const t = new THREE.Mesh(new THREE.BoxGeometry(16, e, e), trilho);
+        t.position.set(0, y, zm + 2.2);
+        mz.add(t);
       }
+      for (let rx = -7.8; rx <= 7.8; rx += 1.95) {
+        const po = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.15, 0.07), trilho);
+        po.position.set(rx, 6.8, zm + 2.2);
+        mz.add(po);
+      }
+      const vidro = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.8, 3.2), new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.1 }));
+      vidro.position.set(0, 7.75, zm - 0.3);
+      mz.add(vidro);
+      const tela = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.9), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      tela.position.set(0, 7.6, zm + 1.2);
+      mz.add(tela);
+      c.add(mz);
+
+      // poeira no ar, nos feixes de luz
+      const n = 260;
+      const pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 34;
+        pos[i * 3 + 1] = 1 + Math.random() * 11;
+        pos[i * 3 + 2] = Z_PAREDE / 2 + (Math.random() - 0.5) * 26;
+      }
+      const gp = new THREE.BufferGeometry();
+      gp.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      this.poeira = new THREE.Points(gp, new THREE.PointsMaterial({ color: 0xffffff, size: 0.06, transparent: true, opacity: 0.45 }));
+      c.add(this.poeira);
+
+      // rota de separação (linha verde no piso até a estante)
+      this.grupoRota = new THREE.Group();
+      c.add(this.grupoRota);
       this.aplicarTema();
     }
 
@@ -356,7 +441,8 @@
       const grupo = (this.estrutura = new THREE.Group());
       this.cena.add(grupo);
       this.placas = [];
-      const poste = this.mat('poste', () => new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.68, roughness: 0.32 }));
+      const poste = this.mat('poste', () => new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.58, roughness: 0.34 }));
+      const laranja = this.mat('laranja', () => new THREE.MeshStandardMaterial({ color: 0xea580c, metalness: 0.35, roughness: 0.42 }));
       const travessa = this.mat('travessa', () => new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.55, roughness: 0.42 }));
       const viga = this.mat('viga', () => new THREE.MeshStandardMaterial({ color: 0x8b97a8, metalness: 0.5, roughness: 0.4 }));
       const deck = this.mat('deck', () => new THREE.MeshStandardMaterial({ color: 0xaab4c2, metalness: 0.45, roughness: 0.5 }));
@@ -419,13 +505,53 @@
           cabo.position.set(cx, altura + 4.5, RACK_D / 2 - 0.1);
           g.add(cabo);
         }
-        // faixa amarela no piso, dos dois lados do corredor
-        const faixa = this.mat('faixa', () => new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.6 }));
-        for (const fx of [-RACK_W / 2 - 0.5, RACK_W / 2 + 0.5]) {
-          const f = new THREE.Mesh(this.geo('faixa', () => new THREE.PlaneGeometry(0.12, 8)), faixa);
+        // módulos de fundo: mesma estante, vigas laranja, só para profundidade
+        for (let m = 1; m <= MODULOS_FUNDO; m++) {
+          const zm = -m * PASSO_MODULO;
+          for (const sx of [-RACK_W / 2, RACK_W / 2]) {
+            for (const sz of [zm - RACK_D / 2, zm + RACK_D / 2]) {
+              const p = new THREE.Mesh(this.geo('poste' + altura, () => new THREE.BoxGeometry(0.12, altura, 0.12)), poste);
+              p.position.set(sx, altura / 2, sz);
+              p.castShadow = true;
+              g.add(p);
+            }
+          }
+          for (let n = 0; n <= niveis; n++) {
+            const y = this.yNivel(n);
+            const d = new THREE.Mesh(this.geo('deck', () => new THREE.BoxGeometry(RACK_W - 0.1, 0.05, RACK_D - 0.04)), deck);
+            d.position.set(0, y, zm);
+            d.receiveShadow = true;
+            g.add(d);
+            const v = new THREE.Mesh(this.geo('viga', () => new THREE.BoxGeometry(RACK_W, 0.12, 0.07)), laranja);
+            v.position.set(0, y - 0.02, zm + RACK_D / 2);
+            g.add(v);
+          }
+        }
+        // faixa amarela no piso, dos dois lados do corredor, por toda a profundidade
+        const faixa = this.mat('faixa', () => new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.7 }));
+        const comp = RACK_D / 2 + 6 - Z_PAREDE;
+        for (const fx of [-RACK_W / 2 - 0.55, RACK_W / 2 + 0.55]) {
+          const f = new THREE.Mesh(this.geo('faixa' + comp, () => new THREE.PlaneGeometry(0.14, comp)), faixa);
           f.rotation.x = -Math.PI / 2;
-          f.position.set(fx, 0.012, 2);
+          f.position.set(fx, 0.012, (RACK_D / 2 + 6 + Z_PAREDE) / 2);
           g.add(f);
+        }
+        // luminárias com feixe de luz sobre o corredor
+        const caixa = this.mat('luminaria', () => new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5 }));
+        const brilho = this.mat('brilho', () => new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        const cone = this.mat('cone', () => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.035, depthWrite: false, side: THREE.DoubleSide }));
+        for (let zl = 2; zl > Z_PAREDE + 3; zl -= 6) {
+          const lg = new THREE.Group();
+          lg.add(new THREE.Mesh(this.geo('lumC', () => new THREE.BoxGeometry(0.5, 0.15, 2.5)), caixa));
+          const dif = new THREE.Mesh(this.geo('lumD', () => new THREE.PlaneGeometry(0.42, 2.4)), brilho);
+          dif.rotation.x = Math.PI / 2;
+          dif.position.y = -0.08;
+          lg.add(dif);
+          const feixe = new THREE.Mesh(this.geo('feixe', () => new THREE.ConeGeometry(2.6, 8.5, 16, 1, true)), cone);
+          feixe.position.y = -4.3;
+          lg.add(feixe);
+          lg.position.set(0, 12.6, zl);
+          g.add(lg);
         }
         grupo.add(g);
         this.placas.push({ mat: matPlaca, cor });
@@ -443,6 +569,8 @@
         this.escuro = !!dados.escuro;
         this.aplicarTema();
       }
+      this.raiox = !!dados.raiox;
+      this.rota = dados.rota !== false;
       if (mudouEstrutura) this.montar(dados);
       else this.preencher(dados);
     }
@@ -473,6 +601,7 @@
         pl.mat.needsUpdate = true;
       });
       this.marcar();
+      this.guiar();
     }
 
     posicao(p) {
@@ -504,6 +633,21 @@
           luz.position.set(0, 0.05, RACK_D / 2 + 0.05);
           g.add(luz);
         }
+        // fundo da estante sempre abastecido (profundidade); não entra na leitura
+        for (let m = 1; m <= MODULOS_FUNDO; m++) {
+          const fundo = new THREE.Group();
+          fundo.position.z = -m * PASSO_MODULO;
+          this.volumes(fundo, Object.assign({}, p, { volumes: 5, sigla: p.sigla + m }));
+          g.add(fundo);
+        }
+        if (this.raiox) {
+          const calor = new THREE.Mesh(
+            this.geo('calor', () => new THREE.BoxGeometry(RACK_W - 0.28, NIVEL_H - 0.22, RACK_D - 0.28)),
+            this.mat('calor' + p.status, () => new THREE.MeshBasicMaterial({ color: COR[p.status], transparent: true, opacity: p.status === 'ok' ? 0.16 : 0.38, depthWrite: false })),
+          );
+          calor.position.y = NIVEL_H / 2;
+          g.add(calor);
+        }
         if (p.volumes > 0) this.volumes(g, p);
         else {
           const zona = new THREE.Mesh(this.geo('zona', () => new THREE.PlaneGeometry(RACK_W - 0.5, RACK_D - 0.4)), this.mat('zona', () => new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.2 })));
@@ -520,8 +664,64 @@
           this.selos.push({ s, base: s.position.y, fase: p.n * 1.1 + p.c });
         }
       }
+      if (this.raiox) this.transparente(g);
       this.cena.add(g);
       this.posicoes[chave] = g;
+    }
+
+    // raio-x: os volumes ficam translúcidos para ver o bloco de cor da situação
+    transparente(obj) {
+      obj.traverse((o) => {
+        if (!o.isMesh || !o.material || o.material.visible === false || o.userData.chave) return;
+        if (o.material.userData && o.material.userData.raiox) return;
+        if (o.geometry === this.cache['g:calor'] || o.geometry === this.cache['g:etq']) return;
+        const k = 'm:rx:' + o.material.uuid;
+        if (!this.cache[k]) {
+          const m = o.material.clone();
+          m.transparent = true;
+          m.opacity = 0.28;
+          m.depthWrite = false;
+          m.userData = { raiox: true };
+          this.cache[k] = m;
+        }
+        o.material = this.cache[k];
+        o.castShadow = false;
+      });
+    }
+
+    // holofote e a linha verde no piso até a posição escolhida
+    guiar() {
+      while (this.grupoRota.children.length) {
+        const o = this.grupoRota.children[0];
+        this.grupoRota.remove(o);
+        if (o.geometry) o.geometry.dispose();
+      }
+      this.anel = null;
+      const ch = this.selecionada;
+      if (!ch || !this.posicoes[ch]) {
+        this.holofote.intensity = 0;
+        return;
+      }
+      const [c, n] = ch.split(':').map(Number);
+      const x = this.xCorredor(c);
+      const y = this.yNivel(n);
+      this.holofote.intensity = 1.4;
+      this.holofote.position.set(x, y + 4.5, RACK_D / 2 + 5.5);
+      this.holofote.target.position.set(x, y + 0.6, 0);
+      if (!this.rota) return;
+      const verde = this.mat('rota', () => new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.78 }));
+      const frente = RACK_D / 2 + 0.7;
+      const a = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(x) + 0.2, 0.18), verde);
+      a.rotation.x = -Math.PI / 2;
+      a.position.set(x / 2, 0.025, Z_AVENIDA);
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(0.18, Z_AVENIDA - frente), verde);
+      b.rotation.x = -Math.PI / 2;
+      b.position.set(x, 0.025, (Z_AVENIDA + frente) / 2);
+      const anel = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.52, 24), this.mat('anel', () => new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true })));
+      anel.rotation.x = -Math.PI / 2;
+      anel.position.set(x, 0.03, frente);
+      this.anel = anel;
+      this.grupoRota.add(a, b, anel);
     }
 
     // Os volumes seguem um padrão visual (não a quantidade):
@@ -560,20 +760,21 @@
     focar(alvo, imediato) {
       let pos, olhar;
       const n = this.dados.corredores.length;
+      const lado = (x) => (x < 0 ? 1 : -1);
       if (alvo === 'geral') {
         const larg = n * (RACK_W + CORREDOR);
-        pos = new THREE.Vector3(0, 7.5, Math.max(14, larg * 0.95));
-        olhar = new THREE.Vector3(0, 3.2, 0);
+        pos = new THREE.Vector3(0, 7.6, Math.max(18, larg * 1.05 + 2));
+        olhar = new THREE.Vector3(0, 3.8, -1.5);
       } else if (alvo.startsWith('corredor:')) {
         const x = this.xCorredor(+alvo.split(':')[1]);
-        pos = new THREE.Vector3(x + 2.6, 4.2, 9.5);
-        olhar = new THREE.Vector3(x, 3.2, 0);
+        pos = new THREE.Vector3(x + 3.4 * lado(x), 4.4, 10.2);
+        olhar = new THREE.Vector3(x, 3.6, -1.5);
       } else if (alvo.startsWith('posicao:')) {
         const [c, nv] = alvo.split(':')[1].split('_').map(Number);
         const x = this.xCorredor(c);
         const y = this.yNivel(nv) + NIVEL_H / 2;
-        pos = new THREE.Vector3(x + 1.5, y + 1.0, RACK_D / 2 + 3.6);
-        olhar = new THREE.Vector3(x, y, RACK_D / 2 - 0.4);
+        pos = new THREE.Vector3(x + 2.4 * lado(x), y + 0.9, RACK_D / 2 + 5.2);
+        olhar = new THREE.Vector3(x, y, 0);
       } else return;
       if (imediato) {
         this.camera.position.copy(pos);
@@ -589,6 +790,7 @@
     selecionar(chave) {
       this.selecionada = chave;
       this.marcar();
+      this.guiar();
     }
 
     marcar() {
@@ -652,7 +854,30 @@
           }
         });
       };
+      // andar com WASD ou setas, só com o mouse em cima da cena
+      this.aoTecla = (e) => {
+        if (!this.mouseDentro) return;
+        const passo = 0.75;
+        const k = e.key.toLowerCase();
+        let dx = 0;
+        let dz = 0;
+        if (k === 'w' || k === 'arrowup') dz = -passo;
+        else if (k === 's' || k === 'arrowdown') dz = passo;
+        else if (k === 'a' || k === 'arrowleft') dx = -passo;
+        else if (k === 'd' || k === 'arrowright') dx = passo;
+        else return;
+        e.preventDefault();
+        this.destinoPos = null;
+        this.camera.position.x += dx;
+        this.camera.position.z += dz;
+        this.controles.target.x += dx;
+        this.controles.target.z += dz;
+      };
+      window.addEventListener('keydown', this.aoTecla);
+      this.aoEntrar = () => (this.mouseDentro = true);
+      el.addEventListener('pointerenter', this.aoEntrar);
       this.aoSair = () => {
+        this.mouseDentro = false;
         if (this.sobre) {
           this.sobre = null;
           this.marcar();
@@ -677,6 +902,11 @@
     animar() {
       const t = this.relogio.getElapsedTime();
       for (const b of this.selos) b.s.position.y = b.base + Math.sin(t * 3.2 + b.fase) * 0.05;
+      if (this.poeira) this.poeira.position.y = Math.sin(t * 0.4) * 0.25;
+      if (this.anel) {
+        const s = 1 + Math.sin(t * 4) * 0.12;
+        this.anel.scale.set(s, s, s);
+      }
       if (this.destinoPos) {
         this.camera.position.lerp(this.destinoPos, 0.07);
         this.controles.target.lerp(this.destinoOlhar, 0.07);
@@ -695,6 +925,8 @@
       el.removeEventListener('pointerup', this.aoSoltar);
       el.removeEventListener('pointermove', this.aoMover);
       el.removeEventListener('pointerleave', this.aoSair);
+      el.removeEventListener('pointerenter', this.aoEntrar);
+      window.removeEventListener('keydown', this.aoTecla);
       this.controles.dispose();
       this.cena.traverse((o) => {
         if (o.geometry) o.geometry.dispose();

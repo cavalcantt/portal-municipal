@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -5,14 +6,18 @@ import 'package:flutter/material.dart';
 import '../plataforma/cena3d.dart';
 import '../tema/tokens.dart';
 import 'estantes_3d.dart';
+import 'galpao_3d_partes.dart';
 import 'mapa_calor.dart';
 
+export 'galpao_3d_partes.dart' show LegendaVolumes;
+
 /// Galpão em 3D de verdade (Three.js): gira, aproxima e anda pelos
-/// corredores. Os botões levam a câmera para um corredor ou para o que
-/// precisa de atenção. Clique numa posição para ver o cartão dela.
+/// corredores. Os botões levam a câmera a um corredor ou ao que precisa de
+/// atenção; a busca acha o item; o raio-x mostra a situação de cada posição;
+/// o tour passa por tudo sozinho. Clique numa posição para operar nela.
 /// Sem WebGL (e nos testes) mostra as [Estantes3D] desenhadas.
 class Galpao3D extends StatefulWidget {
-  const Galpao3D({super.key, required this.corredores, required this.niveis, required this.celula, this.temas = const [], this.aoMover, this.altura = 620});
+  const Galpao3D({super.key, required this.corredores, required this.niveis, required this.celula, this.temas = const [], this.aoMover, this.altura = 620, this.telaCheia = false, this.aoTelaCheia});
 
   final List<String> corredores;
   final int niveis;
@@ -22,6 +27,10 @@ class Galpao3D extends StatefulWidget {
   /// Só na versão desenhada (arrastar e soltar).
   final void Function(String chave, int corredor, int nivel)? aoMover;
   final double altura;
+
+  /// Já está em tela cheia (o botão vira "sair").
+  final bool telaCheia;
+  final VoidCallback? aoTelaCheia;
 
   @override
   State<Galpao3D> createState() => _Galpao3DState();
@@ -35,10 +44,16 @@ class _Galpao3DState extends State<Galpao3D> {
   String? _sobre;
   String _foco = 'geral';
   bool _escuro = false;
+  bool _raiox = false;
+  bool _rota = true;
   int _atencao = -1;
+  Timer? _tour;
+  int _passo = 0;
+  ({String titulo, String texto})? _faixaTour;
 
   @override
   void dispose() {
+    _tour?.cancel();
     _cena?.destruir();
     super.dispose();
   }
@@ -55,6 +70,14 @@ class _Galpao3DState extends State<Galpao3D> {
     return widget.celula(c, n);
   }
 
+  Iterable<(String, CelulaMapa)> get _todas sync* {
+    for (var c = 0; c < widget.corredores.length; c++) {
+      for (var n = 0; n < widget.niveis; n++) {
+        yield ('$c:$n', widget.celula(c, n));
+      }
+    }
+  }
+
   static String _status(CelulaMapa d) => d.vazia
       ? 'livre'
       : d.cor == Cores.perigo
@@ -63,50 +86,44 @@ class _Galpao3DState extends State<Galpao3D> {
       ? 'alerta'
       : 'ok';
 
-  String _dados() {
-    final posicoes = <Map<String, Object?>>[];
-    for (var c = 0; c < widget.corredores.length; c++) {
-      for (var n = 0; n < widget.niveis; n++) {
-        final d = widget.celula(c, n);
-        final st = _status(d);
-        posicoes.add({
-          'c': c,
-          'n': n,
-          'sigla': d.sigla ?? '',
-          'nome': d.titulo ?? '',
-          'forma': d.forma.name,
-          'volumes': d.vazia ? 0 : d.volumes,
-          'status': st,
-          'selo': d.selo == null
-              ? null
-              : d.selo == Icons.schedule_rounded
-              ? 'validade'
-              : st == 'alerta'
-              ? 'baixo'
-              : 'falta',
-        });
-      }
-    }
-    return jsonEncode({
-      'niveis': widget.niveis,
-      'escuro': _escuro,
-      'corredores': [
-        for (var i = 0; i < widget.corredores.length; i++) {'letra': _sigla(widget.corredores[i]), 'tema': i < widget.temas.length ? widget.temas[i]?.texto ?? '' : ''},
-      ],
-      'posicoes': posicoes,
-    });
+  Map<String, Object?> _posicao(String chave, CelulaMapa d) {
+    final (c, n) = _cn(chave);
+    final st = _status(d);
+    return {
+      'c': c,
+      'n': n,
+      'sigla': d.sigla ?? '',
+      'nome': d.titulo ?? '',
+      'forma': d.forma.name,
+      'volumes': d.vazia ? 0 : d.volumes,
+      'status': st,
+      'selo': d.selo == null
+          ? null
+          : d.selo == Icons.schedule_rounded
+          ? 'validade'
+          : st == 'alerta'
+          ? 'baixo'
+          : 'falta',
+    };
   }
 
+  String _dados() => jsonEncode({
+    'niveis': widget.niveis,
+    'escuro': _escuro,
+    'raiox': _raiox,
+    'rota': _rota,
+    'corredores': [
+      for (var i = 0; i < widget.corredores.length; i++) {'letra': _sigla(widget.corredores[i]), 'tema': i < widget.temas.length ? widget.temas[i]?.texto ?? '' : ''},
+    ],
+    'posicoes': [for (final (chave, d) in _todas) _posicao(chave, d)],
+  });
+
   /// O que precisa de atenção, do mais vazio para o menos.
-  List<String> _fila() {
-    final lista = <(int, String)>[];
-    for (var c = 0; c < widget.corredores.length; c++) {
-      for (var n = 0; n < widget.niveis; n++) {
-        final d = widget.celula(c, n);
-        if (!d.vazia && d.volumes <= 2) lista.add((d.volumes, '$c:$n'));
-      }
-    }
-    lista.sort((a, b) => a.$1.compareTo(b.$1));
+  List<String> _fila({int? corredor}) {
+    final lista = [
+      for (final (chave, d) in _todas)
+        if (!d.vazia && d.volumes <= 2 && (corredor == null || _cn(chave).$1 == corredor)) (d.volumes, chave),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
     return [for (final e in lista) e.$2];
   }
 
@@ -114,6 +131,7 @@ class _Galpao3DState extends State<Galpao3D> {
     if (!mounted) return;
     switch (tipo) {
       case 'clique':
+        _pararTour();
         final d = _cel(chave);
         if (d.vazia) {
           d.aoTocar?.call();
@@ -139,12 +157,65 @@ class _Galpao3DState extends State<Galpao3D> {
   }
 
   void _focar(String alvo) {
+    _pararTour();
     setState(() {
       _foco = alvo;
       _selecionada = null;
     });
     _cena?.selecionar(null);
     _cena?.focar(alvo);
+  }
+
+  // ----- tour: visão geral e depois cada corredor, mostrando o pior item -----
+  void _alternarTour() {
+    if (_tour != null) return _pararTour();
+    _passo = 0;
+    _passoTour();
+    _tour = Timer.periodic(const Duration(milliseconds: 4500), (_) {
+      _passo = (_passo + 1) % (widget.corredores.length + 1);
+      _passoTour();
+    });
+  }
+
+  void _passoTour() {
+    if (!mounted) return;
+    if (_passo == 0) {
+      final ocupadas = _todas.where((e) => !e.$2.vazia).length;
+      setState(() {
+        _foco = 'geral';
+        _selecionada = null;
+        _faixaTour = (titulo: 'Visão geral do galpão', texto: '${widget.corredores.length} corredores · $ocupadas posições ocupadas · ${_fila().length} pedem atenção');
+      });
+      _cena?.selecionar(null);
+      _cena?.focar('geral');
+      return;
+    }
+    final c = _passo - 1;
+    final ruins = _fila(corredor: c);
+    final tema = c < widget.temas.length ? widget.temas[c]?.texto : null;
+    setState(() {
+      _faixaTour = (
+        titulo: [widget.corredores[c], ?tema].join(' · '),
+        texto: ruins.isEmpty ? 'Tudo em ordem neste corredor.' : '${ruins.length} ${ruins.length == 1 ? 'posição pede' : 'posições pedem'} atenção. Mostrando a mais vazia.',
+      );
+    });
+    if (ruins.isEmpty) {
+      setState(() {
+        _foco = 'corredor:$c';
+        _selecionada = null;
+      });
+      _cena?.selecionar(null);
+      _cena?.focar('corredor:$c');
+    } else {
+      _ir(ruins.first);
+    }
+  }
+
+  void _pararTour() {
+    if (_tour == null) return;
+    _tour!.cancel();
+    _tour = null;
+    if (mounted) setState(() => _faixaTour = null);
   }
 
   void _sincronizar() {
@@ -181,36 +252,45 @@ class _Galpao3DState extends State<Galpao3D> {
   );
 
   Widget _cena3d(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     final fila = _fila();
     final sel = _selecionada == null ? null : _cel(_selecionada!);
     final sobre = _sobre == null ? null : _cel(_sobre!);
+    final todas = _todas.toList();
+    final ocupadas = [
+      for (final e in todas)
+        if (!e.$2.vazia) e,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: Espaco.p,
-          runSpacing: Espaco.p,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ChoiceChip(avatar: const Icon(Icons.zoom_out_map_rounded, size: 16), label: const Text('Visão geral'), selected: _foco == 'geral', onSelected: (_) => _focar('geral')),
-            for (var i = 0; i < widget.corredores.length; i++)
-              ChoiceChip(label: Text('Corredor ${_sigla(widget.corredores[i])}'), selected: _foco == 'corredor:$i', onSelected: (_) => _focar('corredor:$i')),
-            if (fila.isNotEmpty)
-              FilledButton.tonalIcon(
-                onPressed: () {
+        BarraGalpao(
+          corredores: [for (final c in widget.corredores) _sigla(c)],
+          foco: _foco,
+          aoFocar: _focar,
+          atencao: fila.length,
+          posicaoAtencao: _atencao,
+          aoAtencao: fila.isEmpty
+              ? null
+              : () {
+                  _pararTour();
                   _atencao = (_atencao + 1) % fila.length;
                   _ir(fila[_atencao]);
                 },
-                icon: const Icon(Icons.priority_high_rounded, size: 18),
-                label: Text(_atencao < 0 || _atencao >= fila.length ? 'Precisa de atenção (${fila.length})' : 'Precisa de atenção · ${_atencao + 1} de ${fila.length}'),
-              ),
-            IconButton(
-              tooltip: _escuro ? 'Galpão claro' : 'Galpão escuro',
-              onPressed: () => setState(() => _escuro = !_escuro),
-              icon: Icon(_escuro ? Icons.light_mode_outlined : Icons.dark_mode_outlined, size: 20),
-            ),
-          ],
+          opcoesBusca: [for (final (chave, d) in ocupadas) (chave: chave, texto: 'Nº ${d.sigla ?? ''} · ${d.titulo ?? ''}')],
+          aoBuscar: (chave) {
+            _pararTour();
+            _ir(chave);
+          },
+          raiox: _raiox,
+          aoRaiox: () => setState(() => _raiox = !_raiox),
+          rota: _rota,
+          aoRota: () => setState(() => _rota = !_rota),
+          emTour: _tour != null,
+          aoTour: _alternarTour,
+          escuro: _escuro,
+          aoEscuro: () => setState(() => _escuro = !_escuro),
+          telaCheia: widget.telaCheia,
+          aoTelaCheia: widget.telaCheia ? () => Navigator.of(context).maybePop() : widget.aoTelaCheia,
         ),
         const SizedBox(height: Espaco.m),
         SizedBox(
@@ -230,48 +310,38 @@ class _Galpao3DState extends State<Galpao3D> {
                   top: Espaco.m,
                   left: Espaco.m,
                   child: IgnorePointer(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .92), borderRadius: BorderRadius.circular(Raio.m), boxShadow: Sombras.leve),
-                      child: Text(
-                        sobre == null || sobre.vazia
-                            ? (sobre?.vazia ?? false)
-                                  ? 'Posição livre · clique para guardar um item'
-                                  : 'Arraste para girar · botão direito para andar · roda para aproximar'
-                            : sobre.dica.split('\n').first,
-                        style: t.bodySmall?.copyWith(color: Cores.texto, fontWeight: FontWeight.w600),
-                      ),
+                    child: DicaCena(
+                      texto: sobre == null
+                          ? 'Arraste para girar · botão direito ou WASD para andar · roda para aproximar'
+                          : sobre.vazia
+                          ? 'Posição livre · clique para guardar um item'
+                          : sobre.dica.split('\n').first,
                     ),
                   ),
                 ),
+                Positioned(
+                  top: Espaco.m,
+                  right: Espaco.m,
+                  child: IgnorePointer(
+                    child: PainelNumeros(
+                      ocupacao: todas.isEmpty ? 0 : ocupadas.length / todas.length,
+                      saudaveis: ocupadas.where((e) => e.$2.volumes >= 3).length,
+                      ocupadas: ocupadas.length,
+                      alertas: fila.length,
+                    ),
+                  ),
+                ),
+                if (_faixaTour != null)
+                  Positioned(
+                    left: Espaco.g,
+                    bottom: Espaco.g,
+                    child: FaixaTour(titulo: _faixaTour!.titulo, texto: _faixaTour!.texto, passo: _passo + 1, total: widget.corredores.length + 1),
+                  ),
                 if (sel != null)
                   Positioned(
                     right: Espaco.g,
                     bottom: Espaco.g,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        sel.cartao ?? Text(sel.dica),
-                        const SizedBox(height: Espaco.p),
-                        Material(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(Raio.m),
-                          elevation: 2,
-                          child: Padding(
-                            padding: const EdgeInsets.all(6),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                TextButton(onPressed: () => _evento('fundo', ''), child: const Text('Fechar')),
-                                const SizedBox(width: Espaco.p),
-                                FilledButton.icon(onPressed: sel.aoTocar, icon: const Icon(Icons.open_in_new_rounded, size: 18), label: const Text('Abrir posição')),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: CartaoPosicao(celula: sel, aoFechar: () => _evento('fundo', '')),
                   ),
               ],
             ),
@@ -279,60 +349,6 @@ class _Galpao3DState extends State<Galpao3D> {
         ),
         const SizedBox(height: Espaco.m),
         const LegendaVolumes(),
-      ],
-    );
-  }
-}
-
-/// Como ler as prateleiras: a quantidade de volumes é um padrão visual.
-class LegendaVolumes extends StatelessWidget {
-  const LegendaVolumes({super.key});
-
-  static const _itens = [(5, 'Tudo certo', Cores.sucesso), (3, 'Diminuindo', Cores.sucesso), (2, 'Atenção', Cores.alerta), (1, 'Acabando', Cores.perigo), (0, 'Acabou', Cores.perigo)];
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Wrap(
-      spacing: Espaco.g,
-      runSpacing: Espaco.m,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text('Como ler a prateleira:', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
-        for (final (n, rotulo, cor) in _itens)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 72,
-                height: 22,
-                padding: const EdgeInsets.fromLTRB(3, 3, 3, 0),
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: cor, width: 3)),
-                  color: Cores.fundo,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (var k = 0; k < n; k++)
-                      Container(
-                        width: 10,
-                        height: 13,
-                        margin: const EdgeInsets.only(right: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFC99D6A),
-                          borderRadius: BorderRadius.circular(1.5),
-                          border: Border.all(color: const Color(0xFF9E7343), width: .6),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(n == 0 ? 'vazia · $rotulo' : '$n · $rotulo', style: t.bodySmall),
-            ],
-          ),
       ],
     );
   }
