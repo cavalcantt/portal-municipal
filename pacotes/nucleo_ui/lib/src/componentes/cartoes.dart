@@ -85,6 +85,31 @@ class CartaoIndicador extends StatelessWidget {
     final c = cor ?? Theme.of(context).colorScheme.primary;
     final t = Theme.of(context).textTheme;
     final corVar = variacaoPositiva ? Cores.sucesso : Cores.perigo;
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) {
+      // celular: cartão branco e compacto, como o início do app: bolha do
+      // ícone em cima, o rótulo, o número e o detalhe
+      return Superficie(
+        onTap: onTap,
+        padding: const EdgeInsets.all(Espaco.g),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            emblema3d ??
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(color: c.withValues(alpha: .10), shape: BoxShape.circle),
+                  child: Icon(icone, color: c, size: 18),
+                ),
+            const SizedBox(height: Espaco.m),
+            Text(valor, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 21, fontFeatures: const [FontFeature.tabularFigures()])),
+            Text(rotulo, style: t.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: Cores.texto)),
+            if (variacao != null) Text(variacao!, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: corVar)),
+            if (detalhe != null) ...[const SizedBox(height: 2), Text(detalhe!, style: t.bodySmall)],
+          ],
+        ),
+      );
+    }
     final card = ClipRRect(
       borderRadius: BorderRadius.circular(Raio.g),
       child: Superficie(

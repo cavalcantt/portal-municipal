@@ -93,48 +93,63 @@ class _CorpoCartaoItemState extends State<_CorpoCartaoItem> {
     return MouseRegion(
       onEnter: widget.temTap ? (_) => setState(() => _hover = true) : null,
       onExit: widget.temTap ? (_) => setState(() => _hover = false) : null,
-      child: ConstrainedBox(
-        // todos os cartões da lista com a mesma altura mínima
-        constraints: const BoxConstraints(minHeight: Medidas.cartaoLista - 2 * Espaco.g),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          // celular: com alerta e valor à direita o título fica espremido, então
+          // o valor desce para baixo do texto; e no máximo 2 etiquetas
+          final estreito = c.maxWidth < 420;
+          final direitaEmbaixo = estreito && widget.alerta != null && widget.direita != null;
+          final etiquetas = estreito ? widget.etiquetas.take(2).toList() : widget.etiquetas;
+          return ConstrainedBox(
+            // todos os cartões da lista com a mesma altura mínima
+            constraints: const BoxConstraints(minHeight: Medidas.cartaoLista - 2 * Espaco.g),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (widget.inicio != null) ...[widget.inicio!, const SizedBox(width: Espaco.m)],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (widget.inicio != null) ...[widget.inicio!, const SizedBox(width: Espaco.m)],
+                    Expanded(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Text(widget.titulo, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(widget.titulo, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                              ),
+                              if (widget.alerta != null) ...[
+                                const SizedBox(width: Espaco.m),
+                                Flexible(
+                                  child: EtiquetaAlerta(widget.alerta!.texto, cor: widget.alerta!.cor, explicacao: widget.explicacaoAlerta),
+                                ),
+                              ],
+                            ],
                           ),
-                          if (widget.alerta != null) ...[const SizedBox(width: Espaco.m), Flexible(child: EtiquetaAlerta(widget.alerta!.texto, cor: widget.alerta!.cor, explicacao: widget.explicacaoAlerta))],
+                          if (widget.subtitulo != null) ...[const SizedBox(height: 2), Text(widget.subtitulo!, style: t.bodySmall)],
+                          if (etiquetas.isNotEmpty) ...[const SizedBox(height: Espaco.p), Wrap(spacing: 6, runSpacing: 6, children: etiquetas)],
+                          if (direitaEmbaixo) ...[const SizedBox(height: Espaco.p), widget.direita!],
                         ],
                       ),
-                      if (widget.subtitulo != null) ...[const SizedBox(height: 2), Text(widget.subtitulo!, style: t.bodySmall)],
-                      if (widget.etiquetas.isNotEmpty) ...[const SizedBox(height: Espaco.p), Wrap(spacing: 6, runSpacing: 6, children: widget.etiquetas)],
-                    ],
-                  ),
+                    ),
+                    if (widget.direita != null && !direitaEmbaixo) ...[const SizedBox(width: Espaco.m), widget.direita!],
+                    if (widget.temTap && widget.direita == null)
+                      AnimatedSlide(
+                        offset: Offset(_hover ? 0.18 : 0, 0),
+                        duration: const Duration(milliseconds: 160),
+                        curve: Curves.easeOutCubic,
+                        child: Icon(Icons.chevron_right_rounded, color: _hover ? Theme.of(context).colorScheme.primary : Cores.textoFraco),
+                      ),
+                  ],
                 ),
-                if (widget.direita != null) ...[const SizedBox(width: Espaco.m), widget.direita!],
-                if (widget.temTap && widget.direita == null)
-                  AnimatedSlide(
-                    offset: Offset(_hover ? 0.18 : 0, 0),
-                    duration: const Duration(milliseconds: 160),
-                    curve: Curves.easeOutCubic,
-                    child: Icon(Icons.chevron_right_rounded, color: _hover ? Theme.of(context).colorScheme.primary : Cores.textoFraco),
-                  ),
+                if (widget.detalhe != null) ...[const SizedBox(height: Espaco.m), widget.detalhe!],
               ],
             ),
-            if (widget.detalhe != null) ...[const SizedBox(height: Espaco.m), widget.detalhe!],
-          ],
-        ),
+          );
+        },
       ),
     );
   }

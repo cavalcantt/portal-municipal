@@ -125,6 +125,7 @@ class _CotacaoCartao extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final venc = c.vencedores();
     final vencedores = {for (final v in venc.values) v};
+    final celular = MediaQuery.sizeOf(context).width < Quebra.celular;
     return Secao(
       titulo: '${c.codigo} · ${Formato.plural(c.itens.length, 'item', 'itens')}',
       subtitulo: '${Formato.data(c.data)}${c.prazoResposta == null ? '' : ' · responder até ${Formato.data(c.prazoResposta!)}'} · ${c.respondidas} de ${c.propostas.length} responderam',
@@ -146,7 +147,7 @@ class _CotacaoCartao extends ConsumerWidget {
           const SizedBox(height: Espaco.m),
           for (final p in c.propostas) ...[
             const Divider(height: 1),
-            Padding(
+            if (celular) _PropostaCelular(cotacao: c, proposta: p, cad: cad, vencedor: vencedores.contains(p.fornecedor)) else Padding(
               padding: const EdgeInsets.symmetric(vertical: Espaco.p),
               child: Wrap(
                 spacing: Espaco.m,
@@ -201,6 +202,75 @@ class _CotacaoCartao extends ConsumerWidget {
             ),
           ],
           if (c.respondidas > 0) ...[const SizedBox(height: Espaco.m), _Mapa(cotacao: c, cad: cad)],
+        ],
+      ),
+    );
+  }
+}
+
+/// Fornecedor da cotação no celular: o nome com a situação no canto, o que
+/// respondeu embaixo e as ações numa linha alinhada à direita.
+class _PropostaCelular extends ConsumerWidget {
+  const _PropostaCelular({required this.cotacao, required this.proposta, required this.cad, required this.vencedor});
+  final Cotacao cotacao;
+  final Proposta proposta;
+  final Cadastros cad;
+  final bool vencedor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = cotacao, p = proposta;
+    final t = Theme.of(context).textTheme;
+    final situacao = p.respondida ? ('Respondeu', Cores.sucesso) : (p.enviadaEm == null ? ('Não enviada', Cores.textoSuave) : ('Enviada', Cores.info));
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Espaco.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Text(cad.fornecedor(p.fornecedor)?.nomeFantasia ?? p.fornecedor, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700))),
+              const SizedBox(width: Espaco.p),
+              if (c.fechada && vencedor) const Etiqueta('Vencedor', cor: Cores.sucesso) else if (!c.fechada) Etiqueta(situacao.$1, cor: situacao.$2),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            p.respondida
+                ? '${Formato.moeda(p.total(c.itens.where((i) => p.precos.containsKey(i.item)).toList()))} · ${p.prazoDias} dias${p.frete > 0 ? ' · frete ${Formato.moeda(p.frete)}' : ''}'
+                : p.enviadaEm == null
+                ? 'Ainda não enviada'
+                : 'Enviada ${Formato.dataHora(p.enviadaEm!)} · esperando resposta',
+            style: t.bodySmall,
+          ),
+          if (!c.fechada || vencedor) ...[
+            const SizedBox(height: Espaco.p),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: Espaco.p,
+              runSpacing: Espaco.p,
+              children: [
+                if (c.fechada)
+                  FilledButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, pedido: true),
+                    icon: const Icon(Icons.send_rounded, size: 18),
+                    label: const Text('Mandar pedido'),
+                  )
+                else ...[
+                  TextButton(
+                    onPressed: () => abrirResposta(context, ref, cotacao: c, fornecedor: p.fornecedor),
+                    child: Text(p.respondida ? 'Editar resposta' : 'Lançar resposta'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor),
+                    icon: const Icon(Icons.chat_outlined, size: 18),
+                    label: Text(p.enviadaEm == null ? 'WhatsApp' : 'Reenviar'),
+                  ),
+                ],
+              ],
+            ),
+          ],
         ],
       ),
     );

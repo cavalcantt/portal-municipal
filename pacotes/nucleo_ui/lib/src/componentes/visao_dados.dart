@@ -66,19 +66,22 @@ class _VisaoDadosState<T> extends State<VisaoDados<T>> {
   Widget build(BuildContext context) {
     final r = widget.rotuloContagem;
     final contagem = r == null ? Formato.plural(widget.itens.length, 'registro') : (RegExp(r'\d').hasMatch(r) ? r : '${Formato.inteiro(widget.itens.length)} $r');
-    final seletor = SeletorVisao(modo: _modo, aoMudar: (m) => setState(() => _modo = m));
+    // celular: sempre em cartões (a grade é para o computador), sem o seletor
+    final celular = MediaQuery.sizeOf(context).width < Quebra.celular;
+    final modo = celular ? ModoVisaoDados.cartoes : _modo;
+    final Widget seletor = celular ? const SizedBox.shrink() : SeletorVisao(modo: _modo, aoMudar: (m) => setState(() => _modo = m));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.filtros != null) ...[widget.filtros!(seletor), const SizedBox(height: Espaco.m)],
-        BarraAcoesLista(contagem: contagem, dica: widget.dicaTopo, acoes: [...widget.acoes, if (widget.filtros == null) seletor]),
+        BarraAcoesLista(contagem: contagem, dica: widget.dicaTopo, acoes: [...widget.acoes, if (widget.filtros == null && !celular) seletor]),
         const SizedBox(height: Espaco.m),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 240),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
-          child: _modo == ModoVisaoDados.cartoes
+          child: modo == ModoVisaoDados.cartoes
               ? KeyedSubtree(key: const ValueKey('visao_cartoes'), child: widget.construtorCartoes(context, widget.itens))
               : KeyedSubtree(
                   key: const ValueKey('visao_grade'),

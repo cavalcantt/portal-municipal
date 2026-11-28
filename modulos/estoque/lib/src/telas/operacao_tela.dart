@@ -186,18 +186,23 @@ class _OperacaoTelaState extends ConsumerState<OperacaoTela> {
       filhos: [
         AlvoAjuda(
           id: 'outra',
-          child: Wrap(
-            spacing: Espaco.p,
-            runSpacing: Espaco.p,
-            children: [
-              for (final t in TipoOperacao.values)
-                ChoiceChip(
-                  avatar: Icon(t.icone, size: 18),
-                  label: Text(t.curto),
-                  selected: t == tipo,
-                  onSelected: (_) => _novo(tipo: t, item: _item),
-                ),
-            ],
+          // celular: as opções numa linha só, deslizando para o lado
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              children: [
+                for (final (i, t) in TipoOperacao.values.indexed) ...[
+                  if (i > 0) const SizedBox(width: Espaco.p),
+                  ChoiceChip(
+                    avatar: Icon(t.icone, size: 18),
+                    label: Text(t.curto),
+                    selected: t == tipo,
+                    onSelected: (_) => _novo(tipo: t, item: _item),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
         AlvoAjuda(

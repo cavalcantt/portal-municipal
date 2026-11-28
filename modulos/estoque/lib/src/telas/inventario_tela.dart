@@ -41,11 +41,56 @@ class _InventarioTelaState extends ConsumerState<InventarioTela> {
     final aberta = contagens.where((c) => !c.finalizada).firstOrNull;
     final fechadas = contagens.where((c) => c.finalizada).toList();
 
+    final celular = MediaQuery.sizeOf(context).width < Quebra.celular;
     return TelaPadrao(
       titulo: 'Inventário',
       subtitulo: 'Contagem cega por local, diferenças e ajuste automático',
       passos: InventarioTela.passos,
       filhos: [
+        // celular: abrir contagem num cartão, com o local e o botão na largura toda
+        if (celular && aberta == null)
+          AlvoAjuda(
+            id: 'nova',
+            child: Superficie(
+              padding: const EdgeInsets.all(Espaco.g),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Caixa3D(forma: FormaCaixa3D.pilha, tamanho: 56),
+                      const SizedBox(width: Espaco.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Nova contagem', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                            Text('Entram todos os itens com saldo no local.', style: Theme.of(context).textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Espaco.g),
+                  DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    initialValue: _local,
+                    decoration: const InputDecoration(labelText: 'Local'),
+                    items: [for (final l in cad.locais) DropdownMenuItem(value: l.codigo, child: Text(l.nome))],
+                    onChanged: (v) => setState(() => _local = v ?? _local),
+                  ),
+                  const SizedBox(height: Espaco.m),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), shape: const StadiumBorder()),
+                    onPressed: () => ref.read(inventariosProvider.notifier).abrir(_local),
+                    icon: const Icon(Icons.fact_check_outlined, size: 18),
+                    label: const Text('Abrir contagem'),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
         BarraAcoesLista(
           acoes: [
             if (aberta == null)

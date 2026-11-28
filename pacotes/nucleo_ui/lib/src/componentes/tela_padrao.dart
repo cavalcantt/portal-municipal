@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../ajuda/ajuda.dart';
 import '../tema/tokens.dart';
+import 'cartoes.dart';
 import 'movimento.dart';
 
 /// Esqueleto de toda tela de módulo: título, ações, botão "Como funciona" e o
@@ -69,6 +70,32 @@ class _Cabecalho extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) {
+      // celular: título grande, como nos apps, e o "Como funciona" num botão
+      // redondo ao lado (o texto da ajuda é o mesmo)
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(titulo, style: t.headlineSmall?.copyWith(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -.5, height: 1.15)),
+              ),
+              const SizedBox(width: Espaco.p),
+              IconButton(
+                tooltip: 'Como funciona',
+                onPressed: () => mostrarPassoAPasso(context, passos),
+                style: IconButton.styleFrom(backgroundColor: Cores.superficie, foregroundColor: Cores.textoSuave, minimumSize: const Size(44, 44)),
+                icon: const Icon(Icons.help_outline_rounded, size: 20),
+              ),
+            ],
+          ),
+          if (subtitulo != null) ...[const SizedBox(height: Espaco.xs), Text(subtitulo!, style: t.bodyMedium?.copyWith(color: Cores.textoSuave))],
+          if (acoes.isNotEmpty) ...[const SizedBox(height: Espaco.m), Wrap(spacing: Espaco.p, runSpacing: Espaco.p, children: acoes)],
+        ],
+      );
+    }
     final ajuda = OutlinedButton.icon(onPressed: () => mostrarPassoAPasso(context, passos), icon: const Icon(Icons.help_outline_rounded, size: 18), label: const Text('Como funciona'));
     return Wrap(
       spacing: Espaco.m,
@@ -104,6 +131,22 @@ class Grade extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
+      // celular: os números do topo deslizam para o lado numa fileira só, todos
+      // do mesmo tamanho, em vez de um embaixo do outro ocupando a tela
+      if (c.maxWidth < Quebra.celular && filhos.length > 1 && filhos.every((f) => f is CartaoIndicador)) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, f) in filhos.indexed) ...[if (i > 0) const SizedBox(width: Espaco.m), SizedBox(width: 158, child: f)],
+              ],
+            ),
+          ),
+        );
+      }
       final colunas = (c.maxWidth / larguraMinima).floor().clamp(1, maxColunas);
       const gap = Espaco.g;
       final linhas = <Widget>[];

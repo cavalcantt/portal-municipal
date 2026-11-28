@@ -178,14 +178,21 @@ class _PilulasTipo extends StatelessWidget {
   final ValueChanged<TipoMovimento?> aoMudar;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: Espaco.p,
-    runSpacing: Espaco.p,
-    children: [
+  Widget build(BuildContext context) {
+    final pilulas = [
       ChoiceChip(label: Text('Todos  $total'), selected: atual == null, onSelected: (_) => aoMudar(null)),
       for (final t in TipoMovimento.values)
         if ((contagem[t] ?? 0) > 0 || atual == t)
           ChoiceChip(avatar: Icon(t.icone, size: 16), label: Text('${t.rotulo}  ${contagem[t] ?? 0}'), selected: atual == t, onSelected: (_) => aoMudar(atual == t ? null : t)),
-    ],
-  );
+    ];
+    // celular: numa linha só, deslizando para o lado
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: Row(children: [for (final (i, p) in pilulas.indexed) ...[if (i > 0) const SizedBox(width: Espaco.p), p]]),
+      );
+    }
+    return Wrap(spacing: Espaco.p, runSpacing: Espaco.p, children: pilulas);
+  }
 }

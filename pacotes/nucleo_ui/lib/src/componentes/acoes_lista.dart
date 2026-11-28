@@ -58,6 +58,26 @@ class BarraAcoesLista extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cor = Theme.of(context).colorScheme.primary;
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) {
+      // celular: a contagem em texto à esquerda e os botões numa fileira que
+      // desliza, alinhada à direita (nada de botões soltos em várias linhas)
+      return Row(
+        children: [
+          if (contagem != null) Text(contagem!, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(width: Espaco.m),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                reverse: true,
+                child: Row(children: [for (final (i, a) in acoes.indexed) ...[if (i > 0) const SizedBox(width: Espaco.p), a]]),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return Wrap(
       spacing: Espaco.m,
       runSpacing: Espaco.p,
