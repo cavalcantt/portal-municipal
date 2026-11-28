@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Passo a passo: do cadastro do material à saída, e a cotação</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Inter, Arial, sans-serif; color: #1e293b; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4px; color: #0f172a; letter-spacing: -.3px; }
+  h2 { font-size: 14pt; margin: 22px 0 8px; color: #0f172a; padding-bottom: 4px; border-bottom: 2px solid #e2e8f0; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; color: #1e3a8a; break-after: avoid; }
+  p { margin: 4px 0 8px; }
+  .capa { background: #0f172a; color: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 14px; }
+  .capa h1 { color: #fff; }
+  .capa p { color: #cbd5e1; margin: 2px 0; }
+  .capa .link { color: #93c5fd; font-weight: 600; }
+  .onde { display: inline-block; background: #eef2ff; color: #1e3a8a; border-radius: 6px; padding: 1px 8px; font-weight: 600; font-size: 9.5pt; white-space: nowrap; }
+  .botao { display: inline-block; background: #1e293b; color: #fff; border-radius: 6px; padding: 0 7px; font-size: 9pt; font-weight: 600; }
+  ol.passos { counter-reset: p; list-style: none; padding: 0; margin: 6px 0 10px; }
+  ol.passos > li { counter-increment: p; position: relative; padding: 0 0 6px 34px; break-inside: avoid; }
+  ol.passos > li::before { content: counter(p); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: #1e3a8a; color: #fff; font-weight: 700; font-size: 9.5pt; text-align: center; line-height: 22px; }
+  ul { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin: 2px 0; }
+  .dica { background: #f1f5f9; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 9.8pt; break-inside: avoid; }
+  .dica b { color: #0f172a; }
+  .atencao { background: #fff7ed; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 9.8pt; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.6pt; break-inside: avoid; }
+  th { text-align: left; background: #f1f5f9; padding: 6px 8px; font-weight: 700; }
+  td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  .fluxo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; }
+  .fluxo span { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 4px 9px; font-weight: 600; font-size: 9.3pt; }
+  .fluxo i { color: #94a3b8; font-style: normal; font-weight: 700; }
+  .quebra { break-before: page; }
+  .rodape { margin-top: 18px; color: #64748b; font-size: 8.8pt; }
+</style>
+</head>
+<body>
+
+<div class="capa">
+  <h1>Passo a passo do estoque</h1>
+  <p>Do cadastro do material até a saída, e a cotação com os fornecedores.</p>
+  <p>Portal de Empresas · Cardassi · acesso em <span class="link">portal-empresas.web.app</span></p>
+</div>
+
+<h2>Antes de começar</h2>
+<p>Entre pelo endereço acima e escolha <b>Guilherme Cardassi</b> (usuário padrão). O menu fica à esquerda, dividido por módulo: <b>Estoque e Almoxarifado</b>, <b>Placas NFC e QR</b>, <b>Cotações</b> e <b>Equipe e acessos</b>. Em toda tela há um botão <span class="botao">?</span> que mostra a ajuda passo a passo daquela tela.</p>
+<div class="fluxo">
+  <span>Cadastros (uma vez)</span><i>→</i><span>Cadastrar o material</span><i>→</i><span>Guardar na prateleira</span><i>→</i><span>Entrada</span><i>→</i><span>Saída e baixa</span><i>→</i><span>Contagem e validade</span><i>→</i><span>Aviso de reposição</span><i>→</i><span>Cotação</span><i>→</i><span>Pedido e nova entrada</span>
+</div>
+
+<h2>1. Cadastros da base (feitos uma vez)</h2>
+<p>Eles definem como o resto funciona. Já vêm preenchidos na demonstração; ajuste ao jeito da empresa.</p>
+<table>
+  <tr><th style="width:30%">Onde</th><th>Para quê</th></tr>
+  <tr><td><span class="onde">Estoque › Categorias de itens</span></td><td>Grupos de materiais (Urnas, Flores, Preparo…). Cada um tem ícone e a <b>forma no mapa 3D</b> (urna, vaso, frasco, caixa…).</td></tr>
+  <tr><td><span class="onde">Estoque › Unidades de medida</span></td><td>un, cx, L, kg, pct, e se aceita quantidade quebrada (1,5 L).</td></tr>
+  <tr><td><span class="onde">Estoque › Locais e prateleiras</span></td><td>Cada local (almoxarifado, depósito, sala, veículo). Quem tem <b>corredores e níveis</b> vira aba no Mapa do estoque.</td></tr>
+  <tr><td><span class="onde">Estoque › Setores e centros de custo</span></td><td>Quem recebe o material na saída (Preparo, Cerimonial, Frota…).</td></tr>
+  <tr><td><span class="onde">Estoque › Configurações do estoque</span></td><td>Nomes usados nas telas, local padrão, prazos de validade, motivos de saída e ajuste, contagem cega e as <b>regras da prateleira</b> (5, 3, 2, 1, vazia).</td></tr>
+  <tr><td><span class="onde">Cotações › Fornecedores</span></td><td>Fornecedores com telefone, para a cotação ir pelo WhatsApp.</td></tr>
+  <tr><td><span class="onde">Equipe e acessos › Profissionais</span></td><td>Quem usa o sistema, cargo, setor e o que cada um vê.</td></tr>
+</table>
+
+<h2>2. Cadastrar o material</h2>
+<p><span class="onde">Estoque › Materiais e saldos</span> → botão <span class="botao">Novo material</span>.</p>
+<ol class="passos">
+  <li><b>O que é:</b> descrição, categoria e unidade. O <b>código sai sozinho</b> (1, 2, 3…). Se já existir um item com nome parecido, o sistema avisa antes de criar outro igual.</li>
+  <li><b>Como é controlado:</b> <i>só quantidade</i> (copos, papel), <i>lote e validade</i> (fluidos, flores, alimentos) ou <i>número de série</i> (urnas, equipamentos: cada unidade tem o seu número).</li>
+  <li><b>Mínimo, máximo e compra:</b> o mínimo dispara o aviso para Compras; o máximo limita a sugestão de compra e é a base das regras da prateleira. Informe também o fornecedor e o custo de referência.</li>
+  <li><b>Onde fica:</b> o local onde o material é guardado.</li>
+  <li><b>Saldo inicial</b> (opcional): o que já existe hoje, para não começar do zero.</li>
+</ol>
+<div class="dica"><b>Pelo celular:</b> <span class="onde">Estoque › Ler com a câmera</span> lê o <b>código de barras</b> (o sistema busca o produto) ou fotografa o <b>rótulo</b> (a leitura preenche descrição, categoria e unidade). Você só confere e salva. Essa tela aparece só no celular.</div>
+
+<h2>3. Guardar na prateleira (endereço)</h2>
+<p><span class="onde">Estoque › Mapa do estoque</span> → escolha o local na aba de cima.</p>
+<ol class="passos">
+  <li>Clique numa <b>posição livre</b> da estante (no 3D, aparece o contorno ao passar o mouse).</li>
+  <li>Escolha o material. Ele passa a "morar" naquela posição (ex.: <b>B-3</b> = corredor B, nível 3).</li>
+  <li>Precisa de mais espaço? <span class="botao">Nova estante</span> cria o próximo corredor; <span class="botao">Editar prateleiras</span> muda níveis; <span class="botao">Novo local</span> cria outra aba.</li>
+</ol>
+<div class="dica"><b>Como ler a prateleira:</b> 5 volumes = tudo certo · 3 = diminuindo · 2 = atenção · 1 = acabando · vazia = acabou. As faixas de cada item ficam em <span class="botao">Regras da prateleira</span> e aparecem no cartão da posição.</div>
+
+<h2>4. Placas NFC e QR (opcional, para operar pelo celular)</h2>
+<p><span class="onde">Placas NFC e QR</span> → <span class="botao">Placas para um local</span>.</p>
+<ol class="passos">
+  <li>Escolha o local (e a prateleira, se quiser). Entrada e saída já vêm marcadas: saem <b>duas placas</b>.</li>
+  <li>Imprima o QR de cada placa e, no Chrome do Android, use <b>Gravar tag</b> para a placa NFC.</li>
+  <li>Na prateleira, o funcionário aproxima o celular: abre direto a entrada ou a saída daquele local.</li>
+</ol>
+
+<h2>5. Entrada do material</h2>
+<p>Três caminhos, todos com o mesmo resultado:</p>
+<table>
+  <tr><th style="width:36%">Onde</th><th>Como</th></tr>
+  <tr><td><span class="onde">Estoque › Movimentações</span> → <span class="botao">Entrada</span></td><td>Item (código ou descrição), quantidade, <b>custo unitário</b>, <b>nota fiscal</b>, local e, se o item tiver, lote e validade.</td></tr>
+  <tr><td><span class="onde">Mapa do estoque</span> → clique na posição → <span class="botao">Entrada</span></td><td>O item já vem escolhido.</td></tr>
+  <tr><td>Placa de <b>entrada</b> no celular</td><td>Aproxima, escolhe o item (o da prateleira vem primeiro), quantidade e confirma. Dá para desfazer em 30 segundos.</td></tr>
+</table>
+<p>A entrada recalcula o <b>custo médio</b> e o saldo do local na hora. O mapa atualiza as caixas sozinho.</p>
+
+<h2>6. Saída e baixa</h2>
+<table>
+  <tr><th style="width:36%">Onde</th><th>Quando usar</th></tr>
+  <tr><td><span class="onde">Estoque › Movimentações</span> → <span class="botao">Saída</span></td><td>Saída avulsa: item, quantidade, <b>setor que recebe</b> e <b>motivo</b>.</td></tr>
+  <tr><td><span class="onde">Mapa do estoque</span> → posição → <span class="botao">Baixa</span></td><td>Mesma saída, já com o item da prateleira.</td></tr>
+  <tr><td>Placa de <b>saída</b> no celular</td><td>Tira e, se ligado em Configurações, pergunta quantos ficaram (conferência sem parar o estoque).</td></tr>
+  <tr><td><span class="onde">Estoque › Baixa por serviço</span> → atendimento → <span class="botao">Baixar kit</span></td><td>Tira de uma vez <b>todo o kit do plano</b> do atendimento e grava o custo do material daquele serviço.</td></tr>
+</table>
+<div class="dica"><b>Ordem de saída:</b> o sistema tira sempre primeiro o lote que <b>vence antes</b>. Nada se apaga: toda correção é um novo movimento, com quem, quando e por quê.</div>
+
+<h2>7. Controle do dia a dia</h2>
+<ul>
+  <li><b>Contagem de uma posição:</b> <span class="onde">Mapa do estoque</span> → posição → <span class="botao">Contagem</span>. Digite quanto tem; a diferença vira ajuste com o seu nome.</li>
+  <li><b>Inventário geral:</b> <span class="onde">Estoque › Inventário</span> (com contagem cega, se ligada).</li>
+  <li><b>Transferir entre locais:</b> <span class="onde">Movimentações</span> → <span class="botao">Transferir</span>, ou pela posição no mapa.</li>
+  <li><b>Validade:</b> <span class="onde">Estoque › Validade e lotes</span> mostra vencidos e vencendo; o descarte é feito ali, com motivo.</li>
+  <li><b>Histórico:</b> <span class="onde">Estoque › Movimentações</span>, filtrando por tipo (entrada, saída, baixa de serviço, transferência, ajuste, descarte).</li>
+  <li><b>Quantos serviços ainda dá para atender:</b> <span class="onde">Estoque › Kits e composições</span> mostra, por plano, o número e o item que limita.</li>
+</ul>
+
+<h2>8. Reposição: do aviso à cotação</h2>
+<p>Quando um item fica <b>abaixo do mínimo</b>, quem é de Compras recebe um aviso no <b>sino</b> (canto de cima). O mesmo aparece em <span class="onde">Estoque › Painel do estoque</span>, no bloco "Precisa de atenção".</p>
+<p><span class="onde">Cotações</span> → <span class="botao">Nova cotação</span>.</p>
+<ol class="passos">
+  <li><b>Itens e fornecedores:</b> escolha os itens (os que estão abaixo do mínimo podem vir já marcados pelo aviso) e os fornecedores que vão cotar. Defina o prazo de resposta. <span class="botao">Criar cotação</span>.</li>
+  <li><b>Enviar pelo WhatsApp:</b> em cada fornecedor, o sistema monta a mensagem com os itens e quantidades. Confira o número e o texto e toque <span class="botao">Abrir no WhatsApp</span>: o WhatsApp abre com tudo pronto, e <b>você envia</b>.</li>
+  <li><b>Lançar as respostas:</b> quando o fornecedor responder, <span class="botao">Lançar resposta</span> e digite o preço de cada item. Deixe em branco o item que ele não tem.</li>
+  <li><b>Comparar:</b> o mapa comparativo marca o <b>menor preço de cada item</b>.</li>
+  <li><b>Fechar:</b> <span class="botao">Fechar</span> escolhe os vencedores. Para cada vencedor, <span class="botao">Mandar pedido</span> abre o WhatsApp com o pedido pronto.</li>
+</ol>
+
+<h2>9. Chegou o material</h2>
+<p>Com a nota em mãos, lance a <b>Entrada</b> (passo 5), informando o custo e a nota fiscal. O saldo volta, o custo médio se ajusta e as caixas do mapa voltam a encher.</p>
+<div class="atencao"><b>Hoje:</b> a cotação fechada ainda <b>não lança a entrada sozinha</b>. Quem recebe lança a Entrada manualmente. A ligação automática (pedido → entrada) é uma próxima etapa.</div>
+
+<h2>Resumo: onde fica cada coisa</h2>
+<table>
+  <tr><th style="width:40%">Quero…</th><th>Vou em…</th></tr>
+  <tr><td>Cadastrar um material</td><td><span class="onde">Estoque › Materiais e saldos › Novo material</span></td></tr>
+  <tr><td>Guardar numa prateleira</td><td><span class="onde">Estoque › Mapa do estoque</span> → posição livre</td></tr>
+  <tr><td>Criar uma estante ou um local</td><td><span class="onde">Mapa do estoque › Nova estante / Novo local</span></td></tr>
+  <tr><td>Dar entrada</td><td><span class="onde">Movimentações › Entrada</span> ou a posição no mapa</td></tr>
+  <tr><td>Dar baixa</td><td><span class="onde">Movimentações › Saída</span>, a posição no mapa ou <span class="onde">Baixa por serviço</span></td></tr>
+  <tr><td>Contar</td><td>Posição no mapa › Contagem, ou <span class="onde">Estoque › Inventário</span></td></tr>
+  <tr><td>Ver o que está acabando</td><td><span class="onde">Painel do estoque</span>, o sino, ou "Precisa de atenção" no mapa</td></tr>
+  <tr><td>Cotar</td><td><span class="onde">Cotações › Nova cotação</span></td></tr>
+  <tr><td>Cadastrar um fornecedor</td><td><span class="onde">Cotações › Fornecedores</span></td></tr>
+  <tr><td>Cadastrar uma pessoa e o que ela vê</td><td><span class="onde">Equipe e acessos › Profissionais</span> e <span class="onde">Quem vê o quê</span></td></tr>
+</table>
+
+<p class="rodape">Ambiente de demonstração: o login é pela escolha do usuário e os dados são de exemplo: o que você lançar volta ao início quando a página é recarregada. Login com senha e banco de dados entram na próxima etapa.</p>
+</body>
+</html>
