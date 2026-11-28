@@ -29,6 +29,13 @@ String quantidadeItem(Cadastros c, String item, double q) {
   return '${Formato.quantidade(q.abs())} ${i?.unidade ?? ''} · ${i?.descricao ?? item}';
 }
 
+/// Só a quantidade com a unidade ("12 cx"), para quando o nome do item já
+/// aparece ao lado.
+String quantidadeCurta(Cadastros c, String item, double q) {
+  final u = c.item(item)?.unidade ?? '';
+  return '${Formato.quantidade(q.abs())}${u.isEmpty ? '' : ' $u'}';
+}
+
 /// Selo de cada tipo de movimento na linha do tempo.
 String seloMovimento(TipoMovimento t) => switch (t) {
   TipoMovimento.entrada => 'Entrada',

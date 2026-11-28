@@ -136,7 +136,7 @@ class PainelCelular extends ConsumerWidget {
             children: [
               for (final (i, m) in movimentos.take(5).indexed) ...[
                 if (i > 0) const Divider(height: 1, indent: 54),
-                _LinhaMovimento(movimento: m, nome: cad.item(m.item)?.descricao ?? m.item, quantidade: quantidadeItem(cad, m.item, m.quantidade), agora: agora),
+                _LinhaMovimento(movimento: m, nome: cad.item(m.item)?.descricao ?? m.item, quantidade: quantidadeCurta(cad, m.item, m.quantidade), agora: agora),
               ],
             ],
           ),
