@@ -9,6 +9,7 @@ import '../dados/providers.dart';
 import '../dominio/motor.dart';
 import '../widgets/painel_ao_vivo.dart';
 import '../widgets/painel_atencao.dart';
+import '../widgets/painel_celular.dart';
 import '../widgets/painel_graficos.dart';
 
 /// Painel do estoque, o coração do sistema: primeiro o que precisa de
@@ -46,6 +47,8 @@ class _PainelEstoqueTelaState extends ConsumerState<PainelEstoqueTela> {
 
   @override
   Widget build(BuildContext context) {
+    // celular: início em cartões, feito para a tela pequena
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) return const PainelCelular();
     final motor = ref.watch(motorProvider);
     final cad = ref.watch(cadastrosProvider);
     final hoje = ref.watch(hojeProvider);

@@ -238,7 +238,8 @@
       const h = div.clientHeight || 600;
       this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 200);
       const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
-      r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      const pequeno = Math.min(window.innerWidth, window.innerHeight) < 720;
+      r.setPixelRatio(Math.min(window.devicePixelRatio, pequeno ? 1.5 : 2));
       r.setSize(w, h);
       r.shadowMap.enabled = true;
       r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -297,7 +298,8 @@
       const sol = new THREE.DirectionalLight(0xffffff, 0.95);
       sol.position.set(14, 26, 18);
       sol.castShadow = true;
-      sol.shadow.mapSize.set(2048, 2048);
+      const lado = Math.min(window.innerWidth, window.innerHeight) < 720 ? 1024 : 2048;
+      sol.shadow.mapSize.set(lado, lado);
       const s = 22;
       Object.assign(sol.shadow.camera, { near: 2, far: 70, left: -s, right: s, top: s, bottom: -s });
       sol.shadow.bias = -0.0004;

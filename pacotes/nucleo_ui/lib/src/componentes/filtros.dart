@@ -367,9 +367,12 @@ class BotaoFiltro extends StatelessWidget {
                 children: [
                   Icon(icone, size: 18, color: frente),
                   const SizedBox(width: Espaco.p),
-                  Text(
-                    rotulo,
-                    style: TextStyle(fontWeight: FontWeight.w600, color: frente),
+                  Flexible(
+                    child: Text(
+                      rotulo,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: FontWeight.w600, color: frente),
+                    ),
                   ),
                   const SizedBox(width: Espaco.xs),
                   Icon(Icons.expand_more_rounded, size: 18, color: frente),

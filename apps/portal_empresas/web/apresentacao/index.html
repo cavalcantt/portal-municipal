@@ -176,8 +176,9 @@ input[type=range]{width:100%;accent-color:var(--navy);height:44px;cursor:pointer
 .janela .barra{height:40px;display:flex;align-items:center;gap:7px;padding:0 16px;border-bottom:1px solid var(--line);background:#fff}
 .janela .barra i{width:11px;height:11px;border-radius:50%;background:#E2E8F0}
 .janela .barra span{margin-left:12px;font:500 12.5px Inter;color:var(--muted)}
-.janela .vista{aspect-ratio:16/8.4;max-height:62vh;width:100%;overflow:hidden;background:var(--bg)}
-.janela img{width:100%;height:100%;object-fit:cover;object-position:top left;transition:opacity .35s,transform 6s var(--ease)}
+.janela .vista{position:relative;aspect-ratio:16/8.4;max-height:62vh;width:100%;overflow:hidden;background:var(--bg)}
+.janela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;transition:opacity .35s,transform 6s var(--ease)}
+.janela img.on{opacity:1}
 .janela:hover img{transform:scale(1.02)}
 
 .cap.escuro{background:var(--navy);flex-direction:column;justify-content:center;align-items:stretch}
@@ -242,7 +243,7 @@ footer img{height:26px;width:auto}
     <img src="img/logo.png" alt="Cardassi">
     <span>Sistema de estoque</span>
   </a>
-  <a class="btn btn-pri" href="https://portal-empresas.web.app/?demo=1">Abrir a demo</a>
+  <a class="btn btn-pri" href="#filme">Ver o vídeo</a>
 </header>
 
 <nav class="trilho" aria-label="Capítulos">
@@ -255,7 +256,6 @@ footer img{height:26px;width:auto}
   <a href="#telas"><span>As telas</span><i></i></a>
   <a href="#filme"><span>O vídeo</span><i></i></a>
   <a href="#trabalho"><span>Como trabalhamos</span><i></i></a>
-  <a href="#fim"><span>Próximo passo</span><i></i></a>
 </nav>
 
 <main>
@@ -266,8 +266,8 @@ footer img{height:26px;width:auto}
       <h1>O almoxarifado da Cardassi, <em style="white-space:nowrap">em 3D</em>, na palma da mão.</h1>
       <p class="lead">Urnas, flores, velório e preparo: cada material no seu lugar, cada saída com nome e hora, e o aviso chega antes de faltar.</p>
       <div class="acoes">
-        <a class="btn btn-pri" href="https://portal-empresas.web.app/?demo=1">Abrir a demo navegável <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-sec" href="#filme">Ver o vídeo de 1 minuto</a>
+        <a class="btn btn-pri" href="#filme">Ver o vídeo de 1 minuto <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-sec" href="#trabalho">Como trabalhamos</a>
       </div>
       <div class="fatos">
         <div data-conta="40">40<small>materiais cadastrados</small></div>
@@ -393,7 +393,7 @@ footer img{height:26px;width:auto}
       </div>
       <div class="janela">
         <div class="barra"><i></i><i></i><i></i><span id="url">Painel do estoque</span></div>
-        <div class="vista"><img id="tela" src="img/painel.webp" alt="Tela do painel do estoque da Cardassi"></div>
+        <div class="vista"><img data-tela="painel" src="img/painel.webp" alt="Tela Painel do estoque do sistema da Cardassi" class="on"><img data-tela="mapa" src="img/mapa.webp" alt="Tela Mapa do estoque do sistema da Cardassi" loading="lazy"><img data-tela="kits" src="img/kits.webp" alt="Tela Kits por plano do sistema da Cardassi" loading="lazy"><img data-tela="cotacoes" src="img/cotacoes.webp" alt="Tela Cotações do sistema da Cardassi" loading="lazy"><img data-tela="placas" src="img/placas.webp" alt="Tela Placas NFC e QR do sistema da Cardassi" loading="lazy"><img data-tela="movimentacoes" src="img/movimentacoes.webp" alt="Tela Movimentações do sistema da Cardassi" loading="lazy"></div>
       </div>
     </div>
   </section>
@@ -416,22 +416,13 @@ footer img{height:26px;width:auto}
       <div class="etapas">
         <div class="etapa"><span class="n">01</span><h3>Entender</h3><p>Visitamos o almoxarifado, os planos e quem mexe no estoque.</p><span class="st feito"><i></i>Feito</span></div>
         <div class="etapa"><span class="n">02</span><h3>Protótipo navegável</h3><p>O sistema com os materiais e corredores de vocês, para clicar.</p><span class="st feito"><i></i>Feito</span></div>
-        <div class="etapa"><span class="n">03</span><h3>Ajustes</h3><p>Vocês usam a demo e a gente ajusta regras, telas e acessos.</p><span class="st agora"><i></i>Agora</span></div>
+        <div class="etapa"><span class="n">03</span><h3>Ajustes</h3><p>Vocês testam o sistema e a gente ajusta regras, telas e acessos.</p><span class="st agora"><i></i>Agora</span></div>
         <div class="etapa"><span class="n">04</span><h3>Implantação</h3><p>Cadastro real, placas nas prateleiras e acessos por cargo.</p><span class="st prox"><i></i>Próximo</span></div>
         <div class="etapa"><span class="n">05</span><h3>Treino e suporte</h3><p>Treino no próprio galpão e suporte direto com quem fez.</p><span class="st prox"><i></i>Próximo</span></div>
       </div>
     </div>
   </section>
 
-  <!-- 10 · fechamento -->
-  <section class="cap fecho" id="fim" data-cam="corredor:3">
-    <div class="wrap">
-      <div class="rotulo">Próximo passo</div>
-      <h2>Abra a demo e <em>mexa à vontade</em>.</h2>
-      <p class="lead">O link entra direto como Guilherme Cardassi. Pode clicar em tudo: é uma demonstração, nada ali mexe em dado real.</p>
-      <div class="acoes"><a class="btn btn-pri" href="https://portal-empresas.web.app/?demo=1">Abrir a demo navegável <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-    </div>
-  </section>
 </main>
 
 <footer>
@@ -605,16 +596,12 @@ footer img{height:26px;width:auto}
   }
 
   // ---------- abas das telas ----------
-  const abas = [...document.querySelectorAll('.abas button')], img = document.getElementById('tela'), url = document.getElementById('url');
+  const abas = [...document.querySelectorAll('.abas button')], url = document.getElementById('url');
+  const imgs = [...document.querySelectorAll('.vista img')];
   abas.forEach((b) => b.addEventListener('click', () => {
     abas.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-    img.style.opacity = 0;
-    setTimeout(() => {
-      img.onload = () => (img.style.opacity = 1);
-      img.src = 'img/' + b.dataset.img + '.webp';
-      img.alt = 'Tela ' + b.dataset.url + ' do sistema da Cardassi';
-      url.textContent = b.dataset.url;
-    }, 180);
+    imgs.forEach((im) => { if (im.dataset.tela === b.dataset.img) im.loading = 'eager'; im.classList.toggle('on', im.dataset.tela === b.dataset.img); });
+    url.textContent = b.dataset.url;
   }));
 })();
 </script>

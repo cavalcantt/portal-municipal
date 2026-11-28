@@ -17,7 +17,7 @@ export 'galpao_3d_partes.dart' show LegendaVolumes;
 /// o tour passa por tudo sozinho. Clique numa posição para operar nela.
 /// Sem WebGL (e nos testes) mostra as [Estantes3D] desenhadas.
 class Galpao3D extends StatefulWidget {
-  const Galpao3D({super.key, required this.corredores, required this.niveis, required this.celula, this.temas = const [], this.aoMover, this.altura = 620, this.telaCheia = false, this.aoTelaCheia});
+  const Galpao3D({super.key, required this.corredores, required this.niveis, required this.celula, this.temas = const [], this.aoMover, this.altura = 620, this.telaCheia = false, this.aoTelaCheia, this.compacto = false});
 
   final List<String> corredores;
   final int niveis;
@@ -31,6 +31,10 @@ class Galpao3D extends StatefulWidget {
   /// Já está em tela cheia (o botão vira "sair").
   final bool telaCheia;
   final VoidCallback? aoTelaCheia;
+
+  /// Celular: a cena ocupa tudo, sem a barra de ferramentas; por cima só os
+  /// corredores, o "Precisa de atenção" e o cartão da posição embaixo.
+  final bool compacto;
 
   @override
   State<Galpao3D> createState() => _Galpao3DState();
@@ -237,6 +241,22 @@ class _Galpao3DState extends State<Galpao3D> {
         );
       }
       if (s.data != true) {
+        if (widget.compacto) {
+          // celular sem WebGL: a versão desenhada, rolando dentro da altura da tela
+          return SizedBox(
+            height: widget.altura,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Estantes3D(corredores: widget.corredores, niveis: widget.niveis, celula: widget.celula, temas: widget.temas),
+                  const SizedBox(height: Espaco.m),
+                  const LegendaVolumes(),
+                ],
+              ),
+            ),
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -268,6 +288,7 @@ class _Galpao3DState extends State<Galpao3D> {
       for (final e in todas)
         if (!e.$2.vazia) e,
     ];
+    if (widget.compacto) return _compacto(context, fila, sel);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -364,6 +385,93 @@ class _Galpao3DState extends State<Galpao3D> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _compacto(BuildContext context, List<String> fila, CelulaMapa? sel) {
+    final cor = Theme.of(context).colorScheme.primary;
+    final siglas = [for (final c in widget.corredores) _sigla(c)];
+    Widget chip(String rotulo, String alvo) {
+      final ativo = _foco == alvo;
+      return Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: Material(
+          color: ativo ? cor : Colors.white.withValues(alpha: .94),
+          shape: const StadiumBorder(),
+          elevation: ativo ? 2 : 1,
+          shadowColor: Colors.black26,
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () => _focar(alvo),
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              child: Text(rotulo, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: ativo ? Colors.white : Cores.texto)),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: widget.altura,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Raio.g),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: vistaCena3d((el) {
+                final dados = _dados();
+                _enviado = dados;
+                _cena = Cena3d.criar(el, dados, _evento);
+              }),
+            ),
+            Positioned(
+              top: Espaco.m,
+              left: Espaco.m,
+              right: Espaco.m,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    chip('Geral', 'geral'),
+                    for (var i = 0; i < siglas.length; i++) chip(siglas[i], 'corredor:$i'),
+                  ],
+                ),
+              ),
+            ),
+            if (sel == null && fila.isNotEmpty)
+              Positioned(
+                left: Espaco.m,
+                right: Espaco.m,
+                bottom: Espaco.m,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: Cores.perigo, minimumSize: const Size.fromHeight(48)),
+                  onPressed: () {
+                    _atencao = (_atencao + 1) % fila.length;
+                    _ir(fila[_atencao]);
+                  },
+                  icon: const Icon(Icons.priority_high_rounded, size: 18),
+                  label: Text('Precisa de atenção · ${fila.length}'),
+                ),
+              ),
+            if (sel == null && fila.isEmpty)
+              const Positioned(
+                left: Espaco.m,
+                bottom: Espaco.m,
+                child: IgnorePointer(child: DicaCena(texto: 'Um dedo gira · dois dedos aproximam e arrastam')),
+              ),
+            if (sel != null)
+              Positioned(
+                left: Espaco.p,
+                right: Espaco.p,
+                bottom: Espaco.p,
+                child: Center(child: CartaoPosicao(celula: sel, aoFechar: () => _evento('fundo', ''))),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

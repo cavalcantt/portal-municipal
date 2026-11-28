@@ -114,7 +114,7 @@ class _CorpoCartaoItemState extends State<_CorpoCartaoItem> {
                           Expanded(
                             child: Text(widget.titulo, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                           ),
-                          if (widget.alerta != null) ...[const SizedBox(width: Espaco.m), EtiquetaAlerta(widget.alerta!.texto, cor: widget.alerta!.cor, explicacao: widget.explicacaoAlerta)],
+                          if (widget.alerta != null) ...[const SizedBox(width: Espaco.m), Flexible(child: EtiquetaAlerta(widget.alerta!.texto, cor: widget.alerta!.cor, explicacao: widget.explicacaoAlerta))],
                         ],
                       ),
                       if (widget.subtitulo != null) ...[const SizedBox(height: 2), Text(widget.subtitulo!, style: t.bodySmall)],
@@ -265,9 +265,12 @@ class _EtiquetaAlertaState extends State<EtiquetaAlerta> with SingleTickerProvid
               decoration: BoxDecoration(color: widget.cor, shape: BoxShape.circle),
             ),
             const SizedBox(width: 6),
-            Text(
-              widget.texto,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: widget.cor),
+            Flexible(
+              child: Text(
+                widget.texto,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: widget.cor),
+              ),
             ),
           ],
         ),

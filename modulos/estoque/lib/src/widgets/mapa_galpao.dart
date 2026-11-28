@@ -15,9 +15,12 @@ import 'formularios.dart';
 /// posição: entrada, baixa, contagem e transferência, sem sair do mapa.
 /// Lê os dados sozinho, então serve igual na tela e na tela cheia.
 class MapaGalpao extends ConsumerWidget {
-  const MapaGalpao({super.key, required this.local, this.grade = false, this.altura = 620, this.telaCheia = false, this.aoTelaCheia});
+  const MapaGalpao({super.key, required this.local, this.grade = false, this.altura = 620, this.telaCheia = false, this.aoTelaCheia, this.compacto = false});
 
   final LocalEstoque local;
+
+  /// Celular: o 3D sem a barra de ferramentas (ver [Galpao3D.compacto]).
+  final bool compacto;
   final bool grade;
   final double altura;
   final bool telaCheia;
@@ -113,6 +116,7 @@ class MapaGalpao extends ConsumerWidget {
       altura: altura,
       telaCheia: telaCheia,
       aoTelaCheia: aoTelaCheia,
+      compacto: compacto,
       aoMover: (codigo, c, n) {
         final destino = '${local.corredores[c]}-${n + 1}';
         ref.read(enderecosProvider.notifier).definir(codigo, local.codigo, destino);

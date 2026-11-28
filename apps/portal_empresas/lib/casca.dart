@@ -6,6 +6,7 @@ import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import 'avisos.dart';
+import 'casca_celular.dart';
 import 'catalogo.dart';
 import 'entrar_tela.dart';
 
@@ -43,17 +44,8 @@ class Casca extends ConsumerWidget {
         ),
       );
     }
-    final m = ref.watch(municipioProvider);
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Cores.superficie,
-        surfaceTintColor: Colors.transparent,
-        title: Text(m.nomeCompleto, style: Theme.of(context).textTheme.titleMedium),
-        shape: const Border(bottom: BorderSide(color: Cores.borda)),
-      ),
-      drawer: Drawer(width: 300, child: menu),
-      body: child,
-    );
+    // celular: barra de navegação embaixo e só as telas do dia a dia
+    return CascaCelular(caminho: caminho, child: child);
   }
 }
 
