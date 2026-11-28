@@ -65,3 +65,14 @@ class RegrasCargoNotifier extends Notifier<RegrasCargo> {
 
 /// As telas de cada módulo contratado. O app preenche (ele conhece o catálogo).
 final telasDoPortalProvider = Provider<List<TelasDoModulo>>((ref) => const []);
+
+/// Cadastro da empresa editado no portal (nulo = os dados de fábrica do app).
+/// O app liga: `organizacaoProvider.overrideWith((ref) => ref.watch(empresaEditadaProvider) ?? fabrica)`.
+final empresaEditadaProvider = NotifierProvider<EmpresaEditadaNotifier, Organizacao?>(EmpresaEditadaNotifier.new);
+
+class EmpresaEditadaNotifier extends Notifier<Organizacao?> {
+  @override
+  Organizacao? build() => null;
+
+  void salvar(Organizacao org) => state = org;
+}

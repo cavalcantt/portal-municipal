@@ -114,19 +114,7 @@ class _MenuState extends ConsumerState<_Menu> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [Color.lerp(cor, Colors.white, .25)!, cor]),
-                        borderRadius: BorderRadius.circular(Raio.m),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        m.nome.substring(0, 1),
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
-                      ),
-                    ),
+                    MarcaEmpresa(nome: m.nome, logo: m.logo, asset: m.brasao, cor: cor, altura: 44, largura: m.temMarca ? 76 : 44),
                     const SizedBox(width: Espaco.m),
                     Expanded(
                       child: Column(

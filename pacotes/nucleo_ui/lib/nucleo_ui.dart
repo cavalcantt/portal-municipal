@@ -25,6 +25,7 @@ export 'src/componentes/graficos_modernos.dart';
 export 'src/componentes/linha_tempo.dart';
 export 'src/componentes/mapa_calor.dart';
 export 'src/componentes/mapa_hud.dart';
+export 'src/componentes/marca.dart';
 export 'src/componentes/modal.dart';
 export 'src/componentes/movimento.dart';
 export 'src/componentes/pasta_3d.dart';

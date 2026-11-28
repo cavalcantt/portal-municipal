@@ -1,4 +1,5 @@
-/// Módulo Equipe e acessos: cadastro de profissionais e quem vê o quê.
+/// Módulo Equipe e acessos: cadastro de profissionais, quem vê o quê e os
+/// dados da empresa (logo, nome e contatos).
 /// O cargo dá o acesso padrão de cada tela; a pessoa pode ter exceções.
 /// O app liga as telas de todos os módulos em [telasDoPortalProvider].
 library;
@@ -7,10 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:nucleo/nucleo.dart';
 
 import 'src/telas/acessos_tela.dart';
+import 'src/telas/empresa_tela.dart';
 import 'src/telas/profissionais_tela.dart';
 
 export 'src/dados/providers.dart';
 export 'src/dominio/equipe.dart';
+export 'src/telas/empresa_tela.dart' show EmpresaTela;
 export 'src/telas/formulario_profissional.dart' show abrirProfissional;
 
 const _gestao = {Cargo.diretoria, Cargo.gerente, Cargo.administrador};
@@ -34,6 +37,16 @@ final moduloEquipe = DefinicaoModulo(
         icone: Icons.admin_panel_settings_outlined,
         cargos: _gestao,
         construir: (_) => const AcessosTela(),
+      ),
+    ]),
+    GrupoTelas('Empresa', [
+      TelaModulo(
+        caminho: '/equipe/empresa',
+        titulo: 'Dados da empresa',
+        descricao: 'Logo, nome, CNPJ e contatos',
+        icone: Icons.storefront_outlined,
+        cargos: _gestao,
+        construir: (_) => const EmpresaTela(),
       ),
     ]),
   ],

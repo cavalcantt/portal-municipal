@@ -34,3 +34,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/3d/
+    - assets/marca/

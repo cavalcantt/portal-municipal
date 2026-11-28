@@ -20,7 +20,7 @@ void main() {
   // link de demonstração: ?demo=1 já entra como o usuário padrão (Guilherme Cardassi)
   final demo = Uri.base.queryParameters['demo'] == '1';
   runApp(
-    ProviderScope(overrides: [organizacaoProvider.overrideWithValue(organizacaoAtual), ...integracoes, if (demo) usuarioProvider.overrideWith(_EntradaDemo.new)], child: const PortalEmpresasApp()),
+    ProviderScope(overrides: [organizacaoProvider.overrideWith((ref) => ref.watch(empresaEditadaProvider) ?? organizacaoAtual), ...integracoes, if (demo) usuarioProvider.overrideWith(_EntradaDemo.new)], child: const PortalEmpresasApp()),
   );
 }
 

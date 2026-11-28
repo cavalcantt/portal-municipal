@@ -13,6 +13,7 @@ dependencies:
   nucleo:
   nucleo_ui:
   cadastros:
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

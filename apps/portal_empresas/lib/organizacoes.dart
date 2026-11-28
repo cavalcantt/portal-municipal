@@ -10,7 +10,8 @@ const _empresas = {
     cidade: 'Araçatuba',
     ramo: 'Serviços funerários',
     tipo: TipoOrganizacao.empresa,
-    corPrincipal: Color(0xFF2F4A7A),
+    corPrincipal: Color(0xFF002B6D),
+    brasao: 'assets/marca/cardassi.png',
     modulosContratados: {ModuloId.almoxarifado, ModuloId.identificacao, ModuloId.compras, ModuloId.equipe},
   ),
   'demonstracao': Organizacao(
@@ -26,4 +27,5 @@ const _empresas = {
 
 const _escolhida = String.fromEnvironment('EMPRESA', defaultValue: 'cardassi');
 
+/// Dados de fábrica; o cadastro da empresa (Equipe › Dados da empresa) passa por cima.
 final organizacaoAtual = _empresas[_escolhida] ?? _empresas['cardassi']!;

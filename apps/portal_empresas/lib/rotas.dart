@@ -11,7 +11,8 @@ import 'entrar_tela.dart';
 /// Rotas do portal das empresas: a tela de entrada e, dentro da casca (menu),
 /// as telas dos módulos que a empresa contratou e a pessoa pode abrir.
 final rotasProvider = Provider<GoRouter>((ref) {
-  final municipio = ref.watch(municipioProvider);
+  // read: editar os dados da empresa não pode recriar as rotas (a tela voltaria ao início)
+  final municipio = ref.read(municipioProvider);
   final mudouUsuario = ValueNotifier(0);
   ref.listen(usuarioProvider, (_, _) => mudouUsuario.value++);
   ref.onDispose(mudouUsuario.dispose);

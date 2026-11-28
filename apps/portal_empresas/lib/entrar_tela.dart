@@ -26,6 +26,10 @@ class EntrarTela extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (org.temMarca) ...[
+            MarcaEmpresa(nome: org.nome, logo: org.logo, asset: org.brasao, altura: 64, largura: 150),
+            const SizedBox(height: Espaco.g),
+          ],
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
