@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
+import '../dominio/motor.dart';
 import 'apoio.dart';
+import 'formularios.dart';
 
 /// O que a pessoa confirmou no pop-up da placa.
 typedef OperacaoRapida = ({bool entrada, String item, double quantidade});
@@ -127,7 +129,7 @@ Future<RespostaPlaca?> abrirOperacaoRapida(
             ],
           ),
           principal: i == null ? 'Escolha o item' : 'Confirmar $verbo de ${Formato.quantidade(qtd)} ${i.unidade}',
-          aoPrincipal: i == null || qtd <= 0
+          aoPrincipal: i == null || qtd <= 0 || (!ehEntrada && qtd > aqui)
               ? null
               : () {
                   final op = (entrada: ehEntrada, item: i.codigo, quantidade: qtd);
@@ -144,4 +146,59 @@ Future<RespostaPlaca?> abrirOperacaoRapida(
       },
     ),
   );
+}
+
+/// Leu o código de um item no celular: abre o mesmo pop-up da placa, já no
+/// local padrão (e na prateleira do item, se ele tiver), lança e mostra o
+/// "deu certo".
+Future<void> lancarItemRapido(BuildContext context, WidgetRef ref, String item, {bool entrada = false}) async {
+  final cad = ref.read(cadastrosProvider);
+  final config = ref.read(configuracaoProvider);
+  final onde = ref.read(enderecosProvider)[item];
+  final local = onde?.local ?? config.localPadrao;
+  final endereco = onde?.endereco;
+  final r = await abrirOperacaoRapida(
+    context,
+    ref,
+    entrada: entrada,
+    local: local,
+    endereco: endereco,
+    item: item,
+    confirmar: (op) {
+      final a = ref.read(acoesEstoqueProvider);
+      try {
+        if (op.entrada) {
+          a.entrada(item: op.item, local: local, quantidade: op.quantidade, custoUnitario: ref.read(motorProvider).custoMedio(op.item), documento: 'Leitura no celular');
+        } else {
+          a.saida(item: op.item, local: local, quantidade: op.quantidade, setor: cad.setoresAtivos.first.codigo, motivo: config.motivosSaida.first);
+        }
+        return null;
+      } on SaldoInsuficiente catch (e) {
+        return 'Aqui só tem ${Formato.quantidade(e.disponivel)} que pode sair (lotes vencidos não saem).';
+      } on ArgumentError catch (e) {
+        return '${e.message}';
+      }
+    },
+  );
+  if (!context.mounted) return;
+  switch (r) {
+    case Confirmou(:final operacao):
+      final i = cad.item(operacao.item);
+      final um = operacao.quantidade == 1;
+      await mostrarSucessoCaixa(
+        context,
+        forma: operacao.entrada ? FormaCaixa3D.pilha : FormaCaixa3D.caixa,
+        titulo: operacao.entrada ? 'Entrada registrada!' : 'Saída registrada!',
+        texto: '${Formato.quantidade(operacao.quantidade)} ${i?.unidade ?? ''} de ${i?.descricao.toLowerCase() ?? operacao.item} '
+            '${operacao.entrada ? (um ? 'entrou' : 'entraram') : (um ? 'saiu' : 'saíram')} · ${nomeLocal(cad, local)}. O saldo e o mapa já foram atualizados.',
+      );
+    case MaisOpcoes(:final entrada):
+      if (entrada) {
+        abrirEntrada(context, ref, item: item);
+      } else {
+        abrirSaida(context, ref, item: item);
+      }
+    case null:
+      break;
+  }
 }

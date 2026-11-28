@@ -45,7 +45,7 @@ class _SeletorItemLocalState extends ConsumerState<SeletorItemLocal> {
     if (r is ItemEncontrado) {
       widget.aoEscolher(r.item.codigo);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Código $lido não está no cadastro. Cadastre pela tela Ler com a câmera.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Código $lido não está no cadastro. Cadastre pela tela Ler placa ou código.')));
     }
   }
 

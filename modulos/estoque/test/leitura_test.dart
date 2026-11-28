@@ -29,6 +29,13 @@ void main() {
     expect(Leitura.interpretar('qualquer coisa', cad), isA<CodigoDesconhecido>());
   });
 
+  test('digitado à mão: o código da placa e o número do item', () {
+    final p = Leitura.interpretar('est-0002', cad) as PlacaLida;
+    expect(p.codigo, 'EST-0002');
+    expect((Leitura.interpretar('29', cad) as ItemEncontrado).item.codigo, '29');
+    expect(Leitura.interpretar('99999', cad), isA<CodigoDesconhecido>());
+  });
+
   test('dígito verificador do EAN', () {
     expect(Leitura.gtinValido('7891000100103'), isTrue);
     expect(Leitura.gtinValido('96385074'), isTrue);

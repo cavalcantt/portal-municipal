@@ -93,7 +93,7 @@ final moduloEstoque = DefinicaoModulo(
   grupos: [
     GrupoTelas('Estoque', [
       TelaModulo(caminho: '/estoque/operacao', titulo: 'Operação pela placa', icone: Icons.nfc_rounded, cargos: _operacao, mostrarNoMenu: false, construir: (_) => const OperacaoTela()),
-      _t('/estoque/leitor', 'Ler com a câmera', 'Código, QR ou foto do rótulo', Icons.qr_code_scanner_rounded, _operacao, () => const LeitorTela(), somenteCelular: true),
+      _t('/estoque/leitor', 'Ler placa ou código', 'QR, tag NFC, código de barras ou rótulo', Icons.qr_code_scanner_rounded, _operacao, () => const LeitorTela(), somenteCelular: true),
       _t('/estoque/itens', 'Materiais e saldos', 'Cadastro, saldo por local e lotes', Icons.inventory_2_outlined, _operacao, () => const ItensSaldosTela()),
       _t('/estoque/estrutura', 'Estrutura do estoque', 'Estoque, categorias e itens', Icons.account_tree_rounded, _operacao, () => const EstruturaTela()),
       _t('/estoque/movimentacoes', 'Movimentações', 'Entradas, saídas, transferências e ajustes', Icons.swap_vert_rounded, _operacao, () => const MovimentacoesTela()),

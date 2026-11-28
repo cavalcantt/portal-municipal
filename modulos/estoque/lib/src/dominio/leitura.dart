@@ -134,6 +134,13 @@ abstract final class Leitura {
     for (final i in cad.itens) {
       if (i.codigoBarras != null && i.codigoBarras == c) return ItemEncontrado(c, i);
     }
+    // digitado à mão: o código da placa sozinho (EST-0002) ou o número do item (29)
+    final soPlaca = RegExp(r'^([A-Za-z]{2,5}-\d{2,})$').firstMatch(c);
+    if (soPlaca != null) return PlacaLida(c, soPlaca.group(1)!.toUpperCase());
+    if (RegExp(r'^\d{1,6}$').hasMatch(c)) {
+      final i = cad.item(c);
+      if (i != null) return ItemEncontrado(c, i);
+    }
     if (gtinValido(c)) return ProdutoNovo(c, c);
     return CodigoDesconhecido(c);
   }

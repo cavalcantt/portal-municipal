@@ -14,6 +14,8 @@ import '../dominio/leitura.dart';
 import '../widgets/cadastro_material.dart';
 import '../widgets/ficha_item.dart';
 import '../widgets/formularios.dart';
+import '../widgets/leitor_celular.dart';
+import '../widgets/operacao_rapida.dart';
 
 /// Ler com a câmera: o código de barras ou o QR da etiqueta diz o que é o
 /// item; a foto do rótulo preenche o cadastro de um produto novo. A pessoa
@@ -32,6 +34,15 @@ class LeitorTela extends ConsumerStatefulWidget {
       texto: '"Código ou QR" lê códigos. "Foto do rótulo" lê o que está escrito na embalagem (nome, marca, peso, lote e validade) quando o produto não tem código ou não está na base.',
     ),
     PassoAjuda(alvo: 'resultado', titulo: 'Conferir', texto: 'Nada é salvo sozinho: o cadastro abre preenchido para a pessoa conferir. A leitura diz de onde veio cada informação.'),
+  ];
+
+  static const passosCelular = [
+    PassoAjuda(
+      titulo: 'Ler placa ou código',
+      texto: 'O QR da placa e a tag NFC dão no mesmo lugar: abre o cartão para escolher entrada ou saída e confirmar a quantidade, digitando ou no menos e mais.',
+    ),
+    PassoAjuda(alvo: 'modo', titulo: 'QR, NFC ou rótulo', texto: '"QR ou código" usa a câmera. "Tag NFC" lê a placa encostando o celular. "Rótulo" fotografa a embalagem para cadastrar um produto novo.'),
+    PassoAjuda(alvo: 'resultado', titulo: 'O que foi lido', texto: 'Produto novo abre o cadastro preenchido para conferir. Nada é salvo sozinho.'),
   ];
 
   @override
@@ -80,6 +91,11 @@ class _LeitorTelaState extends ConsumerState<LeitorTela> {
       _lido = null;
       _erro = null;
     });
+    // celular: leu um item, abre o pop-up para confirmar a quantidade
+    if (r is ItemEncontrado && MediaQuery.sizeOf(context).width < Quebra.celular) {
+      lancarItemRapido(context, ref, r.item.codigo);
+      return;
+    }
     if (r is ProdutoNovo) {
       setState(() => _carregando = true);
       try {
@@ -119,8 +135,16 @@ class _LeitorTelaState extends ConsumerState<LeitorTela> {
   @override
   Widget build(BuildContext context) {
     final consulta = ref.watch(consultaProdutoProvider);
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) {
+      return TelaPadrao(
+        titulo: 'Ler placa ou código',
+        subtitulo: 'QR da placa, código de barras, tag NFC ou foto do rótulo',
+        passos: LeitorTela.passosCelular,
+        filhos: [LeitorCelular(aoLer: _ler, aoFotografar: _fotografar, resultado: _resultado())],
+      );
+    }
     return TelaPadrao(
-      titulo: 'Ler com a câmera',
+      titulo: 'Ler placa ou código',
       subtitulo: 'Código de barras, QR da etiqueta ou foto do rótulo',
       passos: LeitorTela.passos,
       filhos: [
