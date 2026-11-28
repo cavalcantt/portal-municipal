@@ -314,16 +314,16 @@
     ambiente() {
       const c = this.cena;
       this.matPiso = new THREE.MeshStandardMaterial({ map: texPiso(this.escuro), roughness: 0.42, metalness: 0.12 });
-      const piso = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), this.matPiso);
+      const piso = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), this.matPiso);
       piso.rotation.x = -Math.PI / 2;
       piso.receiveShadow = true;
       c.add(piso);
       this.matParede = new THREE.MeshStandardMaterial({ color: 0xd4dde8, roughness: 0.9 });
-      const parede = new THREE.Mesh(new THREE.PlaneGeometry(120, 30), this.matParede);
+      const parede = new THREE.Mesh(new THREE.PlaneGeometry(400, 30), this.matParede);
       parede.position.set(0, 15, Z_PAREDE);
       parede.receiveShadow = true;
       c.add(parede);
-      const rodape = new THREE.Mesh(new THREE.BoxGeometry(120, 1.4, 0.12), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.5 }));
+      const rodape = new THREE.Mesh(new THREE.BoxGeometry(400, 1.4, 0.12), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.5 }));
       rodape.position.set(0, 0.7, Z_PAREDE + 0.05);
       c.add(rodape);
 
@@ -350,7 +350,7 @@
       });
 
       // duto de climatização no teto
-      const duto = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 60, 20), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.78, roughness: 0.25 }));
+      const duto = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 400, 20), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.78, roughness: 0.25 }));
       duto.rotation.z = Math.PI / 2;
       duto.position.set(0, 15, Z_PAREDE / 2);
       c.add(duto);
@@ -634,7 +634,8 @@
           g.add(luz);
         }
         // fundo da estante sempre abastecido (profundidade); não entra na leitura
-        for (let m = 1; m <= MODULOS_FUNDO; m++) {
+        // com muitos corredores o fundo fica só com a estrutura (desempenho)
+        for (let m = 1; m <= (this.dados.corredores.length > 8 ? 0 : MODULOS_FUNDO); m++) {
           const fundo = new THREE.Group();
           fundo.position.z = -m * PASSO_MODULO;
           this.volumes(fundo, Object.assign({}, p, { volumes: 5, sigla: p.sigla + m }));
@@ -728,6 +729,23 @@
     // 5 tudo certo, 3 diminuindo, 2 atenção, 1 acabando. Com 3 ou mais, as
     // fileiras de trás também ficam cheias.
     volumes(g, p) {
+      if (this.dados.corredores.length > 12) {
+        const sem = new THREE.Group();
+        this.volumesSemSombra(sem, p);
+        g.add(sem);
+        return;
+      }
+      this.volumesSemSombra(g, p);
+    }
+
+    volumesSemSombra(g, p) {
+      const muitos = this.dados.corredores.length > 12;
+      const antes = g.children.length;
+      this.colocar(g, p);
+      if (muitos) for (let i = antes; i < g.children.length; i++) g.children[i].traverse((o) => (o.castShadow = false));
+    }
+
+    colocar(g, p) {
       const f = FORMAS[p.forma] || FORMAS.caixa;
       const n = Math.max(1, Math.min(5, p.volumes));
       const fileiras = n >= 3 ? Math.max(1, Math.floor((RACK_D - 0.2) / f.fundo)) : 1;
@@ -763,8 +781,10 @@
       const lado = (x) => (x < 0 ? 1 : -1);
       if (alvo === 'geral') {
         const larg = n * (RACK_W + CORREDOR);
-        pos = new THREE.Vector3(0, 7.6, Math.max(18, larg * 1.05 + 2));
-        olhar = new THREE.Vector3(0, 3.8, -1.5);
+        const alt = BASE_Y + this.dados.niveis * NIVEL_H;
+        pos = new THREE.Vector3(0, Math.max(7.6, alt * 0.85), Math.max(18, larg * 1.05 + 2, alt * 2.4));
+        olhar = new THREE.Vector3(0, Math.max(3.8, alt * 0.5), -1.5);
+        this.centro = olhar.clone();
       } else if (alvo.startsWith('corredor:')) {
         const x = this.xCorredor(+alvo.split(':')[1]);
         pos = new THREE.Vector3(x + 3.4 * lado(x), 4.4, 10.2);
@@ -889,7 +909,7 @@
       el.addEventListener('pointermove', this.aoMover);
       el.addEventListener('pointerleave', this.aoSair);
       // tirar o zoom com a roda: a cena volta aos poucos para o centro do galpão
-      this.centro = new THREE.Vector3(0, 3.8, -1.5);
+      this.centro = this.centro || new THREE.Vector3(0, 3.8, -1.5);
       this.recentrar = 0;
       this.aoRoda = (e) => {
         if (e.deltaY > 0) {

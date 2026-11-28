@@ -55,7 +55,20 @@ class BarraGalpao extends StatelessWidget {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       ChoiceChip(avatar: const Icon(Icons.zoom_out_map_rounded, size: 16), label: const Text('Visão geral'), selected: foco == 'geral', onSelected: (_) => aoFocar('geral')),
-      for (var i = 0; i < corredores.length; i++) ChoiceChip(label: Text('Corredor ${corredores[i]}'), selected: foco == 'corredor:$i', onSelected: (_) => aoFocar('corredor:$i')),
+      if (corredores.length <= 8)
+        for (var i = 0; i < corredores.length; i++) ChoiceChip(label: Text('Corredor ${corredores[i]}'), selected: foco == 'corredor:$i', onSelected: (_) => aoFocar('corredor:$i'))
+      else
+        // muitos corredores: uma lista em vez de um botão para cada
+        SizedBox(
+          width: 200,
+          child: DropdownButtonFormField<int>(
+            isExpanded: true,
+            initialValue: foco.startsWith('corredor:') ? int.tryParse(foco.split(':').last) : null,
+            decoration: const InputDecoration(isDense: true, labelText: 'Ir ao corredor'),
+            items: [for (var i = 0; i < corredores.length; i++) DropdownMenuItem(value: i, child: Text('Corredor ${corredores[i]}'))],
+            onChanged: (i) => i == null ? null : aoFocar('corredor:$i'),
+          ),
+        ),
       if (aoAtencao != null)
         FilledButton.tonalIcon(
           onPressed: aoAtencao,

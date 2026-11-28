@@ -46,6 +46,47 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
   /// (o menu continua funcionando).
   bool _cheio = false;
 
+  /// Estante nova = corredor novo no local. Já sugere a próxima letra.
+  Future<void> _novaEstante(LocalEstoque local) {
+    final usadas = local.corredores.map((c) => c.toUpperCase()).toSet();
+    var sugestao = 'A';
+    for (var c = 'A'.codeUnitAt(0); c <= 'Z'.codeUnitAt(0); c++) {
+      if (!usadas.contains(String.fromCharCode(c))) {
+        sugestao = String.fromCharCode(c);
+        break;
+      }
+    }
+    final nome = TextEditingController(text: sugestao);
+    return abrirFormularioSimples(
+      context,
+      titulo: 'Nova estante em ${local.nome}',
+      subtitulo: 'Cada estante é um corredor com ${Formato.plural(local.niveis, 'nível', 'níveis')}. As posições já ficam livres para guardar.',
+      textoSalvar: 'Criar estante',
+      campos: (ctx, set) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: nome,
+            autofocus: true,
+            textCapitalization: TextCapitalization.characters,
+            decoration: const InputDecoration(labelText: 'Nome do corredor', hintText: 'E'),
+          ),
+          const SizedBox(height: Espaco.m),
+          const DicaSistema(texto: 'Para mudar a quantidade de níveis ou tirar uma estante, use Editar prateleiras.'),
+        ],
+      ),
+      salvar: () {
+        final n = nome.text.trim().toUpperCase();
+        if (n.isEmpty) return 'Dê um nome ao corredor.';
+        if (usadas.contains(n)) return 'Já existe o corredor $n neste local.';
+        return tentar(() {
+          ref.read(cadastrosProvider.notifier).salvarLocal(local.copyWith(corredores: [...local.corredores, n]));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Estante $n criada em ${local.nome}.')));
+        });
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cad = ref.watch(cadastrosProvider);
@@ -90,14 +131,43 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
       filhos: [
         AlvoAjuda(
           id: 'locais',
-          child: SeletorCapsulaFluida<String>(
-            valorSelecionado: local.codigo,
-            proporcional: true,
-            itens: [
-              for (final l in comPrateleira)
-                ItemCapsula(valor: l.codigo, rotulo: l.nome, icone: l.tipo.icone, badge: '${enderecos.values.where((e) => e.local == l.codigo).length}/${l.enderecos.length}'),
+          child: Row(
+            children: [
+              Expanded(
+                child: comPrateleira.length <= 5
+                    ? SeletorCapsulaFluida<String>(
+                        valorSelecionado: local.codigo,
+                        proporcional: true,
+                        itens: [
+                          for (final l in comPrateleira)
+                            ItemCapsula(valor: l.codigo, rotulo: l.nome, icone: l.tipo.icone, badge: '${enderecos.values.where((e) => e.local == l.codigo).length}/${l.enderecos.length}'),
+                        ],
+                        aoMudar: (v) => setState(() => _local = v),
+                      )
+                    // muitos locais: lista com busca em vez de abas
+                    : DropdownMenu<String>(
+                        key: ValueKey('locais${comPrateleira.length}'),
+                        initialSelection: local.codigo,
+                        enableFilter: true,
+                        requestFocusOnTap: true,
+                        expandedInsets: EdgeInsets.zero,
+                        leadingIcon: const Icon(Icons.warehouse_outlined),
+                        label: Text('Local (${comPrateleira.length} com prateleiras)'),
+                        dropdownMenuEntries: [
+                          for (final l in comPrateleira)
+                            DropdownMenuEntry(
+                              value: l.codigo,
+                              label: l.nome,
+                              leadingIcon: Icon(l.tipo.icone, size: 18),
+                              trailingIcon: Text('${enderecos.values.where((e) => e.local == l.codigo).length}/${l.enderecos.length}'),
+                            ),
+                        ],
+                        onSelected: (v) => setState(() => _local = v ?? _local),
+                      ),
+              ),
+              const SizedBox(width: Espaco.m),
+              OutlinedButton.icon(onPressed: () => abrirLocal(context, ref), icon: const Icon(Icons.add_home_work_outlined, size: 18), label: const Text('Novo local')),
             ],
-            aoMudar: (v) => setState(() => _local = v),
           ),
         ),
         AlvoAjuda(
@@ -113,7 +183,12 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
                   onPressed: () => setState(() => _grade = !_grade),
                   icon: Icon(_grade ? Icons.view_in_ar_rounded : Icons.grid_view_rounded, size: 20),
                 ),
-                OutlinedButton.icon(onPressed: () => context.go('/estoque/locais'), icon: const Icon(Icons.edit_location_alt_outlined, size: 18), label: const Text('Editar prateleiras')),
+                OutlinedButton.icon(onPressed: () => _novaEstante(local), icon: const Icon(Icons.add_rounded, size: 18), label: const Text('Nova estante')),
+                OutlinedButton.icon(
+                  onPressed: () => abrirLocal(context, ref, editar: local),
+                  icon: const Icon(Icons.edit_location_alt_outlined, size: 18),
+                  label: const Text('Editar prateleiras'),
+                ),
               ],
             ),
             subtitulo:

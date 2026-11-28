@@ -34,9 +34,11 @@ class AlvoAjuda extends StatelessWidget {
 
 /// Guarda as partes marcadas da tela. A [TelaPadrao] já cria um.
 class EscopoAjuda extends InheritedWidget {
-  EscopoAjuda({super.key, required super.child});
+  EscopoAjuda({super.key, required super.child, Map<String, GlobalKey>? chaves}) : _chaves = chaves ?? {};
 
-  final Map<String, GlobalKey> _chaves = {};
+  /// As chaves precisam durar enquanto a tela existir: se mudarem a cada
+  /// reconstrução, as partes marcadas são montadas de novo (e o 3D reinicia).
+  final Map<String, GlobalKey> _chaves;
 
   GlobalKey chave(String id) => _chaves.putIfAbsent(id, () => GlobalKey(debugLabel: 'ajuda:$id'));
 
@@ -46,6 +48,22 @@ class EscopoAjuda extends InheritedWidget {
 
   @override
   bool updateShouldNotify(EscopoAjuda oldWidget) => false;
+}
+
+/// Guarda as chaves da ajuda enquanto a tela existir.
+class EscopoAjudaEstavel extends StatefulWidget {
+  const EscopoAjudaEstavel({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<EscopoAjudaEstavel> createState() => _EscopoAjudaEstavelState();
+}
+
+class _EscopoAjudaEstavelState extends State<EscopoAjudaEstavel> {
+  final _chaves = <String, GlobalKey>{};
+
+  @override
+  Widget build(BuildContext context) => EscopoAjuda(chaves: _chaves, child: widget.child);
 }
 
 /// Abre o passo a passo: escurece a tela, recorta a parte do passo e mostra

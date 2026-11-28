@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../tema/tokens.dart';
@@ -17,6 +19,7 @@ class Entrada extends StatefulWidget {
 class _EntradaState extends State<Entrada> with SingleTickerProviderStateMixin {
   late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
   late final _curva = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+  Timer? _espera;
 
   @override
   void initState() {
@@ -24,7 +27,8 @@ class _EntradaState extends State<Entrada> with SingleTickerProviderStateMixin {
     if (widget.atraso == Duration.zero) {
       _c.forward();
     } else {
-      Future.delayed(widget.atraso, () {
+      // cancelável: se o item sair da tela antes, a espera não fica pendurada
+      _espera = Timer(widget.atraso, () {
         if (mounted) _c.forward();
       });
     }
@@ -32,6 +36,7 @@ class _EntradaState extends State<Entrada> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    _espera?.cancel();
     _c.dispose();
     super.dispose();
   }

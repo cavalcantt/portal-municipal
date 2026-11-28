@@ -20,7 +20,7 @@ class TelaPadrao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FundoAmbiente(
-      child: EscopoAjuda(
+      child: EscopoAjudaEstavel(
         child: Builder(
           builder: (context) {
             final largura = MediaQuery.sizeOf(context).width;

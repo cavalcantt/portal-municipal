@@ -1,5 +1,6 @@
 import 'package:cadastros/cadastros.dart';
 import 'package:estoque/src/dados/providers.dart';
+import 'package:estoque/src/telas/mapa_estoque_tela.dart';
 import 'package:estoque/src/widgets/dica_posicao.dart';
 import 'package:estoque/src/widgets/mapa_galpao.dart';
 import 'package:flutter/material.dart';
@@ -57,6 +58,36 @@ void main() {
     c.read(enderecosProvider.notifier).definir('39', 'ALM', 'E-1');
     await esperar(t);
     expect(find.text('39'), findsOneWidget, reason: 'item guardado na estante nova');
+  });
+
+  testWidgets('galpão grande: 20 corredores e 8 níveis abrem sem erro', (t) async {
+    final c = await abrir(t);
+    final alm = c.read(cadastrosProvider).local('ALM')!;
+    c.read(cadastrosProvider.notifier).salvarLocal(alm.copyWith(corredores: [for (var i = 0; i < 20; i++) String.fromCharCode(65 + i)], niveis: 8));
+    await esperar(t);
+    expect(t.takeException(), isNull);
+    expect(find.text('T'), findsOneWidget, reason: 'o 20º corredor aparece');
+  });
+
+  testWidgets('muitos locais com prateleira: as abas viram uma lista com busca', (t) async {
+    t.view.physicalSize = const Size(1600, 1400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final c = ProviderContainer(overrides: [hojeProvider.overrideWithValue(DateTime(2026, 11, 27, 15))]);
+    addTearDown(c.dispose);
+    for (var i = 1; i <= 8; i++) {
+      c.read(cadastrosProvider.notifier).salvarLocal(LocalEstoque(codigo: 'L$i', nome: 'Depósito $i', tipo: TipoLocal.deposito, corredores: const ['A'], niveis: 2), nova: true);
+    }
+    await t.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const MaterialApp(home: Scaffold(body: MapaEstoqueTela())),
+      ),
+    );
+    await esperar(t);
+    expect(t.takeException(), isNull);
+    expect(find.byType(DropdownMenu<String>), findsOneWidget);
+    expect(find.text('Nova estante'), findsOneWidget);
   });
 
   test('a quantidade de volumes segue a situação do saldo', () {
