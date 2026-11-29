@@ -27,9 +27,11 @@ export 'src/dados/providers.dart'
 export 'src/dominio/configuracao.dart';
 export 'src/dominio/leitura.dart';
 export 'src/dominio/motor.dart' show MotorEstoque, AlertaEstoque, TipoAlerta, Saldo, SaldoInsuficiente;
+export 'src/dominio/perfil.dart';
 export 'src/dominio/servicos.dart' show KitServico, Atendimento, EtapaAtendimento;
 export 'src/telas/operacao_tela.dart' show OperacaoTela, TipoOperacao;
 export 'src/telas/painel_tela.dart' show PainelEstoqueTela;
+export 'src/widgets/assistente_estoque.dart' show abrirAssistenteEstoque;
 export 'src/widgets/formularios.dart' show abrirEntrada, abrirSaida, abrirTransferencia, abrirAjuste;
 
 const _gestao = {Cargo.diretoria, Cargo.gerente, Cargo.almoxarife, Cargo.comprador, Cargo.administrador, Cargo.prefeito, Cargo.secretario};
