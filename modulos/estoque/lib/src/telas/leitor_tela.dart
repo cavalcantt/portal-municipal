@@ -16,6 +16,7 @@ import '../widgets/ficha_item.dart';
 import '../widgets/formularios.dart';
 import '../widgets/leitor_celular.dart';
 import '../widgets/operacao_rapida.dart';
+import '../widgets/resultado_leitura.dart';
 
 /// Ler com a câmera: o código de barras ou o QR da etiqueta diz o que é o
 /// item; a foto do rótulo preenche o cadastro de um produto novo. A pessoa
@@ -91,8 +92,9 @@ class _LeitorTelaState extends ConsumerState<LeitorTela> {
       _lido = null;
       _erro = null;
     });
+    final celular = MediaQuery.sizeOf(context).width < Quebra.celular;
     // celular: leu um item, abre o pop-up para confirmar a quantidade
-    if (r is ItemEncontrado && MediaQuery.sizeOf(context).width < Quebra.celular) {
+    if (r is ItemEncontrado && celular) {
       lancarItemRapido(context, ref, r.item.codigo);
       return;
     }
@@ -101,14 +103,17 @@ class _LeitorTelaState extends ConsumerState<LeitorTela> {
       try {
         final p = await ref.read(consultaProdutoProvider).porCodigoDeBarras(r.gtin, cad);
         if (!mounted) return;
-        setState(() => _lido = p);
-        if (p == null) _erro = 'Este código não está na base de produtos. Tire uma foto do rótulo para preencher o cadastro.';
+        setState(() {
+          _lido = p;
+          if (p == null) _erro = 'Este código não está na base de produtos. Tire uma foto do rótulo para preencher o cadastro.';
+        });
       } on FalhaLeitura catch (e) {
         if (mounted) setState(() => _erro = e.mensagem);
       } finally {
         if (mounted) setState(() => _carregando = false);
       }
     }
+    if (celular && mounted) await mostrarResultadoLeitura(context, ref, codigo: _codigo, lido: _lido, erro: _erro);
   }
 
   Future<void> _fotografar(ImageSource origem) async {
@@ -130,17 +135,21 @@ class _LeitorTelaState extends ConsumerState<LeitorTela> {
     } finally {
       if (mounted) setState(() => _carregando = false);
     }
+    if (mounted && MediaQuery.sizeOf(context).width < Quebra.celular) {
+      await mostrarResultadoLeitura(context, ref, lido: _lido, erro: _erro);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final consulta = ref.watch(consultaProdutoProvider);
     if (MediaQuery.sizeOf(context).width < Quebra.celular) {
-      return TelaPadrao(
-        titulo: 'Ler placa ou código',
-        subtitulo: 'QR da placa, código de barras, tag NFC ou foto do rótulo',
-        passos: LeitorTela.passosCelular,
-        filhos: [LeitorCelular(aoLer: _ler, aoFotografar: _fotografar, resultado: _resultado())],
+      // celular: a câmera ocupa a tela e já abre lendo; o que foi lido vem em
+      // cartão por cima, então aqui nada rola
+      return LeitorCelular(
+        aoLer: _ler,
+        aoFotografar: _fotografar,
+        aoAjuda: () => mostrarPassoAPasso(context, LeitorTela.passosCelular),
       );
     }
     return TelaPadrao(
