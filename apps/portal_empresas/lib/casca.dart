@@ -31,7 +31,8 @@ class Casca extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(profissionaisProvider, (_, _) => _atualizarSessao(ref));
     ref.listen(regrasCargoProvider, (_, _) => _atualizarSessao(ref));
-    final largo = MediaQuery.sizeOf(context).width >= Quebra.celular;
+    // pelo menor lado: celular deitado continua celular (o mapa gira)
+    final largo = MediaQuery.sizeOf(context).shortestSide >= Quebra.celular;
     final menu = _Menu(caminho: caminho);
     if (largo) {
       return Scaffold(
@@ -185,7 +186,7 @@ class _MenuState extends ConsumerState<_Menu> {
                           final visiveis = [
                             for (final tela in g.telas)
                               if (tela.mostrarNoMenu &&
-                                  (!tela.somenteCelular || MediaQuery.sizeOf(context).width < Quebra.celular) &&
+                                  (!tela.somenteCelular || MediaQuery.sizeOf(context).shortestSide < Quebra.celular) &&
                                   (u?.podeVer(tela) ?? false) &&
                                   (q.isEmpty || tela.titulo.toLowerCase().contains(q)))
                                 tela,

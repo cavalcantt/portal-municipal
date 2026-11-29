@@ -112,7 +112,7 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
     }
     final local = comPrateleira.firstWhere((l) => l.codigo == _local, orElse: () => comPrateleira.first);
     // celular: o galpão ocupa a tela; os cadastros de prateleira ficam no computador
-    if (MediaQuery.sizeOf(context).width < Quebra.celular) {
+    if (MediaQuery.sizeOf(context).shortestSide < Quebra.celular) {
       return MapaCelular(locais: comPrateleira, local: local, aoMudarLocal: (v) => setState(() => _local = v));
     }
     if (_cheio && !_grade) {

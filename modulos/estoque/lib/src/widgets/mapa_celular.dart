@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
+import 'mapa_corredores.dart';
 import 'mapa_galpao.dart';
 
-/// Mapa no celular, no jeito dos apps de galpão: os números no topo
-/// (ocupação e lançamentos de hoje), o galpão em isométrico com o corredor
-/// escolhido em destaque e, embaixo, os corredores em cartões com a
-/// ilustração 3D e a barra de posições ocupadas.
+/// Mapa no celular: o galpão ocupa a página inteira, em pé ou deitado. Por
+/// cima ficam o local e os números; os corredores e as posições abrem em
+/// folha, sem tirar o galpão da tela.
 class MapaCelular extends ConsumerStatefulWidget {
   const MapaCelular({super.key, required this.locais, required this.local, required this.aoMudarLocal});
   final List<LocalEstoque> locais;
@@ -21,185 +21,86 @@ class MapaCelular extends ConsumerStatefulWidget {
 }
 
 class _MapaCelularState extends ConsumerState<MapaCelular> {
-  int? _corredor = 0;
-
-  @override
-  void didUpdateWidget(MapaCelular old) {
-    super.didUpdateWidget(old);
-    if (old.local.codigo != widget.local.codigo) _corredor = 0;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     final local = widget.local;
-    final cad = ref.watch(cadastrosProvider);
     final motor = ref.watch(motorProvider);
     final celula = celulasDoLocal(context, ref, local);
-    final porEndereco = {
-      for (final e in ref.watch(enderecosProvider).entries)
-        if (e.value.local == local.codigo) e.value.endereco: e.key,
-    };
+    final deitado = MediaQuery.orientationOf(context) == Orientation.landscape;
+
     final total = local.corredores.length * local.niveis;
     int ocupadasNo(int c) => [for (var n = 0; n < local.niveis; n++) if (!celula(n, c).vazia) n].length;
     final ocupadas = [for (var c = 0; c < local.corredores.length; c++) ocupadasNo(c)].fold(0, (s, v) => s + v);
     final agora = DateTime.now();
-    final hoje = motor.movimentos.where((m) => m.quando.year == agora.year && m.quando.month == agora.month && m.quando.day == agora.day).length;
-    const formas = [FormaCaixa3D.esteira, FormaCaixa3D.pilha, FormaCaixa3D.palete, FormaCaixa3D.caixa];
+    final doDia = motor.movimentos.where((m) => m.quando.year == agora.year && m.quando.month == agora.month && m.quando.day == agora.day).length;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(Espaco.g, Espaco.p, Espaco.g, Espaco.gg),
-      children: [
-        Text(local.nome, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.4)),
-        Text('${Formato.plural(local.corredores.length, 'corredor', 'corredores')} · ${Formato.plural(local.niveis, 'nível', 'níveis')}', style: t.bodySmall),
-        if (widget.locais.length > 1) ...[
-          const SizedBox(height: Espaco.m),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final l in widget.locais)
-                  Padding(
-                    padding: const EdgeInsets.only(right: Espaco.p),
-                    child: ChoiceChip(label: Text(l.nome), avatar: Icon(l.tipo.icone, size: 16), selected: l.codigo == local.codigo, onSelected: (_) => widget.aoMudarLocal(l.codigo)),
-                  ),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: Espaco.g),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _Numero(icone: Icons.view_in_ar_rounded, rotulo: 'Ocupação', valor: Formato.porcento(total == 0 ? 0 : ocupadas / total, casas: 0), detalhe: '$ocupadas/$total posições'),
-              ),
-              const SizedBox(width: Espaco.m),
-              Expanded(
-                child: _Numero(icone: Icons.inventory_2_outlined, rotulo: 'Lançamentos', valor: Formato.inteiro(hoje), detalhe: 'hoje'),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: Espaco.m),
-        // o mesmo galpão da web: anda sozinho, mostra a rota e faz o tour
-        MapaGalpao(local: local, altura: 360, compacto: true),
-        const SizedBox(height: Espaco.p),
-        const LegendaVolumes(),
-        const SizedBox(height: Espaco.gg),
-        Text('Corredores', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: Espaco.m),
-        Grade(
-          maxColunas: 2,
-          larguraMinima: 150,
-          filhos: [
-            for (var c = 0; c < local.corredores.length; c++)
-              _CartaoCorredor(
-                sigla: local.corredores[c],
-                nome: temaDoCorredor(cad, porEndereco, local.corredores[c])?.texto ?? 'Corredor ${local.corredores[c]}',
-                forma: formas[c % formas.length],
-                ocupadas: ocupadasNo(c),
-                total: local.niveis,
-                selecionado: _corredor == c,
-                aoTocar: () {
-                  setState(() => _corredor = c);
-                  _abrirCorredor(context, local, c, celula);
-                },
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// As posições do corredor, de cima para baixo. Tocar numa abre a operação.
-  void _abrirCorredor(BuildContext context, LocalEstoque local, int c, CelulaMapa Function(int, int) celula) {
-    final sigla = local.corredores[c];
-    mostrarCartaoAcao<void>(
-      context,
-      construir: (ctx) {
-        final t = Theme.of(ctx).textTheme;
-        return ConteudoCartaoAcao(
-          ilustracao: const Caixa3D(forma: FormaCaixa3D.palete, tamanho: 80),
-          titulo: 'Corredor $sigla',
-          texto: 'Toque numa posição para dar entrada, baixa ou contar.',
-          // Material (e não Container): o toque da linha precisa aparecer
-          miolo: Material(
-            color: Cores.fundo,
-            borderRadius: BorderRadius.circular(Raio.g),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (var n = local.niveis - 1; n >= 0; n--) ...[
-                  if (n < local.niveis - 1) const Divider(height: 1),
-                  Builder(
-                    builder: (_) {
-                      final cel = celula(n, c);
-                      return ListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: Espaco.m),
-                        leading: Container(
-                          width: 44,
-                          height: 32,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(color: Cores.superficie, borderRadius: BorderRadius.circular(Raio.p)),
-                          child: Text('$sigla-${n + 1}', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w800, color: Cores.texto)),
-                        ),
-                        title: Text(cel.vazia ? 'Livre' : cel.titulo ?? cel.sigla ?? '', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: cel.vazia ? Cores.textoSuave : Cores.texto)),
-                        subtitle: Text(cel.vazia ? 'Toque para guardar um item' : cel.dica.split('\n').last),
-                        trailing: cel.vazia ? const Icon(Icons.add_rounded) : Icon(Icons.circle, size: 10, color: cel.cor == Cores.sucesso ? Theme.of(ctx).colorScheme.primary : cel.cor),
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          cel.aoTocar?.call();
-                        },
-                      );
-                    },
-                  ),
-                ],
-              ],
-            ),
-          ),
-          principal: 'Fechar',
-          aoPrincipal: () => Navigator.pop(ctx),
-        );
-      },
-    );
-  }
-}
-
-class _Numero extends StatelessWidget {
-  const _Numero({required this.icone, required this.rotulo, required this.valor, required this.detalhe});
-  final IconData icone;
-  final String rotulo;
-  final String valor;
-  final String detalhe;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final cor = Theme.of(context).colorScheme.primary;
-    return Superficie(
-      padding: const EdgeInsets.all(Espaco.m),
-      child: Row(
+    return LayoutBuilder(
+      builder: (context, c) => Stack(
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(color: cor.withValues(alpha: .08), shape: BoxShape.circle),
-            child: Icon(icone, size: 19, color: cor),
+          // o galpão ocupa tudo: é a página dele
+          Positioned.fill(child: MapaGalpao(local: local, altura: c.maxHeight, compacto: true)),
+
+          // em cima: o local e, em pé, os números
+          Positioned(
+            top: Espaco.m,
+            left: Espaco.m,
+            right: Espaco.m,
+            child: IgnorePointer(
+              ignoring: widget.locais.length <= 1,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.locais.length > 1)
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final l in widget.locais)
+                            Padding(
+                              padding: const EdgeInsets.only(right: Espaco.p),
+                              child: ChoiceChip(label: Text(l.nome), selected: l.codigo == local.codigo, onSelected: (_) => widget.aoMudarLocal(l.codigo)),
+                            ),
+                        ],
+                      ),
+                    ),
+                  if (!deitado) ...[
+                    const SizedBox(height: Espaco.p),
+                    _Numeros(ocupacao: total == 0 ? 0 : ocupadas / total, ocupadas: ocupadas, total: total, lancamentos: doDia),
+                  ],
+                ],
+              ),
+            ),
           ),
-          const SizedBox(width: Espaco.p + 2),
-          Expanded(
+
+          // embaixo: os corredores e a legenda, em folha, sem cobrir o galpão
+          Positioned(
+            right: Espaco.m,
+            bottom: Espaco.m,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(rotulo, style: t.bodySmall),
-                Text.rich(
-                  TextSpan(
-                    text: valor,
-                    style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                    children: [TextSpan(text: '  $detalhe', style: t.bodySmall)],
+                _Botao(
+                  icone: Icons.help_outline_rounded,
+                  rotulo: 'Legenda',
+                  aoTocar: () => mostrarCartaoAcao<void>(
+                    context,
+                    construir: (ctx) => ConteudoCartaoAcao(
+                      ilustracao: const Caixa3D(tamanho: 72),
+                      titulo: 'Como ler a prateleira',
+                      texto: 'A quantidade de caixas mostra como está o saldo daquela posição.',
+                      miolo: const LegendaVolumes(),
+                      principal: 'Entendi',
+                      aoPrincipal: () => Navigator.pop(ctx),
+                    ),
                   ),
+                ),
+                const SizedBox(height: Espaco.p),
+                _Botao(
+                  icone: Icons.view_week_outlined,
+                  rotulo: 'Corredores · ${local.corredores.length}',
+                  destaque: true,
+                  aoTocar: () => abrirCorredores(context, ref, local, celula),
                 ),
               ],
             ),
@@ -210,55 +111,79 @@ class _Numero extends StatelessWidget {
   }
 }
 
-class _CartaoCorredor extends StatelessWidget {
-  const _CartaoCorredor({required this.sigla, required this.nome, required this.forma, required this.ocupadas, required this.total, required this.selecionado, required this.aoTocar});
-  final String sigla;
-  final String nome;
-  final FormaCaixa3D forma;
+/// Números do galpão por cima da cena, em vidro para não tapar.
+class _Numeros extends StatelessWidget {
+  const _Numeros({required this.ocupacao, required this.ocupadas, required this.total, required this.lancamentos});
+  final double ocupacao;
   final int ocupadas;
   final int total;
-  final bool selecionado;
-  final VoidCallback aoTocar;
+  final int lancamentos;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cor = Theme.of(context).colorScheme.primary;
-    return Semantics(
-      button: true,
-      selected: selecionado,
-      label: 'Corredor $sigla, $nome, $ocupadas de $total posições ocupadas',
-      child: Superficie(
+    Widget bloco(IconData icone, String valor, String detalhe) => Expanded(
+      child: Row(
+        children: [
+          Icon(icone, size: 18, color: cor),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                text: valor,
+                style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                children: [TextSpan(text: '  $detalhe', style: t.bodySmall)],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return VidroFlutuante(
+      padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.p + 2),
+      child: Row(
+        children: [
+          bloco(Icons.view_in_ar_rounded, Formato.porcento(ocupacao, casas: 0), '$ocupadas/$total'),
+          const SizedBox(width: Espaco.m),
+          bloco(Icons.inventory_2_outlined, Formato.inteiro(lancamentos), 'hoje'),
+        ],
+      ),
+    );
+  }
+}
+
+/// Botão redondo de vidro que flutua sobre o galpão.
+class _Botao extends StatelessWidget {
+  const _Botao({required this.icone, required this.rotulo, required this.aoTocar, this.destaque = false});
+  final IconData icone;
+  final String rotulo;
+  final VoidCallback aoTocar;
+  final bool destaque;
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = Theme.of(context).colorScheme.primary;
+    return Material(
+      color: destaque ? cor : Cores.superficie.withValues(alpha: .94),
+      shape: const StadiumBorder(),
+      elevation: 2,
+      shadowColor: Colors.black26,
+      child: InkWell(
+        customBorder: const StadiumBorder(),
         onTap: aoTocar,
-        padding: const EdgeInsets.all(Espaco.m),
-        child: ExcludeSemantics(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: Medidas.botao),
+          padding: const EdgeInsets.symmetric(horizontal: Espaco.g),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 30,
-                    height: 30,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: selecionado ? cor : cor.withValues(alpha: .10), shape: BoxShape.circle),
-                    child: Text(sigla, style: TextStyle(fontWeight: FontWeight.w800, color: selecionado ? Colors.white : cor)),
-                  ),
-                  const Spacer(),
-                  Caixa3D(forma: forma, tamanho: 64, cor: cor, sombra: false),
-                ],
+              Icon(icone, size: 18, color: destaque ? Colors.white : Cores.texto),
+              const SizedBox(width: 6),
+              Text(
+                rotulo,
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: destaque ? Colors.white : Cores.texto),
               ),
-              const SizedBox(height: Espaco.p),
-              Text(nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: Espaco.p),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(Raio.total),
-                child: LinearProgressIndicator(value: total == 0 ? 0 : ocupadas / total, minHeight: 5, color: cor, backgroundColor: cor.withValues(alpha: .12)),
-              ),
-              const SizedBox(height: Espaco.xs),
-              Text('Posições ocupadas $ocupadas/$total', style: t.bodySmall?.copyWith(fontSize: 11.5)),
             ],
           ),
         ),

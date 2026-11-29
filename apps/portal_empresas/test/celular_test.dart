@@ -125,13 +125,13 @@ void main() {
     await abrirNoCelular(tester);
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/estoque/mapa');
     await tester.pumpAndSettle();
-    expect(find.text('Ocupação'), findsOneWidget);
-    // o celular usa o mesmo galpão da web (com movimento e tour); nos testes
-    // não há WebGL, então aparece a versão desenhada, com os mesmos dados
+    // o galpão ocupa a página inteira: os números ficam por cima e os
+    // corredores abrem em folha. Nos testes não há WebGL, então aparece a
+    // versão desenhada, com os mesmos dados.
     expect(find.byType(Estantes3D), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Corredores'), 300, scrollable: find.byType(Scrollable).first);
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.textContaining('Posições ocupadas').first);
+    expect(find.textContaining('/'), findsWidgets, reason: 'ocupação por cima do galpão');
+
+    await tester.tap(find.textContaining('Corredores ·'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Posições ocupadas').first);
     await tester.pumpAndSettle();

@@ -7,10 +7,12 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/motor.dart';
+import '../dominio/perfil.dart';
 import '../widgets/painel_ao_vivo.dart';
 import '../widgets/painel_atencao.dart';
 import '../widgets/painel_celular.dart';
 import '../widgets/painel_graficos.dart';
+import '../widgets/painel_operacao.dart';
 
 /// Painel do estoque, o coração do sistema: primeiro o que precisa de
 /// atenção, depois o que está acontecendo agora; os números e os gráficos
@@ -47,8 +49,11 @@ class _PainelEstoqueTelaState extends ConsumerState<PainelEstoqueTela> {
 
   @override
   Widget build(BuildContext context) {
-    // celular: início em cartões, feito para a tela pequena
-    if (MediaQuery.sizeOf(context).width < Quebra.celular) return const PainelCelular();
+    // celular: quem opera o galpão vê os botões do dia a dia; quem acompanha
+    // vê os números e o dinheiro
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) {
+      return perfilDoCargo(ref.watch(usuarioProvider)?.cargo) == PerfilCelular.operacao ? const PainelOperacao() : const PainelCelular();
+    }
     final motor = ref.watch(motorProvider);
     final cad = ref.watch(cadastrosProvider);
     final hoje = ref.watch(hojeProvider);

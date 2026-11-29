@@ -33,10 +33,18 @@ class CascaCelular extends ConsumerWidget {
     };
     bool pode(String c) => telas[c] != null && (u?.podeVer(telas[c]!) ?? false);
 
+    // quem opera o galpão tem a barra do dia a dia; quem acompanha tem o mapa
+    // e os serviços
+    final operacao = perfilDoCargo(u?.cargo) == PerfilCelular.operacao;
     final destinos = <_Destino>[
       if (pode('/estoque')) const _Destino('Início', Icons.home_outlined, Icons.home_rounded, caminho: '/estoque'),
-      if (pode('/estoque/mapa')) const _Destino('Mapa', Icons.view_in_ar_outlined, Icons.view_in_ar_rounded, caminho: '/estoque/mapa'),
-      if (pode('/estoque/atendimentos')) const _Destino('Serviço', Icons.assignment_turned_in_outlined, Icons.assignment_turned_in_rounded, caminho: '/estoque/atendimentos'),
+      if (operacao) ...[
+        if (pode('/estoque/leitor')) const _Destino('Ler', Icons.qr_code_scanner_outlined, Icons.qr_code_scanner_rounded, caminho: '/estoque/leitor'),
+        if (pode('/estoque/inventario')) const _Destino('Contar', Icons.fact_check_outlined, Icons.fact_check_rounded, caminho: '/estoque/inventario'),
+      ] else ...[
+        if (pode('/estoque/mapa')) const _Destino('Mapa', Icons.view_in_ar_outlined, Icons.view_in_ar_rounded, caminho: '/estoque/mapa'),
+        if (pode('/estoque/atendimentos')) const _Destino('Serviço', Icons.assignment_turned_in_outlined, Icons.assignment_turned_in_rounded, caminho: '/estoque/atendimentos'),
+      ],
       const _Destino('Mais', Icons.grid_view_outlined, Icons.grid_view_rounded),
     ];
     final atual = destinos.indexWhere((d) => d.caminho == caminho);
@@ -63,6 +71,14 @@ class CascaCelular extends ConsumerWidget {
                         children: [
                           MarcaEmpresa(nome: org.nome, logo: org.logo, asset: org.brasao, altura: 38, largura: org.temMarca ? 70 : 38),
                           const Spacer(),
+                          _Redondo(
+                            child: IconButton(
+                              tooltip: 'Pergunte ao estoque',
+                              onPressed: () => abrirAssistenteEstoque(context, ref),
+                              icon: const Icon(Icons.auto_awesome_outlined),
+                            ),
+                          ),
+                          const SizedBox(width: Espaco.p),
                           const _Redondo(child: SinoAvisos()),
                         ],
                       ),
@@ -183,10 +199,13 @@ class CascaCelular extends ConsumerWidget {
   /// Mais: as outras telas que funcionam no celular e o perfil.
   void _abrirMais(BuildContext context, WidgetRef ref, Map<String, TelaModulo> telas, bool Function(String) pode) {
     final u = ref.read(usuarioProvider);
-    final naBarra = {'/estoque', '/estoque/mapa', '/estoque/atendimentos'};
+    final operacao = perfilDoCargo(u?.cargo) == PerfilCelular.operacao;
+    final naBarra = operacao ? {'/estoque', '/estoque/leitor', '/estoque/inventario'} : {'/estoque', '/estoque/mapa', '/estoque/atendimentos'};
+    // no celular quem opera só executa: cotação e cadastros ficam no computador
+    const soNaGestao = {'/compras'};
     final lista = [
       for (final c in telasNoCelular)
-        if (!naBarra.contains(c) && pode(c)) telas[c]!,
+        if (!naBarra.contains(c) && pode(c) && !(operacao && soNaGestao.contains(c))) telas[c]!,
     ];
     // modal padrão (no celular ocupa a tela): na web não existe painel de baixo
     mostrarModal<void>(
