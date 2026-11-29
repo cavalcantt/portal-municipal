@@ -30,8 +30,10 @@ void main() {
   testWidgets('celular: barra embaixo e início em cartões', (tester) async {
     await abrirNoCelular(tester);
     expect(find.byType(Drawer), findsNothing);
-    expect(find.byTooltip('Lançar'), findsOneWidget);
-    for (final r in ['Início', 'Mapa', 'Serviço', 'Mais']) {
+    // o botão redondo da barra é a IA
+    expect(find.byTooltip('Pergunte ao estoque'), findsOneWidget);
+    // gestão: a navegação das especificações (Home, Mapa 3D, Relatórios)
+    for (final r in ['Início', 'Mapa 3D', 'Relatórios', 'Mais']) {
       expect(find.text(r), findsOneWidget, reason: r);
     }
     expect(find.text('Precisa de atenção'), findsOneWidget);
@@ -40,16 +42,15 @@ void main() {
     expect(find.text('Ver gráficos'), findsNothing, reason: 'os gráficos ficam no computador');
   });
 
-  testWidgets('celular: Lançar abre entrada, saída e leitura', (tester) async {
+  testWidgets('celular: o botão redondo abre a IA e ela responde pelos dados', (tester) async {
     await abrirNoCelular(tester);
-    await tester.tap(find.byTooltip('Lançar'));
+    await tester.tap(find.byTooltip('Pergunte ao estoque'));
     await tester.pumpAndSettle();
-    for (final r in ['Entrada', 'Saída', 'Transferência', 'Ajuste', 'Ler placa ou código', 'Baixa por serviço']) {
-      expect(find.text(r), findsOneWidget, reason: r);
-    }
-    expect(tester.takeException(), isNull, reason: 'folha do Lançar');
-    await tester.tap(find.text('Entrada'));
+    expect(find.text('Pergunte ao estoque'), findsWidgets);
+    await tester.tap(find.widgetWithText(ActionChip, 'O que está faltando?'));
     await tester.pumpAndSettle();
+    // a resposta sai dos alertas de agora, não de texto fixo
+    expect(find.textContaining(RegExp(r'repor|mínimo|completo')), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -129,9 +130,14 @@ void main() {
     // corredores abrem em folha. Nos testes não há WebGL, então aparece a
     // versão desenhada, com os mesmos dados.
     expect(find.byType(Estantes3D), findsOneWidget);
-    expect(find.textContaining('/'), findsWidgets, reason: 'ocupação por cima do galpão');
-
-    await tester.tap(find.textContaining('Corredores ·'));
+    // nada empilhado sobre o galpão: um botão só, que abre o painel
+    await tester.tap(find.text('Painel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Para onde olhar'), findsOneWidget);
+    final corredores = find.textContaining('Corredores e posições');
+    await tester.ensureVisible(corredores);
+    await tester.pumpAndSettle();
+    await tester.tap(corredores);
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Posições ocupadas').first);
     await tester.pumpAndSettle();

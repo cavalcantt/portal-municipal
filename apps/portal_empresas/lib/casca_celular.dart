@@ -10,13 +10,13 @@ import 'catalogo.dart';
 
 /// Telas que abrem no celular. As outras (cadastros, configurações, kits,
 /// equipe e acessos, grades) ficam no computador; o link direto ainda abre.
-const telasNoCelular = {'/estoque', '/estoque/mapa', '/estoque/atendimentos', '/estoque/leitor', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade', '/estoque/inventario', '/compras'};
+const telasNoCelular = {'/estoque', '/estoque/mapa', '/estoque/atendimentos', '/estoque/leitor', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade', '/estoque/inventario', '/estoque/relatorios', '/compras'};
 
 final _sombra = [BoxShadow(color: const Color(0xFF0F172A).withValues(alpha: .12), blurRadius: 28, offset: const Offset(0, 10))];
 
 /// Moldura do celular no estilo dos apps: topo limpo (logo e avisos), a tela,
-/// e embaixo uma barra flutuante em pílula com o botão "+" redondo ao lado,
-/// que abre o menu de lançamento.
+/// e embaixo uma barra flutuante em pílula com o botão redondo da IA ao
+/// lado, que abre o "Pergunte ao estoque".
 class CascaCelular extends ConsumerWidget {
   const CascaCelular({super.key, required this.caminho, required this.child});
   final String caminho;
@@ -39,16 +39,16 @@ class CascaCelular extends ConsumerWidget {
     final destinos = <_Destino>[
       if (pode('/estoque')) const _Destino('Início', Icons.home_outlined, Icons.home_rounded, caminho: '/estoque'),
       if (operacao) ...[
-        if (pode('/estoque/leitor')) const _Destino('Ler', Icons.qr_code_scanner_outlined, Icons.qr_code_scanner_rounded, caminho: '/estoque/leitor'),
-        if (pode('/estoque/inventario')) const _Destino('Contar', Icons.fact_check_outlined, Icons.fact_check_rounded, caminho: '/estoque/inventario'),
+        if (pode('/estoque/itens')) const _Destino('Materiais', Icons.inventory_2_outlined, Icons.inventory_2_rounded, caminho: '/estoque/itens'),
+        if (pode('/estoque/movimentacoes')) const _Destino('Lançar', Icons.swap_vert_rounded, Icons.swap_vert_rounded, caminho: '/estoque/movimentacoes'),
+        if (pode('/estoque/validade')) const _Destino('Validade', Icons.event_available_outlined, Icons.event_available_rounded, caminho: '/estoque/validade'),
       ] else ...[
-        if (pode('/estoque/mapa')) const _Destino('Mapa', Icons.view_in_ar_outlined, Icons.view_in_ar_rounded, caminho: '/estoque/mapa'),
-        if (pode('/estoque/atendimentos')) const _Destino('Serviço', Icons.assignment_turned_in_outlined, Icons.assignment_turned_in_rounded, caminho: '/estoque/atendimentos'),
+        if (pode('/estoque/mapa')) const _Destino('Mapa 3D', Icons.view_in_ar_outlined, Icons.view_in_ar_rounded, caminho: '/estoque/mapa'),
+        if (pode('/estoque/relatorios')) const _Destino('Relatórios', Icons.summarize_outlined, Icons.summarize_rounded, caminho: '/estoque/relatorios'),
       ],
       const _Destino('Mais', Icons.grid_view_outlined, Icons.grid_view_rounded),
     ];
     final atual = destinos.indexWhere((d) => d.caminho == caminho);
-    final lancar = pode('/estoque/movimentacoes') || pode('/estoque/leitor');
 
     final cor = Theme.of(context).colorScheme.primary;
     return Scaffold(
@@ -71,14 +71,6 @@ class CascaCelular extends ConsumerWidget {
                         children: [
                           MarcaEmpresa(nome: org.nome, logo: org.logo, asset: org.brasao, altura: 38, largura: org.temMarca ? 70 : 38),
                           const Spacer(),
-                          _Redondo(
-                            child: IconButton(
-                              tooltip: 'Pergunte ao estoque',
-                              onPressed: () => abrirAssistenteEstoque(context, ref),
-                              icon: const Icon(Icons.auto_awesome_outlined),
-                            ),
-                          ),
-                          const SizedBox(width: Espaco.p),
                           const _Redondo(child: SinoAvisos()),
                         ],
                       ),
@@ -112,7 +104,8 @@ class CascaCelular extends ConsumerWidget {
                     Expanded(
                       child: _Pilula(destinos: destinos, atual: atual, aoTocar: (d) => d.caminho == null ? _abrirMais(context, ref, telas, pode) : context.go(d.caminho!)),
                     ),
-                    if (lancar) ...[const SizedBox(width: 12), Builder(builder: (ctx) => _BotaoMais(aoTocar: () => _abrirLancar(ctx, ref, pode)))],
+                    const SizedBox(width: 12),
+                    Builder(builder: (ctx) => _BotaoIa(aoTocar: () => abrirAssistenteEstoque(ctx, ref))),
                   ],
                 ),
               ),
@@ -124,83 +117,12 @@ class CascaCelular extends ConsumerWidget {
   }
 
   /// "+": menu flutuante acima do botão com as execuções do dia a dia.
-  void _abrirLancar(BuildContext context, WidgetRef ref, bool Function(String) pode) {
-    final opcoes = <(String, IconData, VoidCallback)>[
-      if (pode('/estoque/leitor')) ('Ler placa ou código', Icons.qr_code_scanner_rounded, () => context.go('/estoque/leitor')),
-      if (pode('/estoque/movimentacoes')) ...[
-        ('Entrada', Icons.south_west_rounded, () => abrirEntrada(context, ref)),
-        ('Saída', Icons.north_east_rounded, () => abrirSaida(context, ref)),
-        ('Transferência', Icons.swap_horiz_rounded, () => abrirTransferencia(context, ref)),
-        ('Ajuste', Icons.tune_rounded, () => abrirAjuste(context, ref)),
-      ],
-      if (pode('/estoque/atendimentos')) ('Baixa por serviço', Icons.assignment_turned_in_outlined, () => context.go('/estoque/atendimentos')),
-    ];
-    final baixo = 16 + MediaQuery.paddingOf(context).bottom + 70;
-    showGeneralDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Fechar',
-      barrierColor: Colors.black.withValues(alpha: .18),
-      transitionDuration: const Duration(milliseconds: 220),
-      pageBuilder: (ctx, _, _) => Stack(
-        children: [
-          Positioned(
-            right: 16,
-            bottom: baixo,
-            width: 250,
-            // a sombra fica por fora do menu (por dentro ela acinzenta o branco)
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: _sombra),
-              child: Material(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final (i, o) in opcoes.indexed) ...[
-                      if (i > 0) const Divider(height: 1, indent: 52),
-                      InkWell(
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          o.$3();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                          child: Row(
-                            children: [
-                              Icon(o.$2, size: 21, color: Cores.texto),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Text(o.$1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      transitionBuilder: (_, a, _, filho) {
-        final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
-        return FadeTransition(
-          opacity: c,
-          child: ScaleTransition(scale: Tween(begin: .92, end: 1.0).animate(c), alignment: Alignment.bottomRight, child: filho),
-        );
-      },
-    );
-  }
-
-  /// Mais: as outras telas que funcionam no celular e o perfil.
   void _abrirMais(BuildContext context, WidgetRef ref, Map<String, TelaModulo> telas, bool Function(String) pode) {
     final u = ref.read(usuarioProvider);
     final operacao = perfilDoCargo(u?.cargo) == PerfilCelular.operacao;
-    final naBarra = operacao ? {'/estoque', '/estoque/leitor', '/estoque/inventario'} : {'/estoque', '/estoque/mapa', '/estoque/atendimentos'};
+    final naBarra = operacao
+        ? {'/estoque', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade'}
+        : {'/estoque', '/estoque/mapa', '/estoque/relatorios'};
     // no celular quem opera só executa: cotação e cadastros ficam no computador
     const soNaGestao = {'/compras'};
     final lista = [
@@ -348,15 +270,15 @@ class _Pilula extends StatelessWidget {
   }
 }
 
-class _BotaoMais extends StatelessWidget {
-  const _BotaoMais({required this.aoTocar});
+class _BotaoIa extends StatelessWidget {
+  const _BotaoIa({required this.aoTocar});
   final VoidCallback aoTocar;
 
   @override
   Widget build(BuildContext context) {
     final cor = Theme.of(context).colorScheme.primary;
     return Tooltip(
-      message: 'Lançar',
+      message: 'Pergunte ao estoque',
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -368,7 +290,7 @@ class _BotaoMais extends StatelessWidget {
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: aoTocar,
-            child: const SizedBox(width: 64, height: 64, child: Icon(Icons.add_rounded, color: Colors.white, size: 30)),
+            child: const SizedBox(width: 64, height: 64, child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 28)),
           ),
         ),
       ),

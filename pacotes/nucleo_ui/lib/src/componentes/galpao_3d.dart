@@ -18,7 +18,7 @@ export 'galpao_3d_partes.dart' show LegendaVolumes;
 /// o tour passa por tudo sozinho. Clique numa posição para operar nela.
 /// Sem WebGL (e nos testes) mostra as [Estantes3D] desenhadas.
 class Galpao3D extends StatefulWidget {
-  const Galpao3D({super.key, required this.corredores, required this.niveis, required this.celula, this.temas = const [], this.aoMover, this.altura = 620, this.telaCheia = false, this.aoTelaCheia, this.compacto = false});
+  const Galpao3D({super.key, required this.corredores, required this.niveis, required this.celula, this.temas = const [], this.aoMover, this.altura = 620, this.telaCheia = false, this.aoTelaCheia, this.compacto = false, this.tituloPainel, this.extrasPainel});
 
   final List<String> corredores;
   final int niveis;
@@ -36,6 +36,10 @@ class Galpao3D extends StatefulWidget {
   /// Celular: a cena ocupa tudo, sem a barra de ferramentas; por cima só os
   /// corredores, o "Precisa de atenção" e o cartão da posição embaixo.
   final bool compacto;
+
+  /// No modo compacto, o que a tela acrescenta ao painel do galpão.
+  final String? tituloPainel;
+  final Widget? extrasPainel;
 
   @override
   State<Galpao3D> createState() => _Galpao3DState();
@@ -243,11 +247,14 @@ class _Galpao3DState extends State<Galpao3D> {
       }
       if (s.data != true) {
         if (widget.compacto) {
-          // celular sem WebGL: a versão desenhada, encaixada na altura. Sem
-          // rolagem própria: a página é que rola, senão o mapa come o arrasto.
-          return SizedBox(
-            height: widget.altura,
-            child: ClipRect(
+          // celular sem WebGL: a cena é a desenhada, mas o painel é o mesmo.
+          // Sem rolagem própria: a página é que rola, senão o mapa come o
+          // arrasto.
+          return _compacto(
+            context,
+            _fila(),
+            _selecionada == null || !_existe(_selecionada) ? null : _cel(_selecionada!),
+            ClipRect(
               child: OverflowBox(
                 alignment: Alignment.topCenter,
                 maxHeight: double.infinity,
@@ -287,7 +294,18 @@ class _Galpao3DState extends State<Galpao3D> {
       for (final e in todas)
         if (!e.$2.vazia) e,
     ];
-    if (widget.compacto) return _compacto(context, fila, sel);
+    if (widget.compacto) {
+      return _compacto(
+        context,
+        fila,
+        sel,
+        vistaCena3d((el) {
+          final dados = _dados();
+          _enviado = dados;
+          _cena = Cena3d.criar(el, dados, _evento);
+        }),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -389,7 +407,7 @@ class _Galpao3DState extends State<Galpao3D> {
 
   /// Celular: a cena ocupa tudo; por cima só os corredores, o "Precisa de
   /// atenção" e o cartão da posição (ver [Galpao3DCompacto]).
-  Widget _compacto(BuildContext context, List<String> fila, CelulaMapa? sel) => Galpao3DCompacto(
+  Widget _compacto(BuildContext context, List<String> fila, CelulaMapa? sel, Widget cena) => Galpao3DCompacto(
     altura: widget.altura,
     siglas: [for (final c in widget.corredores) _sigla(c)],
     foco: _foco,
@@ -404,13 +422,9 @@ class _Galpao3DState extends State<Galpao3D> {
     aoFecharSelecionada: () => _evento('fundo', ''),
     emTour: _tour != null,
     aoTour: _alternarTour,
+    titulo: widget.tituloPainel,
+    extras: widget.extrasPainel,
     faixaTour: _faixaTour,
-    passoTour: _passo + 1,
-    totalTour: widget.corredores.length + 1,
-    cena: vistaCena3d((el) {
-      final dados = _dados();
-      _enviado = dados;
-      _cena = Cena3d.criar(el, dados, _evento);
-    }),
+    cena: cena,
   );
 }

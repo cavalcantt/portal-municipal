@@ -19,6 +19,7 @@ import 'src/telas/mapa_estoque_tela.dart';
 import 'src/telas/movimentacoes_tela.dart';
 import 'src/telas/operacao_tela.dart';
 import 'src/telas/painel_tela.dart';
+import 'src/telas/relatorios_tela.dart';
 import 'src/telas/validade_tela.dart';
 
 export 'src/dados/consulta_produto.dart' show ConsultaProduto, consultaProdutoProvider, FalhaLeitura;
@@ -31,6 +32,7 @@ export 'src/dominio/perfil.dart';
 export 'src/dominio/servicos.dart' show KitServico, Atendimento, EtapaAtendimento;
 export 'src/telas/operacao_tela.dart' show OperacaoTela, TipoOperacao;
 export 'src/telas/painel_tela.dart' show PainelEstoqueTela;
+export 'src/telas/relatorios_tela.dart' show RelatoriosTela;
 export 'src/widgets/assistente_estoque.dart' show abrirAssistenteEstoque;
 export 'src/widgets/formularios.dart' show abrirEntrada, abrirSaida, abrirTransferencia, abrirAjuste;
 
@@ -108,6 +110,7 @@ final moduloEstoque = DefinicaoModulo(
     GrupoTelas('Controle', [
       _t('/estoque/validade', 'Validade e lotes', 'Vencidos, vencendo e descarte', Icons.event_busy_outlined, _operacao, () => const ValidadeTela()),
       _t('/estoque/inventario', 'Inventário', 'Contagem e acurácia', Icons.fact_check_outlined, _operacao, () => const InventarioTela()),
+      _t('/estoque/relatorios', 'Relatórios', 'Prévia na tela e exportação', Icons.summarize_outlined, _gestao, () => const RelatoriosTela()),
     ]),
     GrupoTelas('Cadastros', [
       _t('/estoque/categorias', 'Categorias de itens', 'Grupos e prefixo do código', Icons.category_outlined, _cadastro, () => const CategoriasTela()),
