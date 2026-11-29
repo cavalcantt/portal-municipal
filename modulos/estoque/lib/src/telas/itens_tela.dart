@@ -10,6 +10,7 @@ import '../dominio/movimento.dart';
 import '../widgets/apoio.dart';
 import '../widgets/cadastro_material.dart';
 import '../widgets/ficha_item.dart';
+import '../widgets/painel_materiais.dart';
 
 /// Itens e saldos: cada item com o saldo de todos os locais, o mínimo, o
 /// custo médio e para quantos dias dá.
@@ -52,6 +53,9 @@ class _ItensSaldosTelaState extends ConsumerState<ItensSaldosTela> {
 
   @override
   Widget build(BuildContext context) {
+    // celular: busca, quatro filtros e a lista enxuta; a grade e as
+    // colunas ficam no computador
+    if (MediaQuery.sizeOf(context).shortestSide < Quebra.celular) return const PainelMateriais();
     final cad = ref.watch(cadastrosProvider);
     final motor = ref.watch(motorProvider);
     final hoje = ref.watch(hojeProvider);

@@ -8,6 +8,7 @@ import '../dados/providers.dart';
 import '../dominio/motor.dart';
 import '../widgets/apoio.dart';
 import '../widgets/ficha_lote.dart';
+import '../widgets/painel_validade.dart';
 
 /// Validade e lotes: o que já venceu, o que vence em 30, 60 e 90 dias, e o
 /// dinheiro em risco. Lote vencido não sai: vai para descarte com registro.
@@ -51,6 +52,8 @@ class _ValidadeTelaState extends ConsumerState<ValidadeTela> {
 
   @override
   Widget build(BuildContext context) {
+    // celular: números, busca, faixas e a lista; tocar abre o lote
+    if (MediaQuery.sizeOf(context).shortestSide < Quebra.celular) return const PainelValidade();
     final cad = ref.watch(cadastrosProvider);
     final motor = ref.watch(motorProvider);
     final hoje = ref.watch(hojeProvider);

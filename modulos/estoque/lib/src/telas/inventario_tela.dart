@@ -9,6 +9,7 @@ import '../dados/providers.dart';
 import '../dominio/inventario.dart';
 import '../dominio/motor.dart';
 import '../widgets/apoio.dart';
+import '../widgets/painel_inventario.dart';
 
 /// Inventário: contagem cega por local (quem conta não vê o saldo do
 /// sistema). No fim, o sistema mostra as diferenças e lança os ajustes.
@@ -35,6 +36,8 @@ class _InventarioTelaState extends ConsumerState<InventarioTela> {
 
   @override
   Widget build(BuildContext context) {
+    // celular: a contagem cabe na mão — nome em cima, menos e mais embaixo
+    if (MediaQuery.sizeOf(context).shortestSide < Quebra.celular) return const PainelInventario();
     final cad = ref.watch(cadastrosProvider);
     final motor = ref.watch(motorProvider);
     final contagens = ref.watch(inventariosProvider);
