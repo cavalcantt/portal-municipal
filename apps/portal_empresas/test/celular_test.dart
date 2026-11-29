@@ -126,8 +126,10 @@ void main() {
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/estoque/mapa');
     await tester.pumpAndSettle();
     expect(find.text('Ocupação'), findsOneWidget);
-    expect(find.byType(GalpaoIso), findsOneWidget);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    // o celular usa o mesmo galpão da web (com movimento e tour); nos testes
+    // não há WebGL, então aparece a versão desenhada, com os mesmos dados
+    expect(find.byType(Estantes3D), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Corredores'), 300, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.textContaining('Posições ocupadas').first);
     await tester.pumpAndSettle();
@@ -159,11 +161,10 @@ void main() {
     await abrirNoCelular(tester);
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/estoque/leitor');
     await tester.pumpAndSettle();
-    expect(find.text('Ler placa ou código'), findsOneWidget);
-    expect(find.byTooltip('Abrir a câmera'), findsOneWidget);
-    await tester.ensureVisible(find.byTooltip('Digitar o código'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Digitar o código'));
+    // a câmera ocupa a tela e já abre lendo: o botão do meio fecha
+    expect(find.textContaining('Aponte para o QR'), findsOneWidget);
+    expect(find.byTooltip('Fechar a câmera'), findsOneWidget);
+    await tester.tap(find.byTooltip('Digitar o código').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Código'), 'EST-0002');
     await tester.tap(find.text('Ler'));

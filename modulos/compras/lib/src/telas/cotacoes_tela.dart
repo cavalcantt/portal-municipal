@@ -7,6 +7,8 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/providers.dart';
 import '../dominio/compras.dart';
 import '../widgets/cotacao_acoes.dart';
+import '../widgets/cotacao_auto.dart';
+import '../widgets/cotacao_detalhe.dart';
 
 /// Cotações: pede preço aos fornecedores pelo WhatsApp, lança as respostas e
 /// compara no mapa. O menor preço de cada item fica marcado.
@@ -17,15 +19,11 @@ class CotacoesTela extends ConsumerStatefulWidget {
     PassoAjuda(titulo: 'Cotações', texto: 'Peça preço aos fornecedores, lance o que cada um respondeu e veja quem tem o menor preço de cada item.'),
     PassoAjuda(
       alvo: 'nova',
-      titulo: 'Nova cotação',
-      texto: 'Os itens que o estoque marcou como abaixo do mínimo já vêm escolhidos, com a quantidade sugerida. Os fornecedores que vendem essas categorias também.',
+      titulo: 'Pedir cotação',
+      texto: '"Cotar o que o estoque pede" monta sozinho a cotação com tudo que está abaixo do mínimo e já chama os fornecedores daquelas categorias. "Nova cotação" é quando você quer escolher na mão.',
     ),
-    PassoAjuda(
-      alvo: 'lista',
-      titulo: 'WhatsApp',
-      texto: '"WhatsApp" abre a conversa com o fornecedor e a mensagem pronta com a lista dos itens. Você confere e envia. Quando ele responder, use "Lançar resposta".',
-    ),
-    PassoAjuda(alvo: 'lista', titulo: 'Fechar', texto: 'O mapa marca o menor preço de cada item. "Fechar" escolhe os vencedores e deixa mandar o pedido para cada um pelo WhatsApp.'),
+    PassoAjuda(alvo: 'lista', titulo: 'Acompanhar', texto: 'Cada cotação mostra quantos já responderam e o melhor preço até agora. Toque para ver os fornecedores, mandar WhatsApp e lançar as respostas.'),
+    PassoAjuda(alvo: 'fornecedores', titulo: 'Fornecedores', texto: 'Quem está cadastrado, o que vende e em quantos dias entrega. "Pedir preço" começa uma cotação já com ele.'),
   ];
 
   @override
@@ -34,6 +32,7 @@ class CotacoesTela extends ConsumerStatefulWidget {
 
 class _CotacoesTelaState extends ConsumerState<CotacoesTela> {
   int _filtro = 0;
+  String _busca = '';
   bool _abriuPeloLink = false;
 
   @override
@@ -54,19 +53,33 @@ class _CotacoesTelaState extends ConsumerState<CotacoesTela> {
   Widget build(BuildContext context) {
     final cotacoes = ref.watch(cotacoesProvider);
     final cad = ref.watch(cadastrosProvider);
+    final pedindo = ref.watch(necessidadesCompraProvider);
     final abertas = cotacoes.where((c) => !c.fechada).toList();
-    final lista = [
-      for (final c in cotacoes)
-        if (_filtro == 0 ? !c.fechada : c.fechada) c,
-    ];
     final aguardando = abertas.fold(0, (s, c) => s + c.propostas.where((p) => !p.respondida).length);
     final economia = cotacoes.fold(0.0, (s, c) => s + c.economia());
+    final emJogo = abertas.fold(0.0, (s, c) => s + c.totalVencedor());
+
+    final busca = _busca.trim().toLowerCase();
+    final lista = [
+      for (final c in cotacoes)
+        if ((_filtro == 0 ? !c.fechada : c.fechada) &&
+            (busca.isEmpty || '${c.codigo} ${[for (final i in c.itens) cad.item(i.item)?.rotulo ?? i.item].join(' ')}'.toLowerCase().contains(busca)))
+          c,
+    ];
 
     return TelaPadrao(
       titulo: 'Cotações',
       subtitulo: 'Preço com os fornecedores pelo WhatsApp e mapa comparativo',
       passos: CotacoesTela.passos,
       filhos: [
+        CartaoDestaque3D(
+          titulo: 'Economia nas cotações',
+          subtitulo: 'Diferença entre o menor preço e a média das respostas',
+          emblema: const Caixa3D(forma: FormaCaixa3D.esteira, tamanho: 56),
+          metrica: Formato.moeda(economia, casas: 0),
+          variacao: '${cotacoes.length} no total',
+          seloVivo: aguardando > 0 ? '$aguardando esperando' : null,
+        ),
         Grade(
           maxColunas: 3,
           larguraMinima: 220,
@@ -79,18 +92,34 @@ class _CotacoesTelaState extends ConsumerState<CotacoesTela> {
               cor: aguardando > 0 ? Cores.alerta : Cores.sucesso,
               detalhe: 'Fornecedores que ainda não mandaram preço',
             ),
-            CartaoIndicador(rotulo: 'Economia nas cotações', valor: Formato.moeda(economia, casas: 0), icone: Icons.savings_outlined, cor: Cores.sucesso, detalhe: 'Menor preço contra a média'),
+            CartaoIndicador(rotulo: 'Em negociação', valor: Formato.moeda(emJogo, casas: 0), icone: Icons.sell_outlined, cor: Cores.info, detalhe: 'Pelo menor preço das cotações abertas'),
           ],
         ),
         AlvoAjuda(
           id: 'nova',
           child: BarraAcoesLista(
-            acoes: [FilledButton.icon(onPressed: () => abrirNovaCotacao(context, ref), icon: const Icon(Icons.add_rounded, size: 18), label: const Text('Nova cotação'))],
+            dica: pedindo.isEmpty ? 'Nada abaixo do mínimo agora' : 'O estoque está pedindo ${Formato.plural(pedindo.length, 'item', 'itens')}',
+            acoes: [
+              if (pedindo.isNotEmpty)
+                FilledButton.icon(
+                  onPressed: () async {
+                    final c = await cotarOqueOEstoquePede(context, ref);
+                    if (c != null && context.mounted) await abrirDetalheCotacao(context, ref, c.codigo);
+                  },
+                  icon: const Icon(Icons.bolt_rounded, size: 18),
+                  label: Text('Cotar o que o estoque pede · ${pedindo.length}'),
+                ),
+              OutlinedButton.icon(
+                onPressed: () => abrirNovaCotacao(context, ref),
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Nova cotação'),
+              ),
+            ],
           ),
         ),
         BarraFiltros(
-          dica: 'Buscar cotação',
-          aoBuscar: (_) {},
+          dica: 'Buscar cotação ou item',
+          aoBuscar: (v) => setState(() => _busca = v),
           rapidos: [
             FiltroRapido('Abertas', contagem: abertas.length),
             FiltroRapido('Fechadas', contagem: cotacoes.length - abertas.length),
@@ -100,257 +129,81 @@ class _CotacoesTelaState extends ConsumerState<CotacoesTela> {
         ),
         AlvoAjuda(
           id: 'lista',
-          child: lista.isEmpty
-              ? const EstadoVazio(titulo: 'Nenhuma cotação aqui', texto: 'Crie uma em "Nova cotação".', icone: Icons.request_quote_outlined)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final c in lista) ...[_CotacaoCartao(cotacao: c, cad: cad), const SizedBox(height: Espaco.m + 2)],
-                  ],
-                ),
+          child: ListaCartoes<Cotacao>(
+            itens: lista,
+            vazio: const EstadoVazio(titulo: 'Nenhuma cotação aqui', texto: 'Comece por "Cotar o que o estoque pede".', icone: Icons.request_quote_outlined),
+            cartao: (c) => _CartaoCotacao(cotacao: c),
+          ),
         ),
+        AlvoAjuda(id: 'fornecedores', child: _Fornecedores(fornecedores: cad.fornecedores)),
       ],
     );
   }
 }
 
-class _CotacaoCartao extends ConsumerWidget {
-  const _CotacaoCartao({required this.cotacao, required this.cad});
+/// Uma cotação na lista: em que pé está e quanto dá pelo menor preço.
+class _CartaoCotacao extends ConsumerWidget {
+  const _CartaoCotacao({required this.cotacao});
   final Cotacao cotacao;
-  final Cadastros cad;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = cotacao;
     final t = Theme.of(context).textTheme;
-    final venc = c.vencedores();
-    final vencedores = {for (final v in venc.values) v};
-    final celular = MediaQuery.sizeOf(context).width < Quebra.celular;
-    return Secao(
+    final c = cotacao;
+    final faltam = c.propostas.length - c.respondidas;
+    return CartaoItem(
+      inicio: Caixa3D(forma: FormaCaixa3D.caixa, tamanho: 42, cor: c.fechada ? Cores.sucesso : Cores.info),
       titulo: '${c.codigo} · ${Formato.plural(c.itens.length, 'item', 'itens')}',
       subtitulo: '${Formato.data(c.data)}${c.prazoResposta == null ? '' : ' · responder até ${Formato.data(c.prazoResposta!)}'} · ${c.respondidas} de ${c.propostas.length} responderam',
-      acao: c.fechada
-          ? const Etiqueta('Fechada', cor: Cores.sucesso)
-          : FilledButton.tonal(
-              onPressed: c.respondidas == 0
-                  ? null
-                  : () {
-                      ref.read(cotacoesProvider.notifier).fechar(c.codigo);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cotação fechada. Mande o pedido para cada vencedor pelo WhatsApp.')));
-                    },
-              child: const Text('Fechar'),
+      alerta: !c.fechada && faltam > 0 && c.respondidas > 0 ? (texto: 'Faltam $faltam', cor: Cores.alerta) : null,
+      explicacaoAlerta: 'Ainda não responderam. Cobre pelo WhatsApp no detalhe.',
+      etiquetas: [if (c.fechada) const Etiqueta('Fechada', cor: Cores.sucesso)],
+      direita: c.respondidas == 0
+          ? Text('sem resposta', style: t.bodySmall)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(Formato.moeda(c.totalVencedor(), casas: 0), style: t.titleMedium),
+                Text('economia ${Formato.moeda(c.economia(), casas: 0)}', style: t.bodySmall?.copyWith(color: Cores.sucesso, fontWeight: FontWeight.w700)),
+              ],
             ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text([for (final i in c.itens) '${Formato.quantidade(i.quantidade)} ${cad.item(i.item)?.unidade ?? ''} ${cad.item(i.item)?.descricao ?? i.item}'].join(' · '), style: t.bodySmall),
-          const SizedBox(height: Espaco.m),
-          for (final p in c.propostas) ...[
-            const Divider(height: 1),
-            if (celular) _PropostaCelular(cotacao: c, proposta: p, cad: cad, vencedor: vencedores.contains(p.fornecedor)) else Padding(
-              padding: const EdgeInsets.symmetric(vertical: Espaco.p),
-              child: Wrap(
-                spacing: Espaco.m,
-                runSpacing: Espaco.p,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(cad.fornecedor(p.fornecedor)?.nomeFantasia ?? p.fornecedor, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-                      Text(
-                        p.respondida
-                            ? 'Respondeu: ${Formato.moeda(p.total(c.itens.where((i) => p.precos.containsKey(i.item)).toList()))} · ${p.prazoDias} dias${p.frete > 0 ? ' · frete ${Formato.moeda(p.frete)}' : ''}'
-                            : p.enviadaEm == null
-                            ? 'Ainda não enviada'
-                            : 'Enviada ${Formato.dataHora(p.enviadaEm!)} · esperando resposta',
-                        style: t.bodySmall,
-                      ),
-                    ],
-                  ),
-                  Wrap(
-                    spacing: Espaco.p,
-                    runSpacing: Espaco.p,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (c.fechada && vencedores.contains(p.fornecedor))
-                        FilledButton.icon(
-                          onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, pedido: true),
-                          icon: const Icon(Icons.send_rounded, size: 18),
-                          label: const Text('Mandar pedido'),
-                        )
-                      else if (!c.fechada) ...[
-                        Etiqueta(
-                          p.respondida ? 'Respondeu' : (p.enviadaEm == null ? 'Não enviada' : 'Enviada'),
-                          cor: p.respondida ? Cores.sucesso : (p.enviadaEm == null ? Cores.textoSuave : Cores.info),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor),
-                          icon: const Icon(Icons.chat_outlined, size: 18),
-                          label: Text(p.enviadaEm == null ? 'WhatsApp' : 'Reenviar'),
-                        ),
-                        TextButton(
-                          onPressed: () => abrirResposta(context, ref, cotacao: c, fornecedor: p.fornecedor),
-                          child: Text(p.respondida ? 'Editar resposta' : 'Lançar resposta'),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (c.respondidas > 0) ...[const SizedBox(height: Espaco.m), _Mapa(cotacao: c, cad: cad)],
-        ],
-      ),
+      onTap: () => abrirDetalheCotacao(context, ref, c.codigo),
     );
   }
 }
 
-/// Fornecedor da cotação no celular: o nome com a situação no canto, o que
-/// respondeu embaixo e as ações numa linha alinhada à direita.
-class _PropostaCelular extends ConsumerWidget {
-  const _PropostaCelular({required this.cotacao, required this.proposta, required this.cad, required this.vencedor});
-  final Cotacao cotacao;
-  final Proposta proposta;
-  final Cadastros cad;
-  final bool vencedor;
+/// Os fornecedores cadastrados: o que vendem, em quanto tempo entregam e o
+/// atalho para pedir preço a um deles.
+class _Fornecedores extends ConsumerWidget {
+  const _Fornecedores({required this.fornecedores});
+  final List<Fornecedor> fornecedores;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = cotacao, p = proposta;
     final t = Theme.of(context).textTheme;
-    final situacao = p.respondida ? ('Respondeu', Cores.sucesso) : (p.enviadaEm == null ? ('Não enviada', Cores.textoSuave) : ('Enviada', Cores.info));
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Espaco.m),
+    final cad = ref.watch(cadastrosProvider);
+    return Secao(
+      titulo: 'Fornecedores cadastrados',
+      subtitulo: Formato.plural(fornecedores.length, 'fornecedor', 'fornecedores'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: Text(cad.fornecedor(p.fornecedor)?.nomeFantasia ?? p.fornecedor, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700))),
-              const SizedBox(width: Espaco.p),
-              if (c.fechada && vencedor) const Etiqueta('Vencedor', cor: Cores.sucesso) else if (!c.fechada) Etiqueta(situacao.$1, cor: situacao.$2),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            p.respondida
-                ? '${Formato.moeda(p.total(c.itens.where((i) => p.precos.containsKey(i.item)).toList()))} · ${p.prazoDias} dias${p.frete > 0 ? ' · frete ${Formato.moeda(p.frete)}' : ''}'
-                : p.enviadaEm == null
-                ? 'Ainda não enviada'
-                : 'Enviada ${Formato.dataHora(p.enviadaEm!)} · esperando resposta',
-            style: t.bodySmall,
-          ),
-          if (!c.fechada || vencedor) ...[
-            const SizedBox(height: Espaco.p),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: Espaco.p,
-              runSpacing: Espaco.p,
-              children: [
-                if (c.fechada)
-                  FilledButton.icon(
-                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, pedido: true),
-                    icon: const Icon(Icons.send_rounded, size: 18),
-                    label: const Text('Mandar pedido'),
-                  )
-                else ...[
-                  TextButton(
-                    onPressed: () => abrirResposta(context, ref, cotacao: c, fornecedor: p.fornecedor),
-                    child: Text(p.respondida ? 'Editar resposta' : 'Lançar resposta'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor),
-                    icon: const Icon(Icons.chat_outlined, size: 18),
-                    label: Text(p.enviadaEm == null ? 'WhatsApp' : 'Reenviar'),
-                  ),
-                ],
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Mapa comparativo: cada coluna um fornecedor, o menor preço marcado.
-class _Mapa extends StatelessWidget {
-  const _Mapa({required this.cotacao, required this.cad});
-  final Cotacao cotacao;
-  final Cadastros cad;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = cotacao;
-    final t = Theme.of(context).textTheme;
-    final venc = c.vencedores();
-    final props = c.propostas.where((p) => p.respondida).toList();
-    final poucas = !c.temTresPropostas && c.totalVencedor() > RegrasCompra.exigeTresCotacoes;
-    return Container(
-      padding: const EdgeInsets.all(Espaco.m),
-      decoration: BoxDecoration(color: Cores.fundo, borderRadius: BorderRadius.circular(Raio.m)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Mapa comparativo', style: t.titleSmall),
-          if (poucas && !c.fechada) Text('Menos de 3 respostas: acima de R\$ 1.500 o ideal são 3 cotações.', style: t.bodySmall?.copyWith(color: Cores.alerta)),
-          const SizedBox(height: Espaco.p),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: 300.0 + props.length * 160,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: 300,
-                        child: Text('Item', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
-                      ),
-                      for (final p in props)
-                        SizedBox(
-                          width: 160,
-                          child: Text(
-                            cad.fornecedor(p.fornecedor)?.nomeFantasia ?? p.fornecedor,
-                            textAlign: TextAlign.right,
-                            style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const Divider(),
-                  for (final i in c.itens)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          SizedBox(width: 300, child: Text('${Formato.quantidade(i.quantidade)} ${cad.item(i.item)?.unidade ?? ''} · ${cad.item(i.item)?.rotulo ?? i.item}', style: t.bodyMedium)),
-                          for (final p in props)
-                            SizedBox(
-                              width: 160,
-                              child: Align(
-                                alignment: Alignment.centerRight,
-                                child: p.precos[i.item] == null
-                                    ? Text('não tem', style: t.bodySmall?.copyWith(color: Cores.textoFraco))
-                                    : venc[i.item] == p.fornecedor
-                                    ? Etiqueta(Formato.moeda(p.precos[i.item]!), cor: Cores.sucesso, icone: Icons.check_rounded)
-                                    : Text(Formato.moeda(p.precos[i.item]!), style: t.bodyMedium),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
+          for (final f in fornecedores)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Espaco.p),
+              child: CartaoItem(
+                inicio: const Icon(Icons.storefront_outlined, size: 28),
+                titulo: f.nomeFantasia,
+                subtitulo:
+                    '${f.cidade} · entrega em ${Formato.plural(f.prazoEntregaDias, 'dia')} · ${Formato.porcento(f.pontualidade, casas: 0)} no prazo\n'
+                    'Vende: ${[for (final p in f.categorias) cad.categorias.where((c) => c.prefixo == p).firstOrNull?.nome ?? p].join(', ')}',
+                direita: OutlinedButton(
+                  onPressed: () => abrirNovaCotacao(context, ref),
+                  child: Text('Pedir preço', style: t.labelLarge),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: Espaco.p),
-          Text('Pelo menor preço: ${Formato.moeda(c.totalVencedor())} · economia de ${Formato.moeda(c.economia())}', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
         ],
       ),
     );
