@@ -119,13 +119,20 @@ class CascaCelular extends ConsumerWidget {
   void _abrirMais(BuildContext context, WidgetRef ref, Map<String, TelaModulo> telas, bool Function(String) pode) {
     final u = ref.read(usuarioProvider);
     final operacao = perfilDoCargo(u?.cargo) == PerfilCelular.operacao;
+    // o "Mais" de cada perfil: quem opera vê o que sobra do dia a dia; quem
+    // acompanha vê só serviço, materiais e movimentações
     final naBarra = operacao ? {'/estoque', '/estoque/itens', '/estoque/movimentacoes'} : {'/estoque', '/estoque/mapa', '/estoque/relatorios'};
-    // no celular quem opera só executa: cotação e cadastros ficam no computador
     const soNaGestao = {'/compras', '/estoque/relatorios'};
-    final lista = [
-      for (final c in telasNoCelular)
-        if (!naBarra.contains(c) && pode(c) && !(operacao && soNaGestao.contains(c))) telas[c]!,
-    ];
+    const noMaisDaGestao = ['/estoque/atendimentos', '/estoque/itens', '/estoque/movimentacoes'];
+    final lista = operacao
+        ? [
+            for (final c in telasNoCelular)
+              if (!naBarra.contains(c) && pode(c) && !soNaGestao.contains(c)) telas[c]!,
+          ]
+        : [
+            for (final c in noMaisDaGestao)
+              if (pode(c)) telas[c]!,
+          ];
     mostrarModal<void>(
       context,
       titulo: 'Mais',
