@@ -32,7 +32,6 @@ class _MapaCelularState extends ConsumerState<MapaCelular> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final cor = Theme.of(context).colorScheme.primary;
     final local = widget.local;
     final cad = ref.watch(cadastrosProvider);
     final motor = ref.watch(motorProvider);
@@ -46,11 +45,6 @@ class _MapaCelularState extends ConsumerState<MapaCelular> {
     final ocupadas = [for (var c = 0; c < local.corredores.length; c++) ocupadasNo(c)].fold(0, (s, v) => s + v);
     final agora = DateTime.now();
     final hoje = motor.movimentos.where((m) => m.quando.year == agora.year && m.quando.month == agora.month && m.quando.day == agora.day).length;
-    final atencao = [
-      for (var c = 0; c < local.corredores.length; c++)
-        for (var n = 0; n < local.niveis; n++)
-          if (!celula(n, c).vazia && (celula(n, c).cor == Cores.perigo || celula(n, c).cor == Cores.alerta)) 1,
-    ].length;
     const formas = [FormaCaixa3D.esteira, FormaCaixa3D.pilha, FormaCaixa3D.palete, FormaCaixa3D.caixa];
 
     return ListView(
@@ -89,26 +83,10 @@ class _MapaCelularState extends ConsumerState<MapaCelular> {
           ),
         ),
         const SizedBox(height: Espaco.m),
-        GalpaoIso(
-          siglas: local.corredores,
-          niveis: local.niveis,
-          celula: (c, n) => celula(n, c),
-          selecionado: _corredor,
-          aoSelecionar: (c) => setState(() => _corredor = c),
-          altura: 330,
-        ),
+        // o mesmo galpão da web: anda sozinho, mostra a rota e faz o tour
+        MapaGalpao(local: local, altura: 360, compacto: true),
         const SizedBox(height: Espaco.p),
-        Wrap(
-          spacing: Espaco.m,
-          runSpacing: Espaco.xs,
-          alignment: WrapAlignment.center,
-          children: [
-            _Legenda(cor: GalpaoIso.corCaixa(cor), texto: 'Ocupada'),
-            const _Legenda(cor: Cores.borda, texto: 'Livre'),
-            if (atencao > 0) const _Legenda(cor: Cores.alerta, texto: 'Atenção'),
-            if (atencao > 0) const _Legenda(cor: Cores.perigo, texto: 'Acabando'),
-          ],
-        ),
+        const LegendaVolumes(),
         const SizedBox(height: Espaco.gg),
         Text('Corredores', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: Espaco.m),
@@ -230,26 +208,6 @@ class _Numero extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Legenda extends StatelessWidget {
-  const _Legenda({required this.cor, required this.texto});
-  final Color cor;
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Container(
-        width: 10,
-        height: 10,
-        decoration: BoxDecoration(color: cor, borderRadius: BorderRadius.circular(3)),
-      ),
-      const SizedBox(width: Espaco.xs),
-      Text(texto, style: Theme.of(context).textTheme.bodySmall),
-    ],
-  );
 }
 
 class _CartaoCorredor extends StatelessWidget {

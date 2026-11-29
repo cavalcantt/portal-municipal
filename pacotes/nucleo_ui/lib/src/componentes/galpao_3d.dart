@@ -243,17 +243,15 @@ class _Galpao3DState extends State<Galpao3D> {
       }
       if (s.data != true) {
         if (widget.compacto) {
-          // celular sem WebGL: a versão desenhada, rolando dentro da altura da tela
+          // celular sem WebGL: a versão desenhada, encaixada na altura. Sem
+          // rolagem própria: a página é que rola, senão o mapa come o arrasto.
           return SizedBox(
             height: widget.altura,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Estantes3D(corredores: widget.corredores, niveis: widget.niveis, celula: widget.celula, temas: widget.temas),
-                  const SizedBox(height: Espaco.m),
-                  const LegendaVolumes(),
-                ],
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                maxHeight: double.infinity,
+                child: Estantes3D(corredores: widget.corredores, niveis: widget.niveis, celula: widget.celula, temas: widget.temas),
               ),
             ),
           );
@@ -398,11 +396,17 @@ class _Galpao3DState extends State<Galpao3D> {
     aoFocar: _focar,
     atencao: fila.length,
     aoAtencao: () {
+      _pararTour();
       _atencao = (_atencao + 1) % fila.length;
       _ir(fila[_atencao]);
     },
     selecionada: sel,
     aoFecharSelecionada: () => _evento('fundo', ''),
+    emTour: _tour != null,
+    aoTour: _alternarTour,
+    faixaTour: _faixaTour,
+    passoTour: _passo + 1,
+    totalTour: widget.corredores.length + 1,
     cena: vistaCena3d((el) {
       final dados = _dados();
       _enviado = dados;
