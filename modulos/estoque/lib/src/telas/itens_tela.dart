@@ -194,7 +194,6 @@ class _CartaoMaterial extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final saldo = motor.saldoItem(item.codigo);
-    final cob = motor.coberturaDias(item.codigo, hoje: hoje);
     final principal = alertas.isEmpty ? null : alertas.first;
     final porLocal = motor.saldoPorLocal(item.codigo);
     final maximo = item.maximo > 0 ? item.maximo : (item.minimo * 2).clamp(1, double.infinity).toDouble();
@@ -214,16 +213,15 @@ class _CartaoMaterial extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Nº ${item.codigo} · ${item.categoria.nome}${item.ativo ? '' : ' · inativo'}', style: t.bodySmall?.copyWith(color: Cores.textoFraco)),
-                    const SizedBox(height: 2),
                     Text(item.descricao, style: t.titleMedium),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
+                    // só onde está e o código: o resto abre no detalhe
                     Text(
                       [
-                        for (final e in porLocal.entries.take(2)) '${nomeLocal(cad, e.key)} ${Formato.quantidade(e.value)}',
-                        if (porLocal.length > 2) '+${porLocal.length - 2} locais',
-                        if (cob != null) 'dá para ${cob.floor()} dias',
-                        if (saiu > 0) 'saíram ${Formato.quantidade(saiu)} em 30 dias',
+                        'Nº ${item.codigo}',
+                        if (porLocal.isNotEmpty) nomeLocal(cad, porLocal.keys.first),
+                        if (porLocal.length > 1) '+${porLocal.length - 1}',
+                        if (!item.ativo) 'inativo',
                       ].join(' · '),
                       style: t.bodySmall,
                     ),

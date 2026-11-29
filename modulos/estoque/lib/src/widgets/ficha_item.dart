@@ -7,10 +7,14 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/providers.dart';
 import '../dominio/movimento.dart';
 import 'apoio.dart';
+import 'ficha_item_folha.dart';
 import 'formularios.dart';
 
 /// Ficha do item: o saldo em destaque, três números, onde está, os lotes e os
 /// últimos movimentos. Listas longas mostram poucas linhas e "Ver mais".
+///
+/// No celular abre em folha, subindo de baixo e ocupando só o que precisa;
+/// no computador abre no modal de sempre, com as ações no rodapé.
 Future<void> abrirFichaItem(BuildContext context, WidgetRef ref, String codigo) {
   final cad = ref.read(cadastrosProvider);
   final item = cad.item(codigo);
@@ -19,6 +23,8 @@ Future<void> abrirFichaItem(BuildContext context, WidgetRef ref, String codigo) 
     Navigator.pop(ctx);
     acao();
   }
+
+  if (MediaQuery.sizeOf(context).shortestSide < Quebra.celular) return abrirFichaItemEmFolha(context, ref, codigo);
 
   return mostrarModal<void>(
     context,

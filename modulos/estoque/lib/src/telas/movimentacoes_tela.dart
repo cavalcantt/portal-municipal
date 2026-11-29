@@ -8,6 +8,7 @@ import '../dados/providers.dart';
 import '../dominio/movimento.dart';
 import '../widgets/apoio.dart';
 import '../widgets/formularios.dart';
+import '../widgets/painel_lancamentos.dart';
 
 /// Movimentações: tudo o que entrou, saiu, mudou de lugar ou foi ajustado,
 /// com quem, quando e por quê. Daqui também se lança um movimento novo.
@@ -34,6 +35,9 @@ class _MovimentacoesTelaState extends ConsumerState<MovimentacoesTela> {
 
   @override
   Widget build(BuildContext context) {
+    // celular: as operações em cartões grandes e o pedido para compras;
+    // os filtros e a grade ficam no computador
+    if (MediaQuery.sizeOf(context).shortestSide < Quebra.celular) return const PainelLancamentos();
     final cad = ref.watch(cadastrosProvider);
     final motor = ref.watch(motorProvider);
     final hoje = ref.watch(hojeProvider);

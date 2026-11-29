@@ -56,6 +56,18 @@ class ConsumoServico extends EventoIntegracao {
   final double custoTotal;
 }
 
+/// Quem está no galpão pediu material para o time de compras: o que falta,
+/// quanto e por quê. Compras recebe como requisição aberta.
+class SolicitacaoCompra extends EventoIntegracao {
+  const SolicitacaoCompra({required super.quando, required super.quem, required this.setor, required this.itens, this.motivo, this.urgente = false});
+
+  /// Setor ou centro de custo de quem pediu.
+  final String setor;
+  final List<ItemEvento> itens;
+  final String? motivo;
+  final bool urgente;
+}
+
 /// O que o estoque precisa comprar (abaixo do mínimo ou acabando). Quem
 /// calcula é o Estoque; Compras só lê, pelo [necessidadesCompraProvider].
 @immutable

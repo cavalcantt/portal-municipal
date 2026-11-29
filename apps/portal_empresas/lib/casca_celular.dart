@@ -41,7 +41,6 @@ class CascaCelular extends ConsumerWidget {
       if (operacao) ...[
         if (pode('/estoque/itens')) const _Destino('Materiais', Icons.inventory_2_outlined, Icons.inventory_2_rounded, caminho: '/estoque/itens'),
         if (pode('/estoque/movimentacoes')) const _Destino('Lançar', Icons.swap_vert_rounded, Icons.swap_vert_rounded, caminho: '/estoque/movimentacoes'),
-        if (pode('/estoque/validade')) const _Destino('Validade', Icons.event_available_outlined, Icons.event_available_rounded, caminho: '/estoque/validade'),
       ] else ...[
         if (pode('/estoque/mapa')) const _Destino('Mapa 3D', Icons.view_in_ar_outlined, Icons.view_in_ar_rounded, caminho: '/estoque/mapa'),
         if (pode('/estoque/relatorios')) const _Destino('Relatórios', Icons.summarize_outlined, Icons.summarize_rounded, caminho: '/estoque/relatorios'),
@@ -116,20 +115,17 @@ class CascaCelular extends ConsumerWidget {
     );
   }
 
-  /// "+": menu flutuante acima do botão com as execuções do dia a dia.
+  /// "Mais": as telas que não couberam na barra, e quem está usando o app.
   void _abrirMais(BuildContext context, WidgetRef ref, Map<String, TelaModulo> telas, bool Function(String) pode) {
     final u = ref.read(usuarioProvider);
     final operacao = perfilDoCargo(u?.cargo) == PerfilCelular.operacao;
-    final naBarra = operacao
-        ? {'/estoque', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade'}
-        : {'/estoque', '/estoque/mapa', '/estoque/relatorios'};
+    final naBarra = operacao ? {'/estoque', '/estoque/itens', '/estoque/movimentacoes'} : {'/estoque', '/estoque/mapa', '/estoque/relatorios'};
     // no celular quem opera só executa: cotação e cadastros ficam no computador
-    const soNaGestao = {'/compras'};
+    const soNaGestao = {'/compras', '/estoque/relatorios'};
     final lista = [
       for (final c in telasNoCelular)
         if (!naBarra.contains(c) && pode(c) && !(operacao && soNaGestao.contains(c))) telas[c]!,
     ];
-    // modal padrão (no celular ocupa a tela): na web não existe painel de baixo
     mostrarModal<void>(
       context,
       titulo: 'Mais',
@@ -201,10 +197,6 @@ class CascaCelular extends ConsumerWidget {
                   ],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Espaco.p, Espaco.g, Espaco.p, 0),
-              child: Text('Cadastros, configurações e acessos ficam no computador.', style: t.bodySmall, textAlign: TextAlign.center),
             ),
           ],
         );

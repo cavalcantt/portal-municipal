@@ -11,7 +11,23 @@ final requisicoesProvider = NotifierProvider<RequisicoesNotifier, List<Requisica
 
 class RequisicoesNotifier extends Notifier<List<Requisicao>> {
   @override
-  List<Requisicao> build() => requisicoesDemo(ref.read(hojeProvider));
+  List<Requisicao> build() {
+    // quem está no galpão pede pelo app; chega aqui como requisição aberta
+    final doGalpao = [
+      for (final e in ref.watch(integracaoProvider))
+        if (e is SolicitacaoCompra)
+          Requisicao(
+            codigo: 'RQ-APP${e.quando.millisecondsSinceEpoch % 10000}',
+            setor: e.setor,
+            solicitante: e.quem,
+            data: e.quando,
+            itens: [for (final i in e.itens) (item: i.codigo, quantidade: i.quantidade)],
+            urgente: e.urgente,
+            justificativa: e.motivo,
+          ),
+    ];
+    return [...doGalpao.reversed, ...requisicoesDemo(ref.read(hojeProvider))];
+  }
 
   String _proximo() => 'RQ-${(318 + state.length).toString().padLeft(4, '0')}';
 
