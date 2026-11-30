@@ -178,4 +178,39 @@ void main() {
     expect(find.text('Confirmar saída'), findsOneWidget, reason: 'o QR da placa dá no mesmo pop-up da tag NFC');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('operação: dois acessos e a barra do dia a dia', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [organizacaoProvider.overrideWithValue(organizacaoAtual), hojeProvider.overrideWithValue(DateTime(2026, 11, 27, 15)), ...integracoes],
+        child: const PortalEmpresasApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Roberto Cardoso'), findsOneWidget);
+    expect(find.text('Marcos Lima'), findsOneWidget);
+    expect(find.text('Juliana Prado'), findsNothing);
+
+    await tester.tap(find.text('Marcos Lima'));
+    await tester.pumpAndSettle();
+    for (final r in ['Início', 'Materiais', 'Lançar', 'Mais']) {
+      expect(find.text(r), findsOneWidget, reason: r);
+    }
+    // o início de quem opera é avisos críticos e transferências
+    expect(find.text('Avisos críticos'), findsWidgets);
+    // dinheiro é assunto de quem acompanha: não aparece aqui
+    expect(find.textContaining(r'R$'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Últimas transferências'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Últimas transferências'), findsOneWidget);
+    for (final c in telasNoCelular) {
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go(c);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: c);
+    }
+  });
 }

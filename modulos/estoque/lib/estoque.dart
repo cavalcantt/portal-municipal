@@ -93,7 +93,8 @@ final acoesPlacaEstoque = [
 final moduloEstoque = DefinicaoModulo(
   id: ModuloId.almoxarifado,
   acoesPlaca: acoesPlacaEstoque,
-  inicio: TelaModulo(caminho: '/estoque', titulo: 'Painel do estoque', icone: Icons.space_dashboard_outlined, cargos: _gestao, construir: (_) => const PainelEstoqueTela()),
+  // o painel abre para todos: quem opera vê a versão de execução dele
+  inicio: TelaModulo(caminho: '/estoque', titulo: 'Painel do estoque', icone: Icons.space_dashboard_outlined, cargos: _operacao, construir: (_) => const PainelEstoqueTela()),
   grupos: [
     GrupoTelas('Estoque', [
       TelaModulo(caminho: '/estoque/operacao', titulo: 'Operação pela placa', icone: Icons.nfc_rounded, cargos: _operacao, mostrarNoMenu: false, construir: (_) => const OperacaoTela()),

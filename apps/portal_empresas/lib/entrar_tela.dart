@@ -1,4 +1,5 @@
 import 'package:equipe/equipe.dart';
+import 'package:estoque/estoque.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo/nucleo.dart';
@@ -8,6 +9,19 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 Usuario usuarioDoProfissional(WidgetRef ref, Profissional p) {
   final telas = [for (final g in ref.read(telasDoPortalProvider)) ...g.telas];
   return RegrasAcesso.usuarioDe(p, telas, ref.read(regrasCargoProvider));
+}
+
+/// Os dois acessos do app: um de administração e um de operação. O resto do
+/// time continua cadastrado e entra pelo computador.
+List<Profissional> acessosDoApp(List<Profissional> todos) {
+  final ativos = todos.where((p) => p.ativo);
+  final admin = ativos.where((p) => perfilDoCargo(p.cargo) == PerfilCelular.gestao);
+  final operacao = ativos.where((p) => perfilDoCargo(p.cargo) == PerfilCelular.operacao);
+  return [
+    // Roberto responde pela administração na demonstração
+    ?admin.where((p) => p.codigo == '2').firstOrNull ?? admin.firstOrNull,
+    ?operacao.where((p) => p.cargo == Cargo.operacional).firstOrNull ?? operacao.firstOrNull,
+  ];
 }
 
 /// Entrada do portal das empresas: vitrine dos módulos e escolha do perfil.
@@ -49,7 +63,9 @@ class EntrarTela extends ConsumerWidget {
           const SizedBox(height: Espaco.gg),
           Text('ENTRAR COMO', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1)),
           const SizedBox(height: Espaco.p),
-          for (final p in ref.watch(profissionaisProvider).where((p) => p.ativo))
+          // o app tem dois acessos: quem acompanha e quem opera o galpão.
+          // O cadastro de pessoas continua completo no computador.
+          for (final p in acessosDoApp(ref.watch(profissionaisProvider)))
             Padding(
               padding: const EdgeInsets.only(bottom: Espaco.m),
               child: Superficie(
@@ -77,7 +93,7 @@ class EntrarTela extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(p.nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-                          Text(p.codigo == '1' ? '${p.cargo.rotulo} · usuário padrão' : p.cargo.rotulo, style: t.bodySmall),
+                          Text('${p.cargo.rotulo} · ${perfilDoCargo(p.cargo) == PerfilCelular.operacao ? 'operação' : 'administração'}', style: t.bodySmall),
                         ],
                       ),
                     ),
