@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
+import '../dominio/enderecos.dart';
 import '../dominio/leitura.dart';
 
 /// Escolha do item na operação pela placa: primeiro o item da prateleira,
@@ -55,7 +56,7 @@ class _SeletorItemLocalState extends ConsumerState<SeletorItemLocal> {
     final motor = ref.watch(motorProvider);
     final t = Theme.of(context).textTheme;
     final local = cad.local(widget.local);
-    final daPrateleira = ref.watch(enderecosProvider).entries.where((e) => e.value.local == widget.local && e.value.endereco == widget.endereco).map((e) => e.key).firstOrNull;
+    final daPrateleira = ref.watch(enderecosProvider).itemEm(widget.local, widget.endereco);
     final doLocal = [
       for (final i in cad.itens)
         if (i.ativo && (local?.guarda(i.categoria) ?? true) && RegrasCadastro.corresponde(i, _busca)) i,

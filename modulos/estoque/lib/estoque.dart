@@ -26,6 +26,7 @@ export 'src/dados/consulta_produto.dart' show ConsultaProduto, consultaProdutoPr
 export 'src/dados/providers.dart'
     show motorProvider, alertasProvider, atendimentosProvider, kitsProvider, lancamentosProvider, acoesEstoqueProvider, EstoqueAcoes, configuracaoProvider, enderecosProvider;
 export 'src/dominio/configuracao.dart';
+export 'src/dominio/enderecos.dart';
 export 'src/dominio/leitura.dart';
 export 'src/dominio/motor.dart' show MotorEstoque, AlertaEstoque, TipoAlerta, Saldo, SaldoInsuficiente;
 export 'src/dominio/perfil.dart';

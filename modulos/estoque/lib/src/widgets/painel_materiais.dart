@@ -158,7 +158,10 @@ class _CartaoMaterial extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final saldo = motor.saldoItem(item.codigo);
+    // o número grande é o que dá para usar; lote vencido aparece à parte,
+    // porque está na prateleira mas não atende ninguém
+    final saldo = motor.disponivelItem(item.codigo, hoje: hoje);
+    final vencido = motor.vencidoItem(item.codigo, hoje: hoje);
     final principal = alertas.isEmpty ? null : alertas.first;
     final porLocal = motor.saldoPorLocal(item.codigo);
     final cor = principal == null ? Cores.sucesso : corAlerta(principal.tipo);
@@ -211,6 +214,11 @@ class _CartaoMaterial extends ConsumerWidget {
             children: [
               Text(Formato.quantidade(saldo), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
               Text(item.unidade, style: t.bodySmall),
+              if (vencido > 0.009)
+                Text(
+                  '+${Formato.quantidade(vencido)} vencido',
+                  style: t.bodySmall?.copyWith(color: Cores.perigo, fontWeight: FontWeight.w700),
+                ),
             ],
           ),
         ],

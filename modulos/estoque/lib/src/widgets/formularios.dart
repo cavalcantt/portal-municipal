@@ -59,6 +59,9 @@ class _Formulario extends ConsumerStatefulWidget {
   ConsumerState<_Formulario> createState() => _FormularioState();
 }
 
+/// Lote e validade são lidos na embalagem, não adivinhados pelo sistema.
+const _avisoLote = 'Este material é controlado por lote: leia o lote e a validade na embalagem e preencha abaixo.';
+
 class _FormularioState extends ConsumerState<_Formulario> {
   late String? _item = widget.itemInicial;
   String _local = 'ALM';
@@ -71,6 +74,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
   final _motivo = TextEditingController();
   DateTime? _validade;
   String? _erro;
+  String? _aviso;
 
   @override
   void dispose() {
@@ -80,10 +84,13 @@ class _FormularioState extends ConsumerState<_Formulario> {
     super.dispose();
   }
 
-  double? _num(TextEditingController c) => double.tryParse(c.text.trim().replaceAll('.', '').replaceAll(',', '.'));
+  // o parser dos cadastros entende "1.234,50", "13,5" e "13.50"; o que
+  // havia aqui apagava o ponto e transformava 13.50 em 1350
+  double? _num(TextEditingController c) => numero(c.text);
 
-  /// Simula a leitura da chave da NF-e: preenche o item abaixo do mínimo,
-  /// a quantidade sugerida, o custo e o lote da nota.
+  /// Simula a leitura da chave da NF-e: preenche o item abaixo do mínimo, a
+  /// quantidade sugerida e o custo. Lote e validade continuam em branco, que
+  /// é onde eles estão na vida real: impressos na embalagem.
   void _lerNota() {
     final cad = ref.read(cadastrosProvider);
     final motor = ref.read(motorProvider);
@@ -96,11 +103,11 @@ class _FormularioState extends ConsumerState<_Formulario> {
       _qtd.text = Formato.quantidade(sug > 0 ? sug : (i.maximo > 0 ? i.maximo : 10));
       _custo.text = Formato.decimal(i.custoReferencia, casas: 2);
       _doc.text = 'NF ${18900 + DateTime.now().second}';
-      if (i.controle == ControleItem.loteValidade) {
-        _lote.text = 'L${DateTime.now().millisecondsSinceEpoch % 100000}';
-        _validade = hoje.add(const Duration(days: 300));
-      }
+      // lote e validade não vêm da chave da nota: estão impressos na
+      // embalagem. Quem recebe lê e digita — inventar aqui é criar validade
+      // falsa no estoque
       _erro = null;
+      _aviso = i.controle == ControleItem.loteValidade ? _avisoLote : null;
     });
   }
 
@@ -146,7 +153,10 @@ class _FormularioState extends ConsumerState<_Formulario> {
   }
 
   String? _falhar(String msg) {
-    setState(() => _erro = msg);
+    setState(() {
+      _erro = msg;
+      _aviso = null;
+    });
     return null;
   }
 
@@ -184,6 +194,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
           onSelected: (i) => setState(() {
             _item = i.codigo;
             _erro = null;
+            _aviso = widget.modo == _Modo.entrada && i.controle == ControleItem.loteValidade ? _avisoLote : null;
           }),
           fieldViewBuilder: (context, ctrl, foco, enviar) => TextField(
             controller: ctrl,
@@ -290,6 +301,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
             },
           ),
         ],
+        if (_aviso != null) ...[const SizedBox(height: Espaco.g), Aviso(titulo: 'Confira na embalagem', texto: _aviso!, cor: Cores.alerta, icone: Icons.inventory_2_outlined)],
         if (_erro != null) ...[const SizedBox(height: Espaco.g), Aviso(titulo: 'Não deu para lançar', texto: _erro!, cor: Cores.perigo, icone: Icons.block_rounded)],
       ],
     );

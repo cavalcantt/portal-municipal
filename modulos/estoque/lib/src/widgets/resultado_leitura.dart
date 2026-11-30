@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
+import '../dominio/enderecos.dart';
 import '../dominio/leitura.dart';
 import 'cadastro_material.dart';
-import 'ficha_item.dart';
+import 'o_que_tem_aqui.dart';
 
 /// No celular o resultado da leitura aparece em cartão por cima da câmera,
 /// nunca numa lista que rola: leu, resolve ali e volta a ler.
@@ -79,20 +80,22 @@ class _Linha extends StatelessWidget {
 /// QR de prateleira: diz o que está guardado ali.
 Future<void> _endereco(BuildContext context, WidgetRef ref, EnderecoEncontrado r) async {
   final cad = ref.read(cadastrosProvider);
-  final aqui = ref.read(enderecosProvider).entries.where((e) => e.value.local == r.local && e.value.endereco == r.endereco).map((e) => e.key).firstOrNull;
+  final aqui = ref.read(enderecosProvider).itemEm(r.local, r.endereco);
   final item = aqui == null ? null : cad.item(aqui);
-  final abrir = await mostrarCartaoAcao<bool>(
+  // a etiqueta da prateleira responde "o que tem aqui": abre a posição com
+  // saldo, lote e os lançamentos, em vez de só dizer o nome do material
+  final ver = await mostrarCartaoAcao<bool>(
     context,
     construir: (ctx) => ConteudoCartaoAcao(
       ilustracao: const Caixa3D(forma: FormaCaixa3D.palete, tamanho: 72),
       titulo: '${cad.local(r.local)?.nome ?? r.local} · prateleira ${r.endereco}',
-      texto: item == null ? 'Posição livre.' : 'Guarda ${item.rotulo}.',
-      principal: item == null ? 'Ler outro' : 'Abrir o item',
-      aoPrincipal: () => Navigator.pop(ctx, item != null),
-      secundario: item == null ? null : 'Ler outro',
+      texto: item == null ? 'Posição livre. Veja o que tem no restante do local.' : 'Guarda ${item.rotulo}.',
+      principal: item == null ? 'Ver o local todo' : 'Ver o que tem aqui',
+      aoPrincipal: () => Navigator.pop(ctx, true),
+      secundario: 'Ler outro',
     ),
   );
-  if (abrir == true && aqui != null && context.mounted) await abrirFichaItem(context, ref, aqui);
+  if (ver == true && context.mounted) await abrirOQueTemAqui(context, ref, local: r.local, endereco: item == null ? null : r.endereco);
 }
 
 /// Não achou: explica e oferece o caminho do cadastro.

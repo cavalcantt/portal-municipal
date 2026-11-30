@@ -122,12 +122,44 @@ class OperacoesEstoque {
   }
 
   /// Ajuste depois da contagem: a diferença entre o contado e o sistema.
+  ///
+  /// Com [lote], a conta é a daquele lote — é assim que a contagem acerta o
+  /// estoque sem deixar um lote dizendo uma coisa e o total outra.
   Movimento ajuste({required String item, required String local, required double diferenca, required String justificativa, String? lote}) {
     if (justificativa.trim().length < 5) throw ArgumentError('Explique o motivo do ajuste');
-    if (diferenca < 0 && motor.saldoItem(item, local: local) + diferenca < -1e-9) {
-      throw SaldoInsuficiente(item, -diferenca, motor.saldoItem(item, local: local));
-    }
+    final saldo = lote == null ? motor.saldoItem(item, local: local) : motor.saldoLote(item, local, lote);
+    if (diferenca < 0 && saldo + diferenca < -1e-9) throw SaldoInsuficiente(item, -diferenca, saldo);
     return Movimento(id: novoId(), tipo: TipoMovimento.ajuste, item: item, quantidade: diferenca, quando: agora, quem: quem, destino: local, lote: lote, motivo: justificativa.trim());
+  }
+
+  /// A diferença da contagem repartida pelos lotes do item naquele local.
+  ///
+  /// Falta: tira dos lotes na mesma ordem em que sairiam (vence antes, sai
+  /// antes), nunca deixando um lote negativo. Sobra: entra no lote que vence
+  /// primeiro, que é o que vai sair em seguida. Item sem lote continua com um
+  /// ajuste só, sem lote.
+  List<Movimento> ajusteDaContagem({required String item, required String local, required double diferenca, required String justificativa}) {
+    if (diferenca.abs() < 1e-9) return const [];
+    final lotes = motor.lotesNaOrdemDeSaida(item, local);
+    if (lotes.isEmpty || lotes.every((l) => l.lote == null)) {
+      return [ajuste(item: item, local: local, diferenca: diferenca, justificativa: justificativa)];
+    }
+    if (diferenca > 0) {
+      return [ajuste(item: item, local: local, diferenca: diferenca, justificativa: justificativa, lote: lotes.first.lote)];
+    }
+
+    final movimentos = <Movimento>[];
+    var falta = -diferenca;
+    for (final l in lotes) {
+      if (falta <= 1e-9) break;
+      final tira = falta < l.quantidade ? falta : l.quantidade;
+      if (tira <= 1e-9) continue;
+      movimentos.add(ajuste(item: item, local: local, diferenca: -tira, justificativa: justificativa, lote: l.lote));
+      falta -= tira;
+    }
+    // contou menos do que existe em lote nenhum: o resto vira um ajuste solto
+    if (falta > 1e-9) movimentos.add(ajuste(item: item, local: local, diferenca: -falta, justificativa: justificativa));
+    return movimentos;
   }
 
   /// Descarte de um lote (vencido, avariado).

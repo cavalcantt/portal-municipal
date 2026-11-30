@@ -1,6 +1,7 @@
 import 'package:cadastros/cadastros.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
@@ -10,9 +11,10 @@ import 'apoio.dart';
 import 'formularios.dart';
 import 'pedir_compra.dart';
 
-/// Lançamentos no celular: o que entrou e saiu hoje em cima, as quatro
-/// operações em cartões grandes no meio, o pedido para compras logo abaixo e
-/// o histórico recente no fim. Nada de filtro avançado: isso é no computador.
+/// Lançamentos no celular: o que entrou e saiu hoje em cima, as operações do
+/// dia em cartões grandes no meio (ler a etiqueta, entrada, saída,
+/// transferência, ajuste e inventário), o pedido para compras logo abaixo e o
+/// histórico recente no fim. Nada de filtro avançado: isso é no computador.
 class PainelLancamentos extends ConsumerStatefulWidget {
   const PainelLancamentos({super.key});
 
@@ -64,15 +66,18 @@ class _PainelLancamentosState extends ConsumerState<PainelLancamentos> {
         ),
         const SizedBox(height: Espaco.g),
 
-        // as quatro operações, em cartões grandes
+        // tudo o que quem opera faz no dia, em cartões grandes: a leitura da
+        // etiqueta vem primeiro, porque é por ela que o dia começa
         Grade(
           maxColunas: 2,
           larguraMinima: 150,
           filhos: [
+            _Operacao(forma: FormaCaixa3D.palete, rotulo: 'Ler tag ou QR', texto: 'Aponte para a etiqueta', aoTocar: () => context.go('/estoque/leitor')),
             _Operacao(forma: FormaCaixa3D.caixa, rotulo: 'Entrada', texto: 'Chegou material', aoTocar: () => abrirEntrada(context, ref)),
             _Operacao(forma: FormaCaixa3D.palete, rotulo: 'Saída', texto: 'Saiu para o setor', aoTocar: () => abrirSaida(context, ref)),
             _Operacao(forma: FormaCaixa3D.esteira, rotulo: 'Transferência', texto: 'Mudou de lugar', aoTocar: () => abrirTransferencia(context, ref)),
             _Operacao(forma: FormaCaixa3D.pilha, rotulo: 'Ajuste', texto: 'Acertar o saldo', aoTocar: () => abrirAjuste(context, ref)),
+            _Operacao(forma: FormaCaixa3D.caixa, rotulo: 'Inventário', texto: 'Contar e acertar', aoTocar: () => context.go('/estoque/inventario')),
           ],
         ),
         const SizedBox(height: Espaco.g),

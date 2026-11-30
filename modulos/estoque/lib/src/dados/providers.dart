@@ -4,6 +4,7 @@ import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart' show Formato;
 
 import '../dominio/configuracao.dart';
+import '../dominio/enderecos.dart';
 import '../dominio/inventario.dart';
 import '../dominio/motor.dart';
 import '../dominio/movimento.dart';
@@ -88,8 +89,13 @@ class EstoqueAcoes {
   List<Movimento> transferir({required String item, required String origem, required String destino, required double quantidade}) =>
       _somar(_op().transferencia(item: item, origem: origem, destino: destino, quantidade: quantidade));
 
-  Movimento ajustar({required String item, required String local, required double diferenca, required String justificativa}) =>
-      _somar([_op().ajuste(item: item, local: local, diferenca: diferenca, justificativa: justificativa)]).first;
+  Movimento ajustar({required String item, required String local, required double diferenca, required String justificativa, String? lote}) =>
+      _somar([_op().ajuste(item: item, local: local, diferenca: diferenca, justificativa: justificativa, lote: lote)]).first;
+
+  /// Acerta a contagem repartindo a diferença pelos lotes (ver
+  /// [OperacoesEstoque.ajusteDaContagem]).
+  List<Movimento> ajustarContagem({required String item, required String local, required double diferenca, required String justificativa}) =>
+      _somar(_op().ajusteDaContagem(item: item, local: local, diferenca: diferenca, justificativa: justificativa));
 
   Movimento descartar({required String item, required String local, required String lote, required String motivo}) =>
       _somar([_op().descarte(item: item, local: local, lote: lote, motivo: motivo)]).first;
@@ -156,29 +162,32 @@ final movimentosProvider = Provider<List<Movimento>>((ref) {
   final cad = ref.watch(cadastrosProvider);
   final daCompra = <Movimento>[];
   var n = 0;
+  // a entrada da compra passa pelas mesmas regras da entrada digitada à mão.
+  // O motor vazio aqui serve só para consultar o cadastro: entrada não olha
+  // saldo, e o motor de verdade só existe depois desta lista.
+  final regras = MotorEstoque(const [], cad);
   for (final e in eventos) {
     if (e is! RecebimentoCompra) continue;
+    final ops = OperacoesEstoque(regras, quem: e.quem, agora: e.quando, novoId: () => 'C${(++n).toString().padLeft(4, '0')}');
     for (final i in e.itens) {
-      final item = cad.item(i.codigo);
-      final serie = item?.controle == ControleItem.serie;
-      final unidades = serie ? i.quantidade.round() : 1;
-      for (var u = 1; u <= unidades; u++) {
-        daCompra.add(
-          Movimento(
-            id: 'C${(++n).toString().padLeft(4, '0')}',
-            tipo: TipoMovimento.entrada,
+      try {
+        daCompra.addAll(
+          ops.entrada(
             item: i.codigo,
-            quantidade: serie ? 1 : i.quantidade,
-            quando: e.quando,
-            quem: e.quem,
-            destino: e.localDestino,
-            lote: serie ? '${i.codigo}-${e.pedido}-${u.toString().padLeft(2, '0')}' : i.lote,
-            validade: i.validade,
+            local: e.localDestino,
+            quantidade: i.quantidade,
             custoUnitario: i.custoUnitario,
+            lote: i.lote ?? (cad.item(i.codigo)?.controle == ControleItem.serie ? '${i.codigo}-${e.pedido}' : null),
+            validade: i.validade,
             documento: '${e.notaFiscal} · ${e.pedido}',
             motivo: 'Recebimento de compra',
           ),
         );
+      } on ArgumentError {
+        // recebimento de material controlado sem lote e validade não entra no
+        // saldo: a tela de receber não deixa passar, e completar o dado que
+        // falta com um palpite é exatamente o que deixava o estoque mentindo
+        continue;
       }
     }
   }
@@ -212,26 +221,31 @@ class KitsNotifier extends Notifier<List<KitServico>> {
   }
 }
 
-/// Onde cada item fica na prateleira: código do item → local e endereço (A-1).
-typedef Endereco = ({String local, String endereco});
+/// Onde cada item fica guardado, uma posição por item em cada local.
+final enderecosProvider = NotifierProvider<EnderecosNotifier, List<EnderecoItem>>(EnderecosNotifier.new);
 
-final enderecosProvider = NotifierProvider<EnderecosNotifier, Map<String, Endereco>>(EnderecosNotifier.new);
-
-class EnderecosNotifier extends Notifier<Map<String, Endereco>> {
+class EnderecosNotifier extends Notifier<List<EnderecoItem>> {
   @override
-  Map<String, Endereco> build() => {for (final e in enderecosDemo.entries) e.key: (local: 'ALM', endereco: e.value)};
+  List<EnderecoItem> build() => [for (final e in enderecosDemo.entries) (item: e.key, local: 'ALM', endereco: e.value)];
 
-  /// Põe o item no endereço. Um endereço guarda um item só.
+  /// Põe o item na posição. Cada posição guarda um item só, e o mesmo item
+  /// pode ter uma posição em cada local: endereçar na sala de preparo não
+  /// tira o material da prateleira do almoxarifado.
   void definir(String item, String local, String endereco) {
-    final ocupado = state.entries.where((e) => e.key != item && e.value.local == local && e.value.endereco == endereco).firstOrNull;
-    if (ocupado != null) throw ArgumentError('O endereço $endereco já guarda ${ocupado.key}');
-    state = {...state, item: (local: local, endereco: endereco)};
+    final ocupante = state.itemEm(local, endereco);
+    if (ocupante != null && ocupante != item) throw ArgumentError('O endereço $endereco já guarda $ocupante');
+    state = [
+      for (final e in state)
+        if (e.item != item || e.local != local) e,
+      (item: item, local: local, endereco: endereco),
+    ];
   }
 
-  void tirar(String item) => state = {
-    for (final e in state.entries)
-      if (e.key != item) e.key: e.value,
-  };
+  /// Tira o item da prateleira: de um local, com [local]; de todos, sem ele.
+  void tirar(String item, {String? local}) => state = [
+    for (final e in state)
+      if (e.item != item || (local != null && e.local != local)) e,
+  ];
 }
 
 final configuracaoProvider = NotifierProvider<ConfiguracaoNotifier, ConfiguracaoEstoque>(ConfiguracaoNotifier.new);
@@ -295,7 +309,7 @@ class InventariosNotifier extends Notifier<List<ContagemInventario>> {
     final motor = ref.read(motorProvider);
     for (final d in c.diferencas(motor)) {
       if (d.diferenca.abs() < 1e-9) continue;
-      ref.read(acoesEstoqueProvider).ajustar(item: d.item, local: c.local, diferenca: d.diferenca, justificativa: '${c.codigo}: $justificativa');
+      ref.read(acoesEstoqueProvider).ajustarContagem(item: d.item, local: c.local, diferenca: d.diferenca, justificativa: '${c.codigo}: $justificativa');
     }
     state = [for (final x in state) x.codigo == codigo ? x.finalizar() : x];
   }

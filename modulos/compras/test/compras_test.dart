@@ -12,6 +12,15 @@ void main() {
     return c;
   }
 
+  /// O lote e a validade que quem recebe leria na embalagem.
+  Map<String, LoteRecebido> conferidos(ProviderContainer c, PedidoCompra p) {
+    final cad = c.read(cadastrosProvider);
+    return {
+      for (final l in p.linhas)
+        if (cad.item(l.item)?.controle == ControleItem.loteValidade) l.item: (lote: 'L-${l.item}', validade: DateTime(2027, 6, 30)),
+    };
+  }
+
   test('cotação escolhe o menor preço por item e calcula a economia', () {
     final c = Cotacao(
       codigo: 'C1',
@@ -42,11 +51,32 @@ void main() {
   test('receber publica o evento para o estoque e o financeiro', () {
     final c = criar();
     final enviado = c.read(pedidosProvider).firstWhere((p) => p.etapa == EtapaPedido.enviado);
-    c.read(pedidosProvider.notifier).receber(enviado.codigo, notaFiscal: 'NF 1');
+    final lotes = conferidos(c, enviado);
+    c.read(pedidosProvider.notifier).receber(enviado.codigo, notaFiscal: 'NF 1', lotes: lotes);
     final e = c.read(integracaoProvider).single as RecebimentoCompra;
     expect(e.pedido, enviado.codigo);
     expect(e.total, closeTo(enviado.total, 1e-6));
     expect(c.read(pedidosProvider).firstWhere((p) => p.codigo == enviado.codigo).etapa, EtapaPedido.recebido);
+    // o lote e a validade seguem para o estoque como foram lidos
+    for (final i in e.itens.where((i) => lotes.containsKey(i.codigo))) {
+      expect(i.lote, lotes[i.codigo]!.lote);
+      expect(i.validade, lotes[i.codigo]!.validade);
+    }
+  });
+
+  test('não recebe material controlado sem o lote e a validade da embalagem', () {
+    final c = criar();
+    final enviado = c.read(pedidosProvider).firstWhere((p) => p.etapa == EtapaPedido.enviado);
+    expect(conferidos(c, enviado), isNotEmpty, reason: 'o pedido precisa ter item controlado para o teste valer');
+    expect(() => c.read(pedidosProvider.notifier).receber(enviado.codigo, notaFiscal: 'NF 1'), throwsStateError);
+    expect(c.read(integracaoProvider), isEmpty);
+    expect(c.read(pedidosProvider).firstWhere((p) => p.codigo == enviado.codigo).etapa, EtapaPedido.enviado);
+  });
+
+  test('não recebe sem a nota fiscal', () {
+    final c = criar();
+    final enviado = c.read(pedidosProvider).firstWhere((p) => p.etapa == EtapaPedido.enviado);
+    expect(() => c.read(pedidosProvider.notifier).receber(enviado.codigo, notaFiscal: '  ', lotes: conferidos(c, enviado)), throwsStateError);
   });
 
   test('requisição vira cotação e a cotação fechada vira pedido', () {

@@ -73,6 +73,35 @@ void main() {
     expect(m.movimentos.length, antes);
   });
 
+  test('lote vencido conta na prateleira, não no que pode sair', () {
+    final m = MotorEstoque(const [], cad);
+    // 10 vencidos ontem e 2 bons: na prateleira há 12, para usar há 2
+    m.registrarTodos(op(m).entrada(item: '7', local: 'ALM', quantidade: 10, custoUnitario: 100, lote: 'VENCIDO', validade: hoje.subtract(const Duration(days: 1))));
+    m.registrarTodos(op(m).entrada(item: '7', local: 'ALM', quantidade: 2, custoUnitario: 100, lote: 'BOM', validade: hoje.add(const Duration(days: 90))));
+    expect(m.saldoItem('7'), 12);
+    expect(m.disponivelItem('7', hoje: hoje), 2);
+    expect(m.vencidoItem('7', hoje: hoje), 10);
+    expect(m.valorVencido(hoje: hoje), closeTo(1000, 1e-6));
+
+    // o alerta de falta e a sugestão de compra olham o que pode sair
+    final i = cad.item('7')!;
+    expect(i.minimo, greaterThan(2), reason: 'o teste depende de o mínimo ser maior que o saldo bom');
+    final alerta = m.alertas(hoje: hoje).firstWhere((a) => a.item == '7' && (a.tipo == TipoAlerta.abaixoMinimo || a.tipo == TipoAlerta.semSaldo));
+    expect(alerta.explicacao, contains('venceram'));
+    expect(m.sugestaoCompra('7', hoje: hoje), greaterThan(0));
+  });
+
+  test('com tudo vencido o item está zerado para quem usa', () {
+    final m = MotorEstoque(const [], cad);
+    m.registrarTodos(op(m).entrada(item: '7', local: 'ALM', quantidade: 8, custoUnitario: 100, lote: 'VENCIDO', validade: hoje.subtract(const Duration(days: 5))));
+    expect(m.saldoItem('7'), 8);
+    expect(m.disponivelItem('7', hoje: hoje), 0);
+    final alertas = m.alertas(hoje: hoje).where((a) => a.item == '7');
+    expect(alertas.any((a) => a.tipo == TipoAlerta.semSaldo), isTrue);
+    expect(alertas.firstWhere((a) => a.tipo == TipoAlerta.semSaldo).explicacao, contains('Só resta lote vencido'));
+    expect(() => op(m).saida(item: '7', local: 'ALM', quantidade: 1), throwsA(isA<SaldoInsuficiente>()));
+  });
+
   test('ajuste exige justificativa', () {
     final m = MotorEstoque(const [], cad);
     expect(() => op(m).ajuste(item: '19', local: 'ALM', diferenca: 2, justificativa: ''), throwsArgumentError);

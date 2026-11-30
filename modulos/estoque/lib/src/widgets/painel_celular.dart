@@ -33,7 +33,10 @@ class PainelCelular extends ConsumerWidget {
     final alertas = ref.watch(alertasProvider);
     final movimentos = [...ref.watch(movimentosProvider)]..sort((a, b) => b.quando.compareTo(a.quando));
     final u = ref.watch(usuarioProvider);
-    final agora = DateTime.now();
+    // mesma data que os alertas e o motor usam: com DateTime.now() o cabeçalho
+    // mostrava um dia e os números, outro
+    final agora = ref.watch(hojeProvider);
+    final vencido = motor.valorVencido(hoje: agora);
 
     final repor = alertas.where((a) => a.tipo == TipoAlerta.abaixoMinimo || a.tipo == TipoAlerta.semSaldo).length;
     final validade = alertas.where((a) => a.tipo == TipoAlerta.vencendo || a.tipo == TipoAlerta.vencido).length;
@@ -42,6 +45,7 @@ class PainelCelular extends ConsumerWidget {
         if (a.tipo != TipoAlerta.parado && a.tipo != TipoAlerta.acimaMaximo) a,
     ];
     final semana = motor.movimentacaoDiaria(hoje: agora, dias: 7);
+    final doDia = semana.last;
     final saldo7 = semana.fold(0.0, (s, d) => s + d.entradas - d.saidas);
     final nome = (u?.nome ?? '').split(' ').first;
 
@@ -64,7 +68,16 @@ class PainelCelular extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Text(Formato.moedaCurta(motor.valorTotal), style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.5)),
                     const SizedBox(height: 8),
-                    _Chip(texto: '${saldo7 >= 0 ? '↑' : '↓'} ${Formato.moedaCurta(saldo7.abs())} em 7 dias', cor: saldo7 >= 0 ? Cores.sucesso : Cores.textoSuave),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        _Chip(texto: '${saldo7 >= 0 ? '↑' : '↓'} ${Formato.moedaCurta(saldo7.abs())} em 7 dias', cor: saldo7 >= 0 ? Cores.sucesso : Cores.textoSuave),
+                        // dinheiro que já saiu do caixa e não vira serviço:
+                        // some do painel quando não há lote vencido
+                        if (vencido > 0.009) _Chip(texto: '${Formato.moedaCurta(vencido)} vencido', cor: Cores.perigo),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -88,6 +101,34 @@ class PainelCelular extends ConsumerWidget {
                   valor: '$validade',
                   rotulo: 'Validade perto',
                   aoTocar: () => context.go('/estoque/validade'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        // o dia em dinheiro: é o número que a gestão pede primeiro
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _Mini(
+                  icone: Icons.south_west_rounded,
+                  cor: Cores.sucesso,
+                  valor: Formato.moedaCurta(doDia.entradas),
+                  rotulo: 'Entrou hoje',
+                  aoTocar: () => context.go('/estoque/movimentacoes'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _Mini(
+                  icone: Icons.north_east_rounded,
+                  cor: cor,
+                  valor: Formato.moedaCurta(doDia.saidas),
+                  rotulo: 'Saiu hoje',
+                  aoTocar: () => context.go('/estoque/movimentacoes'),
                 ),
               ),
             ],

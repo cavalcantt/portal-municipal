@@ -213,4 +213,39 @@ void main() {
       expect(tester.takeException(), isNull, reason: c);
     }
   });
+
+  testWidgets('operacional: o "Mais" tem só a validade e o dia inteiro está em Lançamentos', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [organizacaoProvider.overrideWithValue(organizacaoAtual), hojeProvider.overrideWithValue(DateTime(2026, 11, 27, 15)), ...integracoes],
+        child: const PortalEmpresasApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Marcos Lima'));
+    await tester.pumpAndSettle();
+
+    // os cartões de Lançamentos levam a ler a etiqueta e ao inventário, que
+    // é por isso que eles saíram do "Mais"
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/estoque/movimentacoes');
+    await tester.pumpAndSettle();
+    for (final r in ['Ler tag ou QR', 'Entrada', 'Saída', 'Transferência', 'Ajuste', 'Inventário']) {
+      expect(find.text(r), findsWidgets, reason: r);
+    }
+
+    // de volta ao início, o "Mais" abre com a validade e nada mais
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/estoque');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mais'));
+    await tester.pumpAndSettle();
+    expect(find.text('Validade e lotes'), findsOneWidget);
+    for (final r in ['Mapa do estoque', 'Baixa por serviço', 'Inventário', 'Relatórios', 'Ler placa ou código']) {
+      expect(find.text(r), findsNothing, reason: r);
+    }
+  });
 }

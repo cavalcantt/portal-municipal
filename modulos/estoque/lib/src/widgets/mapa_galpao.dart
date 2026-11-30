@@ -5,6 +5,7 @@ import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
+import '../dominio/enderecos.dart';
 import '../dominio/motor.dart';
 import 'apoio.dart';
 import 'dica_posicao.dart';
@@ -33,10 +34,7 @@ class MapaGalpao extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cad = ref.watch(cadastrosProvider);
-    final porEndereco = {
-      for (final e in ref.watch(enderecosProvider).entries)
-        if (e.value.local == local.codigo) e.value.endereco: e.key,
-    };
+    final porEndereco = ref.watch(enderecosProvider).porEndereco(local.codigo);
     final normal = grade ? Color.lerp(Cores.superficie, Theme.of(context).colorScheme.primary, .35)! : Cores.sucesso;
     final celula = celulasDoLocal(context, ref, local, grade: grade);
 
@@ -80,10 +78,7 @@ CelulaMapa Function(int nivel, int corredor) celulasDoLocal(BuildContext context
     final alertas = ref.watch(alertasProvider);
     final hoje = ref.watch(hojeProvider);
     final regra = ref.watch(configuracaoProvider).regraVolumes;
-    final porEndereco = {
-      for (final e in enderecos.entries)
-        if (e.value.local == local.codigo) e.value.endereco: e.key,
-    };
+    final porEndereco = enderecos.porEndereco(local.codigo);
     final validade = {
       for (final a in alertas)
         if (a.tipo == TipoAlerta.vencendo || a.tipo == TipoAlerta.vencido) a.item: a,
@@ -254,7 +249,9 @@ void abrirPosicao(BuildContext context, WidgetRef ref, LocalEstoque local, Strin
     acoes: (ctx) => [
       TextButton(
         onPressed: () => ir(ctx, () {
-          ref.read(enderecosProvider.notifier).tirar(codigo);
+          // libera só a posição deste local: o item pode estar endereçado
+          // em outro, e aquele endereço continua valendo
+          ref.read(enderecosProvider.notifier).tirar(codigo, local: local.codigo);
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Posição $endereco liberada.')));
         }),
         child: const Text('Liberar posição'),
@@ -272,9 +269,11 @@ void abrirPosicao(BuildContext context, WidgetRef ref, LocalEstoque local, Strin
 void guardarNaPosicao(BuildContext context, WidgetRef ref, LocalEstoque local, String endereco) {
   final cad = ref.read(cadastrosProvider);
   final ja = ref.read(enderecosProvider);
+  // sem lugar neste local: ter endereço no almoxarifado não impede o item
+  // de ganhar uma posição na sala de preparo
   final semLugar = [
     for (final i in cad.itens)
-      if (i.ativo && !ja.containsKey(i.codigo)) i,
+      if (i.ativo && ja.doItemNo(i.codigo, local.codigo) == null) i,
   ];
   mostrarModal<void>(
     context,
@@ -283,7 +282,7 @@ void guardarNaPosicao(BuildContext context, WidgetRef ref, LocalEstoque local, S
     conteudo: (ctx) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (semLugar.isEmpty) const DicaSistema(texto: 'Todos os itens já têm endereço. Para mudar um item de lugar, libere a posição dele primeiro.'),
+        if (semLugar.isEmpty) DicaSistema(texto: 'Todos os itens já têm posição em ${local.nome}. Para mudar um item de lugar, libere a posição dele primeiro.'),
         for (final i in semLugar)
           Padding(
             padding: const EdgeInsets.only(bottom: Espaco.p),

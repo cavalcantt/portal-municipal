@@ -5,6 +5,7 @@ import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
+import '../dominio/enderecos.dart';
 import '../dominio/movimento.dart';
 import 'apoio.dart';
 import 'ficha_item_folha.dart';
@@ -156,7 +157,7 @@ class _FichaState extends ConsumerState<_Ficha> {
         for (final e in porLocal.take(_todosLocais ? 99 : 3))
           _Linha(
             esquerda: nomeLocal(cad, e.key),
-            meio: enderecos[item.codigo]?.local == e.key ? 'prateleira ${enderecos[item.codigo]!.endereco}' : null,
+            meio: switch (enderecos.prateleiraDe(item.codigo, e.key)) { final p? => 'prateleira $p', _ => null },
             direita: '${Formato.quantidade(e.value)} ${item.unidade}',
           ),
         verMais(porLocal.length, 3, () => setState(() => _todosLocais = !_todosLocais), aberto: _todosLocais),

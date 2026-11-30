@@ -90,20 +90,24 @@ class _ItensSaldosTelaState extends ConsumerState<ItensSaldosTela> {
     int porNumero(double Function(ItemCadastro) f, ItemCadastro a, ItemCadastro b) => f(b).compareTo(f(a));
     itens.sort(
       (a, b) => switch (_ordem) {
-        'Menor saldo' => motor.saldoItem(a.codigo).compareTo(motor.saldoItem(b.codigo)),
+        'Menor saldo' => motor.disponivelItem(a.codigo, hoje: hoje).compareTo(motor.disponivelItem(b.codigo, hoje: hoje)),
         'Acaba antes' => (motor.coberturaDias(a.codigo, hoje: hoje) ?? 1e9).compareTo(motor.coberturaDias(b.codigo, hoje: hoje) ?? 1e9),
         'Mais saídas (30 dias)' => porNumero((i) => saiu[i.codigo] ?? 0, a, b),
         'Mais entradas (30 dias)' => porNumero((i) => entrou[i.codigo] ?? 0, a, b),
         'Maior valor' => porNumero((i) => motor.valorItem(i.codigo), a, b),
         'Código' => a.numero.compareTo(b.numero),
         'Descrição' => a.descricao.compareTo(b.descricao),
-        _ => porNumero((i) => motor.saldoItem(i.codigo), a, b),
+        _ => porNumero((i) => motor.disponivelItem(i.codigo, hoje: hoje), a, b),
       },
     );
 
     return TelaPadrao(
       titulo: 'Materiais e saldos',
-      subtitulo: '${Formato.plural(cad.itens.length, 'item', 'itens')} · ${Formato.moeda(motor.valorTotal, casas: 0)} em estoque',
+      subtitulo: [
+        Formato.plural(cad.itens.length, 'item', 'itens'),
+        '${Formato.moeda(motor.valorTotal, casas: 0)} em estoque',
+        if (motor.valorVencido(hoje: hoje) > 0.009) '${Formato.moeda(motor.valorVencido(hoje: hoje), casas: 0)} em lote vencido',
+      ].join(' · '),
       passos: ItensSaldosTela.passos,
       filhos: [
         AlvoAjuda(
@@ -149,7 +153,15 @@ class _ItensSaldosTelaState extends ConsumerState<ItensSaldosTela> {
               ColunaGrade(chave: 'descricao', titulo: 'Descrição', texto: (i) => i.descricao, largura: 300),
               ColunaGrade(chave: 'categoria', titulo: 'Categoria', texto: (i) => i.categoria.nome, largura: 180, agrupavel: true),
               ColunaGrade(chave: 'unidade', titulo: 'Un.', texto: (i) => i.unidade, largura: 60),
-              ColunaGrade(chave: 'saldo', titulo: 'Saldo', texto: (_) => '', numero: (i) => motor.saldoItem(i.codigo), largura: 90),
+              ColunaGrade(chave: 'saldo', titulo: 'Disponível', texto: (_) => '', numero: (i) => motor.disponivelItem(i.codigo, hoje: hoje), largura: 100),
+              ColunaGrade(
+                chave: 'vencido',
+                titulo: 'Vencido',
+                texto: (_) => '',
+                numero: (i) => motor.vencidoItem(i.codigo, hoje: hoje),
+                largura: 90,
+                agregacaoPadrao: TipoAgregacao.soma,
+              ),
               ColunaGrade(chave: 'minimo', titulo: 'Mínimo', texto: (_) => '', numero: (i) => i.minimo, largura: 90, agregacaoPadrao: TipoAgregacao.nenhuma),
               ColunaGrade(
                 chave: 'custo',
@@ -197,7 +209,10 @@ class _CartaoMaterial extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final saldo = motor.saldoItem(item.codigo);
+    // o número grande é o que dá para usar; o vencido vem logo abaixo, do
+    // mesmo jeito que no celular
+    final saldo = motor.disponivelItem(item.codigo, hoje: hoje);
+    final vencido = motor.vencidoItem(item.codigo, hoje: hoje);
     final principal = alertas.isEmpty ? null : alertas.first;
     final porLocal = motor.saldoPorLocal(item.codigo);
     final maximo = item.maximo > 0 ? item.maximo : (item.minimo * 2).clamp(1, double.infinity).toDouble();
@@ -249,6 +264,11 @@ class _CartaoMaterial extends ConsumerWidget {
                     ),
                   ),
                   Text('mín. ${Formato.quantidade(item.minimo)}', style: t.bodySmall?.copyWith(color: Cores.textoFraco)),
+                  if (vencido > 0.009)
+                    Text(
+                      '+${Formato.quantidade(vencido)} vencido',
+                      style: t.bodySmall?.copyWith(color: Cores.perigo, fontWeight: FontWeight.w700),
+                    ),
                 ],
               ),
             ],

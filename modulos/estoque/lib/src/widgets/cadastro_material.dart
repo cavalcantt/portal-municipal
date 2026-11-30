@@ -5,6 +5,7 @@ import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
+import '../dominio/enderecos.dart';
 import '../dominio/leitura.dart';
 
 /// Cadastro de material pelo estoque: o item (código, descrição, unidade,
@@ -32,10 +33,7 @@ Future<void> abrirCadastroMaterial(BuildContext context, WidgetRef ref, {Produto
   }
 
   List<String> livres(String l) {
-    final ocupados = {
-      for (final e in ref.read(enderecosProvider).values)
-        if (e.local == l) e.endereco,
-    };
+    final ocupados = ref.read(enderecosProvider).ocupadosEm(l);
     return [
       for (final e in cad.local(l)?.enderecos ?? const <String>[])
         if (!ocupados.contains(e)) e,
@@ -170,12 +168,15 @@ Future<void> abrirCadastroMaterial(BuildContext context, WidgetRef ref, {Produto
               local: local,
               quantidade: q,
               custoUnitario: custo,
-              lote: lote.text.trim().isEmpty ? (item.controle == ControleItem.loteValidade ? 'INICIAL' : null) : lote.text.trim(),
-              validade: validade ?? (item.controle == ControleItem.loteValidade ? hoje.add(const Duration(days: 180)) : null),
+              // lote e validade vão como vieram da embalagem: inventar um
+              // lote "INICIAL" com validade chutada cria estoque que vence
+              // numa data que ninguém conferiu
+              lote: lote.text.trim().isEmpty ? null : lote.text.trim(),
+              validade: validade,
               documento: nota.text.trim().isEmpty ? 'Saldo inicial' : nota.text.trim(),
             );
       } on ArgumentError catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Item salvo, mas o saldo inicial não entrou: ${e.message}')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Item salvo, mas o saldo inicial não entrou: ${e.message}. Lance a entrada com o lote e a validade da embalagem.')));
       }
     },
   );

@@ -6,15 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/consulta_produto.dart';
 import '../dados/providers.dart';
+import '../dominio/enderecos.dart';
 import '../dominio/leitura.dart';
 import '../widgets/cadastro_material.dart';
 import '../widgets/ficha_item.dart';
 import '../widgets/formularios.dart';
 import '../widgets/leitor_celular.dart';
+import '../widgets/o_que_tem_aqui.dart';
 import '../widgets/operacao_rapida.dart';
 import '../widgets/resultado_leitura.dart';
 
@@ -291,7 +294,7 @@ class _LeitorTelaState extends ConsumerState<LeitorTela> {
       return CartaoItem(
         inicio: const Icon(Icons.check_circle_rounded, color: Cores.sucesso, size: 32),
         titulo: i.rotulo,
-        subtitulo: '${i.categoria.nome} · saldo ${Formato.quantidade(motor.saldoItem(i.codigo))} ${i.unidade}',
+        subtitulo: '${i.categoria.nome} · dá para usar ${Formato.quantidade(motor.disponivelItem(i.codigo, hoje: ref.watch(hojeProvider)))} ${i.unidade}',
         direita: Wrap(
           spacing: Espaco.p,
           runSpacing: Espaco.p,
@@ -310,12 +313,15 @@ class _LeitorTelaState extends ConsumerState<LeitorTela> {
       );
     }
     if (r is EnderecoEncontrado) {
-      final aqui = ref.watch(enderecosProvider).entries.where((e) => e.value.local == r.local && e.value.endereco == r.endereco).map((e) => e.key).firstOrNull;
+      final aqui = ref.watch(enderecosProvider).itemEm(r.local, r.endereco);
       return CartaoItem(
         inicio: const Icon(Icons.shelves, size: 30),
         titulo: '${cad.local(r.local)?.nome ?? r.local} · prateleira ${r.endereco}',
         subtitulo: aqui == null ? 'Posição livre' : 'Guarda ${cad.item(aqui)?.rotulo ?? aqui}',
-        direita: aqui == null ? null : FilledButton(onPressed: () => abrirFichaItem(context, ref, aqui), child: const Text('Abrir item')),
+        direita: FilledButton(
+          onPressed: () => abrirOQueTemAqui(context, ref, local: r.local, endereco: aqui == null ? null : r.endereco),
+          child: Text(aqui == null ? 'Ver o local' : 'O que tem aqui'),
+        ),
       );
     }
     if (_lido != null) {

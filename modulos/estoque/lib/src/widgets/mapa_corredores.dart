@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
+import '../dominio/enderecos.dart';
 import 'mapa_galpao.dart';
 
 /// Os corredores do local em folha: cada um com quantas posições estão
@@ -12,10 +13,7 @@ import 'mapa_galpao.dart';
 Future<void> abrirCorredores(BuildContext context, WidgetRef ref, LocalEstoque local, CelulaMapa Function(int, int) celula) async {
   const formas = [FormaCaixa3D.esteira, FormaCaixa3D.pilha, FormaCaixa3D.palete, FormaCaixa3D.caixa];
   final cad = ref.read(cadastrosProvider);
-  final porEndereco = {
-    for (final e in ref.read(enderecosProvider).entries)
-      if (e.value.local == local.codigo) e.value.endereco: e.key,
-  };
+  final porEndereco = ref.read(enderecosProvider).porEndereco(local.codigo);
   int ocupadasNo(int c) => [for (var n = 0; n < local.niveis; n++) if (!celula(n, c).vazia) n].length;
 
   final corredor = await mostrarCartaoAcao<int>(

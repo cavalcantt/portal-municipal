@@ -3,6 +3,10 @@ import 'package:flutter/foundation.dart';
 /// Item pedido (código do cadastro e quantidade).
 typedef ItemPedido = ({String item, double quantidade});
 
+/// O lote e a validade lidos na embalagem na hora de receber. O sistema não
+/// tem como saber nenhum dos dois: quem confere a nota é que lê e digita.
+typedef LoteRecebido = ({String lote, DateTime validade});
+
 enum SituacaoRequisicao {
   aberta('Aberta'),
   emCotacao('Em cotação'),

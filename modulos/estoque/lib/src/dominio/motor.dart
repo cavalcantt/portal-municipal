@@ -115,6 +115,11 @@ class MotorEstoque {
   /// Saldos com quantidade (por item, local e lote).
   Iterable<Saldo> get saldos => _saldos.values.where((s) => s.quantidade > 0);
 
+  /// Saldo de um lote específico num local. É por aqui que a contagem e o
+  /// descarte conferem a conta: o total do item não serve, porque um lote
+  /// pode estar certo e outro errado.
+  double saldoLote(String item, String local, String? lote) => _saldos[_chave(item, local, lote)]?.quantidade ?? 0;
+
   double saldoItem(String item, {String? local}) {
     if (local == null) {
       final t = _totalPorItem[item] ?? 0;
@@ -135,11 +140,43 @@ class MotorEstoque {
     return r;
   }
 
+  /// O que pode sair agora de um item, somando os locais (ou só [local]): o
+  /// que está na prateleira menos o que já venceu. É este o número que vale
+  /// para repor, para a cobertura e para o alerta de falta — lote vencido
+  /// ocupa espaço, mas não atende ninguém.
+  double disponivelItem(String item, {required DateTime hoje, String? local}) {
+    var t = 0.0;
+    for (final s in saldos) {
+      if (s.item != item || (local != null && s.local != local)) continue;
+      final d = s.diasParaVencer(hoje);
+      if (d != null && d < 0) continue;
+      t += s.quantidade;
+    }
+    return t;
+  }
+
+  /// O que está na prateleira e não pode mais sair: lote vencido esperando
+  /// descarte. A diferença entre este número e o saldo é onde o estoque
+  /// costuma mentir.
+  double vencidoItem(String item, {required DateTime hoje}) {
+    var t = 0.0;
+    for (final s in saldos) {
+      if (s.item != item) continue;
+      final d = s.diasParaVencer(hoje);
+      if (d != null && d < 0) t += s.quantidade;
+    }
+    return t;
+  }
+
   double custoMedio(String item) => _custoMedio[item] ?? cadastros.item(item)?.custoReferencia ?? 0;
 
   double valorItem(String item) => saldoItem(item) * custoMedio(item);
 
   double get valorTotal => cadastros.itens.fold(0, (s, i) => s + valorItem(i.codigo));
+
+  /// Quanto do valor guardado está em lote vencido: dinheiro que já saiu do
+  /// caixa e não vai virar serviço nenhum.
+  double valorVencido({required DateTime hoje}) => cadastros.itens.fold(0, (s, i) => s + vencidoItem(i.codigo, hoje: hoje) * custoMedio(i.codigo));
 
   /// Lotes de um item num local, na ordem em que devem sair: primeiro o que
   /// vence antes; sem validade, o que entrou antes.
@@ -191,7 +228,7 @@ class MotorEstoque {
   double? coberturaDias(String item, {required DateTime hoje}) {
     final c = consumoMedioDiario(item, hoje: hoje);
     if (c <= 0) return null;
-    return saldoItem(item) / c;
+    return disponivelItem(item, hoje: hoje) / c;
   }
 
   /// Quanto pedir: o consumo durante o prazo do fornecedor mais uma semana
@@ -201,7 +238,9 @@ class MotorEstoque {
     if (cad == null) return 0;
     final prazo = prazoDias ?? _prazoFornecedor(cad);
     final consumo = consumoMedioDiario(item, hoje: hoje);
-    final saldo = saldoItem(item);
+    // o que está vencido não repõe nada: contá-lo aqui faria a compra deixar
+    // de ser pedida justamente no item que acabou
+    final saldo = disponivelItem(item, hoje: hoje);
     final pontoPedido = cad.minimo + consumo * prazo;
     if (saldo > pontoPedido) return 0;
     final alvo = cad.maximo > 0 ? cad.maximo : cad.minimo + consumo * (prazo + 7);
@@ -229,17 +268,23 @@ class MotorEstoque {
   List<AlertaEstoque> alertas({required DateTime hoje, int diasValidade = 30, int diasSemGiro = 45}) {
     final r = <AlertaEstoque>[];
     for (final i in cadastros.itens.where((i) => i.ativo)) {
-      final saldo = saldoItem(i.codigo);
-      if (saldo <= 0) {
-        r.add(AlertaEstoque(TipoAlerta.semSaldo, i.codigo, 'Não há ${i.descricao.toLowerCase()} em nenhum local.'));
-      } else if (saldo < i.minimo) {
+      // o alerta de falta olha o que pode sair; o de excesso e o de parado
+      // olham o que está na prateleira, porque os dois falam de espaço e
+      // dinheiro ocupados
+      final fisico = saldoItem(i.codigo);
+      final pode = disponivelItem(i.codigo, hoje: hoje);
+      final vencido = fisico - pode;
+      final sobra = vencido > 1e-9 ? ' ${_n(vencido)} ${i.unidade} já venceram e não contam.' : '';
+      if (pode <= 0) {
+        r.add(AlertaEstoque(TipoAlerta.semSaldo, i.codigo, vencido > 1e-9 ? 'Só resta lote vencido de ${i.descricao.toLowerCase()}: para uso, está zerado.' : 'Não há ${i.descricao.toLowerCase()} em nenhum local.'));
+      } else if (pode < i.minimo) {
         final cob = coberturaDias(i.codigo, hoje: hoje);
-        r.add(AlertaEstoque(TipoAlerta.abaixoMinimo, i.codigo, 'Saldo ${_n(saldo)} ${i.unidade}, mínimo ${_n(i.minimo)}.${cob == null ? '' : ' Dá para ${cob.floor()} dias.'}'));
-      } else if (i.maximo > 0 && saldo > i.maximo * 1.2) {
-        r.add(AlertaEstoque(TipoAlerta.acimaMaximo, i.codigo, 'Saldo ${_n(saldo)} ${i.unidade}, máximo ${_n(i.maximo)}: dinheiro parado.'));
+        r.add(AlertaEstoque(TipoAlerta.abaixoMinimo, i.codigo, 'Saldo ${_n(pode)} ${i.unidade}, mínimo ${_n(i.minimo)}.${cob == null ? '' : ' Dá para ${cob.floor()} dias.'}$sobra'));
+      } else if (i.maximo > 0 && fisico > i.maximo * 1.2) {
+        r.add(AlertaEstoque(TipoAlerta.acimaMaximo, i.codigo, 'Saldo ${_n(fisico)} ${i.unidade}, máximo ${_n(i.maximo)}: dinheiro parado.'));
       }
       final ult = ultimaSaida(i.codigo);
-      if (saldo > 0 && (ult == null || hoje.difference(ult).inDays > diasSemGiro)) {
+      if (fisico > 0 && (ult == null || hoje.difference(ult).inDays > diasSemGiro)) {
         r.add(AlertaEstoque(TipoAlerta.parado, i.codigo, 'Nenhuma saída há mais de $diasSemGiro dias.'));
       }
     }

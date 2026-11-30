@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
+import '../dominio/enderecos.dart';
 import '../widgets/apoio.dart';
 import '../widgets/mapa_celular.dart';
 import '../widgets/mapa_galpao.dart';
@@ -123,7 +124,7 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
         ),
       );
     }
-    final ocupadas = enderecos.values.where((e) => e.local == local.codigo).length;
+    final ocupadas = enderecos.ocupadosEm(local.codigo).length;
 
     final fora = <(String, String), double>{};
     for (final s in motor.saldos.where((s) => !(cad.local(s.local)?.temPrateleiras ?? false))) {
@@ -146,7 +147,7 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
                         proporcional: true,
                         itens: [
                           for (final l in comPrateleira)
-                            ItemCapsula(valor: l.codigo, rotulo: l.nome, icone: l.tipo.icone, badge: '${enderecos.values.where((e) => e.local == l.codigo).length}/${l.enderecos.length}'),
+                            ItemCapsula(valor: l.codigo, rotulo: l.nome, icone: l.tipo.icone, badge: '${enderecos.ocupadosEm(l.codigo).length}/${l.enderecos.length}'),
                         ],
                         aoMudar: (v) => setState(() => _local = v),
                       )
@@ -165,7 +166,7 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
                               value: l.codigo,
                               label: l.nome,
                               leadingIcon: Icon(l.tipo.icone, size: 18),
-                              trailingIcon: Text('${enderecos.values.where((e) => e.local == l.codigo).length}/${l.enderecos.length}'),
+                              trailingIcon: Text('${enderecos.ocupadosEm(l.codigo).length}/${l.enderecos.length}'),
                             ),
                         ],
                         onSelected: (v) => setState(() => _local = v ?? _local),

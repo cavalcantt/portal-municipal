@@ -1,4 +1,5 @@
 import 'package:estoque/src/dados/providers.dart';
+import 'package:estoque/src/dominio/enderecos.dart';
 import 'package:estoque/src/dominio/movimento.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,33 @@ void main() {
     addTearDown(c.dispose);
     return c;
   }
+
+  test('o mesmo material tem uma posição em cada local', () {
+    final c = criar();
+    final n = c.read(enderecosProvider.notifier);
+    n.definir('7', 'ALM', 'Z-9');
+    n.definir('7', 'PRE', 'Z-8');
+    final e = c.read(enderecosProvider);
+    expect(e.prateleiraDe('7', 'ALM'), 'Z-9');
+    expect(e.prateleiraDe('7', 'PRE'), 'Z-8');
+    expect(e.doItem('7').length, 2);
+    expect(e.melhorPara('7', 'PRE')?.endereco, 'Z-8');
+    // liberar a posição de um local não tira o material do outro
+    n.tirar('7', local: 'ALM');
+    expect(c.read(enderecosProvider).prateleiraDe('7', 'ALM'), isNull);
+    expect(c.read(enderecosProvider).prateleiraDe('7', 'PRE'), 'Z-8');
+  });
+
+  test('uma posição guarda um material só', () {
+    final c = criar();
+    final n = c.read(enderecosProvider.notifier);
+    n.definir('7', 'ALM', 'Z-9');
+    expect(() => n.definir('8', 'ALM', 'Z-9'), throwsArgumentError);
+    // repetir o mesmo material na mesma posição é só confirmar o que já está lá
+    n.definir('7', 'ALM', 'Z-9');
+    expect(c.read(enderecosProvider).itemEm('ALM', 'Z-9'), '7');
+    expect(c.read(enderecosProvider).doItemNo('7', 'ALM')?.endereco, 'Z-9');
+  });
 
   test('lançar pelas ações muda o motor (sem dependência circular)', () {
     final c = criar();
@@ -38,5 +66,41 @@ void main() {
     c.read(inventariosProvider.notifier).contar(inv.codigo, item, sistema + 3);
     c.read(inventariosProvider.notifier).finalizar(inv.codigo, justificativa: 'Sobra na contagem');
     expect(c.read(motorProvider).saldoItem(item, local: 'PRE'), closeTo(sistema + 3, 1e-9));
+  });
+
+  test('contagem acerta o lote, e não um saldo solto que deixa o total negativo', () {
+    final c = criar();
+    final motor = c.read(motorProvider);
+    // um item com lote e saldo num local só
+    final comLote = motor.saldos.firstWhere((s) => s.lote != null && s.quantidade > 2);
+    final item = comLote.item;
+    final local = comLote.local;
+    final antes = motor.saldoItem(item, local: local);
+
+    // a contagem achou 2 a menos do que o sistema
+    c.read(acoesEstoqueProvider).ajustarContagem(item: item, local: local, diferenca: -2, justificativa: 'INV-TESTE: conferência');
+
+    final depois = c.read(motorProvider);
+    expect(depois.saldoItem(item, local: local), closeTo(antes - 2, 1e-9), reason: 'o total acompanha a contagem');
+    // o que o motor deixa sair tem que bater com o total: era aqui que a
+    // conta abria, com o lote intacto e um saldo invisível negativo
+    expect(depois.disponivel(item, local, hoje: DateTime(2026, 11, 27, 15)), closeTo(depois.saldoItem(item, local: local), 1e-9));
+    expect(depois.movimentos.last.lote, isNotNull, reason: 'o ajuste mira o lote');
+  });
+
+  test('a contagem não deixa nenhum lote negativo', () {
+    final c = criar();
+    final motor = c.read(motorProvider);
+    final comLote = motor.saldos.firstWhere((s) => s.lote != null && s.quantidade > 0);
+    final item = comLote.item;
+    final local = comLote.local;
+    // conta zero: tira tudo o que existe naquele local
+    c.read(acoesEstoqueProvider).ajustarContagem(item: item, local: local, diferenca: -motor.saldoItem(item, local: local), justificativa: 'INV-TESTE: zerou');
+
+    final depois = c.read(motorProvider);
+    expect(depois.saldoItem(item, local: local), closeTo(0, 1e-9));
+    for (final s in depois.saldos) {
+      expect(s.quantidade, greaterThanOrEqualTo(0), reason: '${s.item}|${s.local}|${s.lote}');
+    }
   });
 }

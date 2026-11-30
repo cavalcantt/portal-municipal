@@ -198,10 +198,19 @@ class PedidosNotifier extends Notifier<List<PedidoCompra>> {
 
   /// Recebe o pedido: confere a nota e avisa o Estoque (entrada) e o
   /// Financeiro (conta a pagar) pelo evento de integração.
-  void receber(String codigo, {required String notaFiscal, String local = 'ALM'}) {
+  /// [lotes] traz, por código de item, o lote e a validade lidos na
+  /// embalagem. Material controlado por lote não é recebido sem os dois:
+  /// estoque com validade inventada mente na tela de vencimentos.
+  void receber(String codigo, {required String notaFiscal, String local = 'ALM', Map<String, LoteRecebido> lotes = const {}}) {
     final p = state.firstWhere((x) => x.codigo == codigo);
     if (p.etapa != EtapaPedido.enviado) throw StateError('Só dá para receber um pedido já enviado ao fornecedor');
+    if (notaFiscal.trim().isEmpty) throw StateError('Informe a nota fiscal do recebimento');
     final cad = ref.read(cadastrosProvider);
+    for (final l in p.linhas) {
+      if (cad.item(l.item)?.controle != ControleItem.loteValidade) continue;
+      final r = lotes[l.item];
+      if (r == null || r.lote.trim().isEmpty) throw StateError('Informe o lote e a validade de ${cad.item(l.item)?.rotulo ?? l.item}');
+    }
     final agora = DateTime.now();
     state = [for (final x in state) x.codigo == codigo ? x.avancar(notaFiscal: notaFiscal, quando: agora) : x];
     ref
@@ -230,8 +239,8 @@ class PedidosNotifier extends Notifier<List<PedidoCompra>> {
                   codigo: l.item,
                   quantidade: l.quantidade,
                   custoUnitario: l.preco,
-                  lote: cad.item(l.item)?.controle == ControleItem.loteValidade ? 'L${notaFiscal.replaceAll(RegExp(r'\D'), '')}' : null,
-                  validade: cad.item(l.item)?.controle == ControleItem.loteValidade ? agora.add(Duration(days: cad.item(l.item)?.categoria.prefixo == 'ORN' ? 6 : 300)) : null,
+                  lote: lotes[l.item]?.lote.trim(),
+                  validade: lotes[l.item]?.validade,
                 ),
             ],
           ),

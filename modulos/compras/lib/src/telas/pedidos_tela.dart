@@ -6,6 +6,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/compras.dart';
+import '../widgets/receber_pedido.dart';
 
 /// Pedidos de compra: emitido, aprovado, enviado e recebido. Receber o pedido
 /// dá entrada no estoque e lança a conta a pagar, sozinho.
@@ -18,7 +19,7 @@ class PedidosTela extends ConsumerStatefulWidget {
     PassoAjuda(
       alvo: 'lista',
       titulo: 'Receber',
-      texto: 'Ao receber, informe a nota fiscal: o estoque recebe a entrada com o preço do pedido e o financeiro recebe a conta a pagar. "Atrasado" aparece quando a previsão de entrega passou.',
+      texto: 'Ao receber, informe a nota fiscal e, nos materiais controlados, o lote e a validade da embalagem: o estoque recebe a entrada com o preço do pedido e o financeiro recebe a conta a pagar. "Atrasado" aparece quando a previsão de entrega passou.',
     ),
   ];
 
@@ -173,45 +174,5 @@ class _CartaoPedido extends ConsumerWidget {
     }
   }
 
-  void _receber(BuildContext context, WidgetRef ref) {
-    final nf = TextEditingController(text: 'NF ${19000 + pedido.codigo.hashCode.abs() % 900}');
-    mostrarModal<void>(
-      context,
-      titulo: 'Receber ${pedido.codigo}',
-      subtitulo: '${cad.fornecedor(pedido.fornecedor)?.nomeFantasia} · ${Formato.moeda(pedido.total)}',
-      conteudo: (ctx) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const DicaSistema(texto: 'Confira as quantidades com a nota. Ao confirmar, o estoque recebe a entrada e o financeiro, a conta a pagar.'),
-          const SizedBox(height: Espaco.g),
-          TextField(
-            controller: nf,
-            decoration: const InputDecoration(labelText: 'Nota fiscal', prefixIcon: Icon(Icons.receipt_long_outlined)),
-          ),
-          const SizedBox(height: Espaco.g),
-          for (final l in pedido.linhas)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Espaco.p),
-              child: Row(
-                children: [
-                  Expanded(child: Text(cad.item(l.item)?.rotulo ?? l.item)),
-                  Text('${Formato.quantidade(l.quantidade)} × ${Formato.moeda(l.preco)}'),
-                ],
-              ),
-            ),
-        ],
-      ),
-      acoes: (ctx) => [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-        FilledButton(
-          onPressed: () {
-            ref.read(pedidosProvider.notifier).receber(pedido.codigo, notaFiscal: nf.text.trim());
-            Navigator.pop(ctx);
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${pedido.codigo} recebido. Entrada no estoque e conta a pagar lançadas.')));
-          },
-          child: const Text('Confirmar recebimento'),
-        ),
-      ],
-    );
-  }
+  void _receber(BuildContext context, WidgetRef ref) => abrirRecebimento(context, ref, pedido);
 }
