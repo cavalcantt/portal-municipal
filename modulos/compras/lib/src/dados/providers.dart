@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:cadastros/cadastros.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo/nucleo.dart';
@@ -67,7 +65,8 @@ class RequisicoesNotifier extends Notifier<List<Requisicao>> {
   void recusar(String codigo) => state = [for (final r in state) r.codigo == codigo ? r.comSituacao(SituacaoRequisicao.recusada) : r];
 
   /// Manda a requisição para cotação: o sistema pede preço aos fornecedores
-  /// habituais de cada item (na demonstração, as respostas chegam na hora).
+  /// habituais de cada item. As respostas chegam pelo WhatsApp e são lançadas
+  /// na cotação (não há leitura automática do WhatsApp).
   Cotacao cotar(String codigo) {
     final r = state.firstWhere((x) => x.codigo == codigo);
     final cot = ref.read(cotacoesProvider.notifier).abrir(r.itens, requisicoes: [r.codigo]);
@@ -86,7 +85,6 @@ class CotacoesNotifier extends Notifier<List<Cotacao>> {
 
   Cotacao abrir(List<ItemPedido> itens, {List<String> requisicoes = const []}) {
     final cad = ref.read(cadastrosProvider);
-    final rnd = Random(itens.fold<int>(state.length, (s, i) => s + i.item.hashCode));
     final fornecedores = <String>{
       for (final i in itens) ...?cad.item(i.item)?.fornecedores,
       for (final i in itens)
@@ -98,12 +96,8 @@ class CotacoesNotifier extends Notifier<List<Cotacao>> {
         Proposta(
           fornecedor: f,
           prazoDias: cad.fornecedor(f)?.prazoEntregaDias ?? 5,
-          frete: rnd.nextBool() ? 0 : 35 + rnd.nextInt(60).toDouble(),
-          precos: {
-            for (final i in itens)
-              if (cad.fornecedor(f)?.categorias.contains(cad.item(i.item)?.categoria.prefixo) ?? false)
-                i.item: double.parse(((cad.item(i.item)?.custoReferencia ?? 10) * (0.9 + rnd.nextDouble() * .22)).toStringAsFixed(2)),
-          },
+          // nasce aguardando: o preço entra quando compras lança a resposta do fornecedor
+          precos: const {},
         ),
     ];
     final c = Cotacao(codigo: 'COT-${(31 + state.length).toString().padLeft(3, '0')}', data: DateTime.now(), itens: itens, propostas: propostas, requisicoes: requisicoes);

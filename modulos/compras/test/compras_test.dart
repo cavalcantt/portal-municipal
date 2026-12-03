@@ -84,6 +84,9 @@ void main() {
     final r = c.read(requisicoesProvider.notifier).criar(setor: 'CER', itens: const [(item: '23', quantidade: 40)]);
     final cot = c.read(requisicoesProvider.notifier).cotar(r.codigo);
     expect(cot.propostas, isNotEmpty);
+    expect(cot.propostas.every((p) => !p.respondida), isTrue, reason: 'a cotação nasce aguardando as respostas');
+    // a resposta do fornecedor chega pelo WhatsApp e é lançada na cotação
+    c.read(cotacoesProvider.notifier).registrarResposta(cot.codigo, cot.propostas.first.fornecedor, precos: {'23': 12.5}, prazoDias: 3);
     final pedidos = c.read(cotacoesProvider.notifier).fechar(cot.codigo);
     expect(pedidos, isNotEmpty);
     expect(c.read(requisicoesProvider).firstWhere((x) => x.codigo == r.codigo).situacao, SituacaoRequisicao.atendida);
