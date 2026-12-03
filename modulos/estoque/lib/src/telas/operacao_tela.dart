@@ -10,6 +10,7 @@ import '../dominio/movimento.dart';
 import '../widgets/operacao_local.dart';
 import '../widgets/operacao_pecas.dart';
 import '../widgets/operacao_rapida.dart';
+import '../widgets/pegue_lotes.dart';
 
 /// O que a placa pode abrir no estoque.
 enum TipoOperacao {
@@ -236,6 +237,7 @@ class _OperacaoTelaState extends ConsumerState<OperacaoTela> {
           if (i != null) ...[
             const SizedBox(height: Espaco.g),
             ContadorGrande(valor: _qtd, unidade: i.unidade, passo: (cad.unidade(i.unidade)?.fracionada ?? false) ? .5 : 1, aoMudar: (v) => setState(() => _qtd = v)),
+            if (!entrada) PegueLotes(item: i.codigo, local: local.codigo, quantidade: _qtd),
             const SizedBox(height: Espaco.g),
             if (entrada) ...[
               Row(

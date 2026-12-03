@@ -9,6 +9,7 @@ import '../dominio/enderecos.dart';
 import '../dominio/motor.dart';
 import 'apoio.dart';
 import 'formularios.dart';
+import 'pegue_lotes.dart';
 
 /// O que a pessoa confirmou no pop-up da placa.
 typedef OperacaoRapida = ({bool entrada, String item, double quantidade, String? setor});
@@ -111,6 +112,7 @@ Future<RespostaPlaca?> abrirOperacaoRapida(
                     erro = null;
                   }),
                 ),
+                if (!ehEntrada) PegueLotes(item: i.codigo, local: local, quantidade: qtd),
                 const SizedBox(height: Espaco.m),
                 Text.rich(
                   TextSpan(

@@ -7,6 +7,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/providers.dart';
 import '../dominio/motor.dart';
 import 'comprovante.dart';
+import 'pegue_lotes.dart';
 
 enum _Modo { entrada, saida, transferencia, ajuste }
 
@@ -234,6 +235,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
             Expanded(
               child: TextField(
                 controller: _qtd,
+                onChanged: (_) => setState(() {}),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                 decoration: InputDecoration(labelText: widget.modo == _Modo.ajuste ? 'Diferença (use - para tirar)' : 'Quantidade', suffixText: item?.unidade),
               ),
@@ -249,6 +251,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
             ],
           ],
         ),
+        // qual caixa pegar: o lote que vence primeiro (e o vencido que não pode sair)
+        if (item != null && (widget.modo == _Modo.saida || widget.modo == _Modo.transferencia))
+          PegueLotes(item: item.codigo, local: _local, quantidade: double.tryParse(_qtd.text.replaceAll(',', '.')) ?? 0),
         if (entrada) ...[
           const SizedBox(height: Espaco.g),
           Row(
