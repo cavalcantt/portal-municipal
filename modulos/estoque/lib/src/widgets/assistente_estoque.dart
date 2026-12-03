@@ -16,12 +16,33 @@ typedef Resposta = ({String texto, List<({String titulo, String detalhe})> linha
 /// Pergunte ao estoque: a pessoa escreve em português e a resposta sai dos
 /// dados de agora (saldos, mínimos, validade e movimentos). Nada é inventado:
 /// cada resposta mostra as linhas que a sustentam.
-Future<void> abrirAssistenteEstoque(BuildContext context, WidgetRef ref) => mostrarModal<void>(
-  context,
-  titulo: 'Pergunte ao estoque',
-  subtitulo: 'Respondo pelo que está registrado agora',
-  conteudo: (ctx) => const _Assistente(),
-);
+///
+/// No celular abre como folha que sobe de baixo; no computador, como janela.
+/// Em ambos a conversa rola no meio e o campo fica sempre embaixo.
+Future<void> abrirAssistenteEstoque(BuildContext context, WidgetRef ref) {
+  if (MediaQuery.sizeOf(context).width < Quebra.celular) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (_) => const FractionallySizedBox(heightFactor: .88, child: _Assistente()),
+    );
+  }
+  return showDialog<void>(
+    context: context,
+    builder: (_) => Dialog(
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.all(Espaco.xg),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560, maxHeight: 680), child: const _Assistente()),
+    ),
+  );
+}
+
+const _sugestoes = [AssuntoPergunta.falta, AssuntoPergunta.valor, AssuntoPergunta.validade, AssuntoPergunta.parado, AssuntoPergunta.hoje];
 
 class _Assistente extends ConsumerStatefulWidget {
   const _Assistente();
@@ -32,16 +53,44 @@ class _Assistente extends ConsumerStatefulWidget {
 
 class _AssistenteState extends ConsumerState<_Assistente> {
   final _campo = TextEditingController();
+  final _foco = FocusNode();
+  final _rolagem = ScrollController();
   final _conversa = <({bool minha, String texto, Resposta? resposta})>[];
+  bool _pensando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _campo.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
     _campo.dispose();
+    _foco.dispose();
+    _rolagem.dispose();
     super.dispose();
   }
 
-  void _perguntar(String pergunta) {
-    if (pergunta.trim().isEmpty) return;
+  /// Toque numa sugestão: a pergunta vai para o campo, pronta para enviar.
+  void _sugerir(String pergunta) {
+    _campo.value = TextEditingValue(text: pergunta, selection: TextSelection.collapsed(offset: pergunta.length));
+    _foco.requestFocus();
+  }
+
+  void _descer() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (_rolagem.hasClients) _rolagem.animateTo(_rolagem.position.maxScrollExtent, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+  });
+
+  Future<void> _perguntar() async {
+    final pergunta = _campo.text.trim();
+    if (pergunta.isEmpty || _pensando) return;
+    setState(() {
+      _conversa.add((minha: true, texto: pergunta, resposta: null));
+      _campo.clear();
+      _pensando = true;
+    });
+    _descer();
     final r = responder(
       pergunta,
       cadastros: ref.read(cadastrosProvider),
@@ -49,60 +98,174 @@ class _AssistenteState extends ConsumerState<_Assistente> {
       alertas: ref.read(alertasProvider),
       hoje: ref.read(hojeProvider),
     );
+    // um respiro para a resposta não pular na tela (sem animações, responde direto)
+    if (!MediaQuery.disableAnimationsOf(context)) await Future<void>.delayed(const Duration(milliseconds: 450));
+    if (!mounted) return;
     setState(() {
-      _conversa.add((minha: true, texto: pergunta, resposta: null));
       _conversa.add((minha: false, texto: r.texto, resposta: r));
-      _campo.clear();
+      _pensando = false;
     });
+    _descer();
   }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final cor = Theme.of(context).colorScheme.primary;
+    final vazio = _conversa.isEmpty;
+    final podeEnviar = _campo.text.trim().isNotEmpty && !_pensando;
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_conversa.isEmpty) ...[
-          const DicaSistema(texto: 'Pergunte do seu jeito: "o que está faltando?", "quanto tenho de papel A4?", "o que vence esse mês?".'),
-          const SizedBox(height: Espaco.m),
-        ],
-        for (final fala in _conversa) ...[
-          if (fala.minha)
-            Align(
-              alignment: Alignment.centerRight,
-              child: Container(
-                margin: const EdgeInsets.only(bottom: Espaco.p, left: Espaco.xg),
-                padding: const EdgeInsets.symmetric(horizontal: Espaco.g, vertical: Espaco.p),
-                decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(Raio.g)),
-                child: Text(fala.texto, style: t.bodyMedium?.copyWith(color: Colors.white)),
+        // cabeçalho
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Espaco.g, Espaco.g, Espaco.p, Espaco.m),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: cor.withValues(alpha: .10), shape: BoxShape.circle),
+                child: Icon(Icons.auto_awesome_rounded, color: cor, size: 20),
               ),
-            )
-          else
-            _Resposta(resposta: fala.resposta!),
-        ],
-        const SizedBox(height: Espaco.p),
-        Wrap(
-          spacing: Espaco.p,
-          runSpacing: Espaco.p,
-          children: [
-            for (final a in [AssuntoPergunta.falta, AssuntoPergunta.valor, AssuntoPergunta.validade, AssuntoPergunta.parado, AssuntoPergunta.hoje])
-              ActionChip(label: Text(a.texto), onPressed: () => _perguntar(a.texto)),
-          ],
+              const SizedBox(width: Espaco.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Pergunte ao estoque', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                    Text('Respondo pelo que está registrado agora', style: t.bodySmall),
+                  ],
+                ),
+              ),
+              IconButton(tooltip: 'Fechar', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.close_rounded)),
+            ],
+          ),
         ),
-        const SizedBox(height: Espaco.m),
-        TextField(
-          controller: _campo,
-          textInputAction: TextInputAction.send,
-          onSubmitted: _perguntar,
-          decoration: InputDecoration(
-            hintText: 'Escreva a sua pergunta',
-            prefixIcon: const Icon(Icons.auto_awesome_outlined),
-            suffixIcon: IconButton(tooltip: 'Perguntar', onPressed: () => _perguntar(_campo.text), icon: const Icon(Icons.send_rounded)),
+        const Divider(height: 1),
+
+        // conversa (ou as sugestões, antes da primeira pergunta)
+        Expanded(
+          child: vazio
+              ? ListView(
+                  padding: const EdgeInsets.fromLTRB(Espaco.g, Espaco.xg, Espaco.g, Espaco.g),
+                  children: [
+                    Text('O que você quer saber?', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text('Toque numa pergunta para usar, ou escreva do seu jeito embaixo.', style: t.bodyMedium?.copyWith(color: Cores.textoSuave)),
+                    const SizedBox(height: Espaco.g),
+                    for (final a in _sugestoes) ...[
+                      _Sugestao(texto: a.texto, aoTocar: () => _sugerir(a.texto)),
+                      const SizedBox(height: Espaco.p),
+                    ],
+                  ],
+                )
+              : ListView(
+                  controller: _rolagem,
+                  padding: const EdgeInsets.fromLTRB(Espaco.g, Espaco.g, Espaco.g, Espaco.m),
+                  children: [
+                    for (final fala in _conversa)
+                      if (fala.minha)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: Espaco.m, left: Espaco.xg),
+                            padding: const EdgeInsets.symmetric(horizontal: Espaco.g, vertical: Espaco.m - 2),
+                            decoration: BoxDecoration(color: cor, borderRadius: const BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(18), bottomLeft: Radius.circular(18), bottomRight: Radius.circular(6))),
+                            child: Text(fala.texto, style: t.bodyMedium?.copyWith(color: Colors.white)),
+                          ),
+                        )
+                      else
+                        _Resposta(resposta: fala.resposta!),
+                    if (_pensando)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: Espaco.m),
+                          padding: const EdgeInsets.symmetric(horizontal: Espaco.g, vertical: Espaco.m),
+                          decoration: BoxDecoration(color: Cores.fundo, borderRadius: BorderRadius.circular(18)),
+                          child: Text('Olhando o estoque...', style: t.bodySmall),
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+
+        // sugestões rápidas depois da primeira pergunta
+        if (!vazio)
+          SizedBox(
+            height: 46,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: Espaco.g),
+              itemCount: _sugestoes.length,
+              separatorBuilder: (_, _) => const SizedBox(width: Espaco.p),
+              itemBuilder: (_, i) => Center(child: ActionChip(label: Text(_sugestoes[i].texto), onPressed: () => _sugerir(_sugestoes[i].texto))),
+            ),
+          ),
+
+        // campo sempre embaixo, acima do teclado
+        Padding(
+          padding: EdgeInsets.fromLTRB(Espaco.g, Espaco.p, Espaco.g, Espaco.g + MediaQuery.viewInsetsOf(context).bottom),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _campo,
+                  focusNode: _foco,
+                  minLines: 1,
+                  maxLines: 3,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => _perguntar(),
+                  decoration: InputDecoration(
+                    hintText: 'Escreva a sua pergunta',
+                    filled: true,
+                    fillColor: Cores.fundo,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: BorderSide.none),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: BorderSide.none),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: BorderSide(color: cor.withValues(alpha: .4))),
+                  ),
+                ),
+              ),
+              const SizedBox(width: Espaco.p),
+              IconButton.filled(
+                tooltip: 'Enviar pergunta',
+                onPressed: podeEnviar ? _perguntar : null,
+                style: IconButton.styleFrom(minimumSize: const Size(50, 50)),
+                icon: const Icon(Icons.arrow_upward_rounded),
+              ),
+            ],
           ),
         ),
       ],
     );
   }
+}
+
+class _Sugestao extends StatelessWidget {
+  const _Sugestao({required this.texto, required this.aoTocar});
+  final String texto;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Cores.fundo,
+    borderRadius: BorderRadius.circular(16),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: aoTocar,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Espaco.g, vertical: 14),
+        child: Row(
+          children: [
+            Expanded(child: Text(texto, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
+            const Icon(Icons.north_west_rounded, size: 18, color: Cores.textoFraco),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// A resposta: o texto, as linhas que sustentam e o caminho para ver tudo.

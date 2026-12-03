@@ -47,10 +47,15 @@ void main() {
     await tester.tap(find.byTooltip('Pergunte ao estoque'));
     await tester.pumpAndSettle();
     expect(find.text('Pergunte ao estoque'), findsWidgets);
-    await tester.tap(find.widgetWithText(ActionChip, 'O que está faltando?'));
+    // tocar na sugestão preenche o campo; enviar traz a resposta
+    await tester.tap(find.text('O que está faltando?'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'O que está faltando?'), findsOneWidget);
+    await tester.tap(find.byTooltip('Enviar pergunta'));
     await tester.pumpAndSettle();
     // a resposta sai dos alertas de agora, não de texto fixo
     expect(find.textContaining(RegExp(r'repor|mínimo|completo')), findsWidgets);
+    expect(find.byType(ActionChip), findsWidgets, reason: 'as sugestões continuam à mão');
     expect(tester.takeException(), isNull);
   });
 
