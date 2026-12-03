@@ -112,7 +112,7 @@ Future<RespostaPlaca?> abrirOperacaoRapida(
                     erro = null;
                   }),
                 ),
-                if (!ehEntrada) PegueLotes(item: i.codigo, local: local, quantidade: qtd),
+                if (!ehEntrada) PegueLotes(item: i.codigo, local: local, quantidade: qtd, compacto: true),
                 const SizedBox(height: Espaco.m),
                 Text.rich(
                   TextSpan(

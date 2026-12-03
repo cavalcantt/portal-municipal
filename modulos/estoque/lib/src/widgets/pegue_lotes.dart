@@ -12,8 +12,11 @@ import '../dominio/motor.dart';
 /// não pode ser usado. O sistema já lança pelos lotes certos; isto é para a
 /// caixa pega na mão ser a mesma do registro.
 class PegueLotes extends ConsumerWidget {
-  const PegueLotes({super.key, required this.item, required this.local, required this.quantidade});
+  const PegueLotes({super.key, required this.item, required this.local, required this.quantidade, this.compacto = false});
   final String item;
+
+  /// No cartão rápido da placa: uma linha só, para o botão continuar à vista.
+  final bool compacto;
   final String local;
   final double quantidade;
 
@@ -43,6 +46,26 @@ class PegueLotes extends ConsumerWidget {
     if (pegar.isEmpty && vencidos.isEmpty) return const SizedBox.shrink();
     final t = Theme.of(context).textTheme;
     final cor = Theme.of(context).colorScheme.primary;
+    if (compacto) {
+      final p = pegar.firstOrNull;
+      final partes = [
+        if (p != null) 'Pegue o lote ${p.lote}${p.validade == null ? '' : ' (vence ${Formato.data(p.validade!)})'}${pegar.length > 1 ? ' e depois ${pegar.length - 1 == 1 ? 'o lote ${pegar[1].lote}' : 'mais ${pegar.length - 1} lotes'}' : ''}',
+        if (vencidos.isNotEmpty) 'não use o lote ${vencidos.map((v) => v.lote ?? '-').join(', ')} (vencido)',
+      ];
+      return Padding(
+        padding: const EdgeInsets.only(top: Espaco.p),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(vencidos.isNotEmpty && p == null ? Icons.block_rounded : Icons.inventory_2_outlined, size: 16, color: vencidos.isNotEmpty ? Cores.perigo : cor),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text('${partes.join('; ')}.', style: t.bodySmall?.copyWith(color: Cores.texto, fontWeight: FontWeight.w600)),
+            ),
+          ],
+        ),
+      );
+    }
 
     Widget linha(IconData icone, Color c, String texto, String detalhe) => Padding(
       padding: const EdgeInsets.only(top: Espaco.p),
