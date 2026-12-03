@@ -26,7 +26,7 @@ Future<void> abrirComprovante(WidgetTester tester, Movimento m) async {
 
 void main() {
   testWidgets('comprovante no celular: concordância, quantidade curta e fecha no Pronto', (tester) async {
-    await abrirComprovante(tester, Movimento(id: 'AJ-0001', tipo: TipoMovimento.ajuste, item: '23', quantidade: -3, quando: DateTime(2026, 11, 27, 15), quem: 'Roberto Cardoso', destino: 'ALM'));
+    await abrirComprovante(tester, Movimento(id: 'AJ-0001', tipo: TipoMovimento.ajuste, item: '23', quantidade: -3, quando: DateTime(2026, 11, 27, 15), quem: 'Guilherme Cardassi', destino: 'ALM'));
     expect(find.text('Ajuste de inventário registrado'), findsOneWidget);
     expect(find.text('AJ-0001'), findsOneWidget);
     // a quantidade não repete o nome do material (ele já está na linha "Material")
@@ -40,7 +40,7 @@ void main() {
   });
 
   testWidgets('comprovante de saída fica no feminino', (tester) async {
-    await abrirComprovante(tester, Movimento(id: 'SA-0001', tipo: TipoMovimento.saida, item: '23', quantidade: 2, quando: DateTime(2026, 11, 27, 15), quem: 'Roberto Cardoso', origem: 'ALM'));
+    await abrirComprovante(tester, Movimento(id: 'SA-0001', tipo: TipoMovimento.saida, item: '23', quantidade: 2, quando: DateTime(2026, 11, 27, 15), quem: 'Guilherme Cardassi', origem: 'ALM'));
     expect(find.text('Saída registrada'), findsOneWidget);
   });
 }

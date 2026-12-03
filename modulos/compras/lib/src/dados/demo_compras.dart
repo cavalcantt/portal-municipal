@@ -32,7 +32,7 @@ List<PedidoCompra> pedidosDemo(DateTime hoje) {
       emissao: dia(-8),
       previsao: dia(-2),
       etapa: EtapaPedido.enviado,
-      aprovadoPor: 'Roberto Cardoso',
+      aprovadoPor: 'Guilherme Cardassi',
       cotacao: 'COT-028',
     ),
     PedidoCompra(
@@ -61,7 +61,7 @@ List<PedidoCompra> pedidosDemo(DateTime hoje) {
         etapa: EtapaPedido.recebido,
         recebidoEm: dia(-54 + i * 4 + (i % 4 == 0 ? 2 : 0)),
         notaFiscal: 'NF ${18100 + i * 7}',
-        aprovadoPor: i.isEven ? 'Patrícia Gomes' : 'Roberto Cardoso',
+        aprovadoPor: i.isEven ? 'Patrícia Gomes' : 'Guilherme Cardassi',
       ),
   ];
 }

@@ -31,7 +31,7 @@ void main() {
   testWidgets('entra como diretoria e cai no painel do estoque', (tester) async {
     await abrir(tester);
     expect(find.text('Cardassi'), findsWidgets);
-    await tester.tap(find.text('Roberto Cardoso'));
+    await tester.tap(find.text('Guilherme Cardassi'));
     await tester.pumpAndSettle();
     expect(find.text('Painel do estoque'), findsWidgets);
     expect(find.text('Valor em estoque'), findsOneWidget);
@@ -40,7 +40,7 @@ void main() {
 
   testWidgets('todas as telas dos módulos abrem sem erro', (tester) async {
     await abrir(tester);
-    await tester.tap(find.text('Roberto Cardoso'));
+    await tester.tap(find.text('Guilherme Cardassi'));
     await tester.pumpAndSettle();
     final ctx = tester.element(find.byType(Scaffold).first);
     for (final m in catalogoModulos.values) {
@@ -55,7 +55,7 @@ void main() {
 
   testWidgets('painel do estoque: números e atenção no topo, gráficos trocam a página', (tester) async {
     await abrir(tester);
-    await tester.tap(find.text('Roberto Cardoso'));
+    await tester.tap(find.text('Guilherme Cardassi'));
     await tester.pumpAndSettle();
     expect(find.text('Valor em estoque'), findsOneWidget);
     expect(find.text('Precisa de atenção'), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
 
   testWidgets('placa de saída: abre a operação, tira, confere e lança o ajuste', (tester) async {
     await abrir(tester);
-    await tester.tap(find.text('Roberto Cardoso'));
+    await tester.tap(find.text('Guilherme Cardassi'));
     await tester.pumpAndSettle();
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/i/EST-0002');
     await tester.pumpAndSettle();
@@ -101,8 +101,8 @@ void main() {
     await abrir(tester);
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/i/EST-0001');
     await tester.pumpAndSettle();
-    expect(find.text('Roberto Cardoso'), findsOneWidget);
-    await tester.tap(find.text('Roberto Cardoso'));
+    expect(find.text('Guilherme Cardassi'), findsOneWidget);
+    await tester.tap(find.text('Guilherme Cardassi'));
     await tester.pumpAndSettle();
     expect(find.text('Entrada de material'), findsWidgets);
   });

@@ -22,7 +22,7 @@ Future<void> abrirNoCelular(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Roberto Cardoso'));
+  await tester.tap(find.text('Guilherme Cardassi'));
   await tester.pumpAndSettle();
 }
 
@@ -192,7 +192,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Roberto Cardoso'), findsOneWidget);
+    expect(find.text('Guilherme Cardassi'), findsOneWidget);
     expect(find.text('Marcos Lima'), findsOneWidget);
     expect(find.text('Juliana Prado'), findsNothing);
 

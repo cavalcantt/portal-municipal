@@ -122,7 +122,7 @@ com a margem por plano.
 
 ## Roteiro da demonstração (15 minutos)
 
-1. Entrar como **Roberto Cardoso (Diretoria)**. Painel do estoque: valor, alertas e "Ver ao vivo".
+1. Entrar como **Guilherme Cardassi (Diretoria)**. Painel do estoque: valor, alertas e "Ver ao vivo".
 2. **Atendimentos** → "Baixar kit" de um aberto: mostrar os lotes, o custo e a fração do valor do plano.
 3. **Kits por plano**: quantos serviços dá para atender e qual item limita.
 4. **Compras → Requisições** → "Gerar requisição" com as sugestões do estoque → "Cotar" → mapa comparativo → "Fechar e gerar pedidos".

@@ -18,8 +18,8 @@ List<Profissional> acessosDoApp(List<Profissional> todos) {
   final admin = ativos.where((p) => perfilDoCargo(p.cargo) == PerfilCelular.gestao);
   final operacao = ativos.where((p) => perfilDoCargo(p.cargo) == PerfilCelular.operacao);
   return [
-    // Roberto responde pela administração na demonstração
-    ?admin.where((p) => p.codigo == '2').firstOrNull ?? admin.firstOrNull,
+    // Guilherme Cardassi, o diretor, responde pela administração
+    ?admin.where((p) => p.codigo == '1').firstOrNull ?? admin.firstOrNull,
     ?operacao.where((p) => p.cargo == Cargo.operacional).firstOrNull ?? operacao.firstOrNull,
   ];
 }

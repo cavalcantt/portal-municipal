@@ -9,7 +9,7 @@ const _todos = {ModuloId.almoxarifado, ModuloId.identificacao, ModuloId.compras,
 /// login de verdade não entra.
 const equipeDemo = [
   Profissional(codigo: '1', nome: 'Guilherme Cardassi', cargo: Cargo.diretoria, modulos: _todos, setor: 'ADM'),
-  Profissional(codigo: '2', nome: 'Roberto Cardoso', cargo: Cargo.diretoria, modulos: _todos, setor: 'ADM'),
+  Profissional(codigo: '2', nome: 'Roberto Cardoso', cargo: Cargo.gerente, modulos: _todos, setor: 'ADM'),
   Profissional(codigo: '3', nome: 'Patrícia Gomes', cargo: Cargo.comprador, modulos: {ModuloId.compras, ModuloId.almoxarifado}, setor: 'ADM'),
   Profissional(codigo: '4', nome: 'Juliana Prado', cargo: Cargo.almoxarife, modulos: {ModuloId.almoxarifado, ModuloId.identificacao}, setor: 'PRP'),
   Profissional(codigo: '5', nome: 'Marcos Lima', cargo: Cargo.operacional, modulos: {ModuloId.almoxarifado, ModuloId.identificacao}, setor: 'OPE'),
