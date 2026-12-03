@@ -206,7 +206,8 @@ abstract final class CatalogoDemo {
       prazoEntregaDias: 5,
       pontualidade: .94,
       contato: 'Marcos',
-      telefone: '(18) 3641-0000',
+      telefone: '(18) 99001-1111',
+      email: 'cotacao@urnasvalepaulista.example',
     ),
     Fornecedor(
       codigo: 'F002',
@@ -218,6 +219,7 @@ abstract final class CatalogoDemo {
       prazoEntregaDias: 7,
       pontualidade: .82,
       contato: 'Cláudia',
+      telefone: '(18) 99002-1222',
     ),
     Fornecedor(
       codigo: 'F003',
@@ -229,6 +231,8 @@ abstract final class CatalogoDemo {
       prazoEntregaDias: 4,
       pontualidade: .97,
       contato: 'Renata',
+      telefone: '(18) 99003-1333',
+      email: 'cotacao@quimicapreservar.example',
     ),
     Fornecedor(
       codigo: 'F004',
@@ -240,6 +244,8 @@ abstract final class CatalogoDemo {
       prazoEntregaDias: 2,
       pontualidade: .91,
       contato: 'Paulo',
+      telefone: '(18) 99004-1444',
+      email: 'cotacao@hospitalaroeste.example',
     ),
     Fornecedor(
       codigo: 'F005',
@@ -251,6 +257,8 @@ abstract final class CatalogoDemo {
       prazoEntregaDias: 1,
       pontualidade: .98,
       contato: 'Dona Lúcia',
+      telefone: '(18) 99005-1555',
+      email: 'cotacao@jardimdasflores.example',
     ),
     Fornecedor(
       codigo: 'F006',
@@ -262,6 +270,7 @@ abstract final class CatalogoDemo {
       prazoEntregaDias: 6,
       pontualidade: .79,
       contato: 'Jorge',
+      telefone: '(18) 99006-1666',
     ),
     Fornecedor(
       codigo: 'F007',
@@ -272,6 +281,8 @@ abstract final class CatalogoDemo {
       categorias: {'VEL', 'LIM'},
       prazoEntregaDias: 1,
       pontualidade: .95,
+      telefone: '(18) 99007-1777',
+      email: 'cotacao@atacadobompreco.example',
     ),
     Fornecedor(
       codigo: 'F008',
@@ -282,6 +293,8 @@ abstract final class CatalogoDemo {
       categorias: {'ESC', 'VEL'},
       prazoEntregaDias: 3,
       pontualidade: .9,
+      telefone: '(18) 99008-1888',
+      email: 'cotacao@papelariacentral.example',
     ),
     Fornecedor(
       codigo: 'F009',
@@ -292,6 +305,8 @@ abstract final class CatalogoDemo {
       categorias: {'FRO'},
       prazoEntregaDias: 1,
       pontualidade: .93,
+      telefone: '(18) 99009-1999',
+      email: 'cotacao@autopecasrodovia.example',
     ),
   ];
 

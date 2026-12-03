@@ -122,23 +122,45 @@ class _LinhaProposta extends ConsumerWidget {
             spacing: Espaco.p,
             runSpacing: Espaco.p,
             children: [
-              if (c.fechada && vencedor)
-                FilledButton.icon(
-                  onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, pedido: true),
-                  icon: const Icon(Icons.send_rounded, size: 18),
-                  label: const Text('Mandar pedido'),
-                )
-              else if (!c.fechada) ...[
+              if (c.fechada && vencedor) ...[
+                // o pedido sai pelo canal do cadastro do fornecedor
+                if (f?.temWhatsApp ?? false)
+                  FilledButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, pedido: true),
+                    icon: const Icon(Icons.chat_outlined, size: 18),
+                    label: const Text('Pedido no WhatsApp'),
+                  ),
+                if (f?.temEmail ?? false)
+                  OutlinedButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, pedido: true, canal: CanalEnvio.email),
+                    icon: const Icon(Icons.mail_outline_rounded, size: 18),
+                    label: const Text('Pedido por e-mail'),
+                  ),
+                if (!(f?.temWhatsApp ?? false) && !(f?.temEmail ?? false))
+                  FilledButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, pedido: true),
+                    icon: const Icon(Icons.send_rounded, size: 18),
+                    label: const Text('Mandar pedido'),
+                  ),
+              ] else if (!c.fechada) ...[
                 FilledButton.tonalIcon(
                   onPressed: () => abrirResposta(context, ref, cotacao: c, fornecedor: p.fornecedor),
                   icon: const Icon(Icons.price_check_rounded, size: 18),
                   label: Text(p.respondida ? 'Editar resposta' : 'Lançar resposta'),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor),
-                  icon: const Icon(Icons.chat_outlined, size: 18),
-                  label: Text(p.enviadaEm == null ? 'Pedir preço' : 'Cobrar'),
-                ),
+                // WhatsApp e e-mail vêm do cadastro do fornecedor; sem nenhum, pede o número
+                if ((f?.temWhatsApp ?? false) || !(f?.temEmail ?? false))
+                  OutlinedButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor),
+                    icon: const Icon(Icons.chat_outlined, size: 18),
+                    label: Text(p.enviadaEm == null ? 'WhatsApp' : 'Cobrar no WhatsApp'),
+                  ),
+                if (f?.temEmail ?? false)
+                  OutlinedButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, canal: CanalEnvio.email),
+                    icon: const Icon(Icons.mail_outline_rounded, size: 18),
+                    label: Text(p.enviadaEm == null ? 'E-mail' : 'Cobrar por e-mail'),
+                  ),
               ],
             ],
           ),

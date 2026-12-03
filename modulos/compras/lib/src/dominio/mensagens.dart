@@ -62,3 +62,13 @@ abstract final class MensagemWhatsApp {
     return b.toString();
   }
 }
+
+/// E-mail para o fornecedor: abre o programa de e-mail com o assunto e o texto
+/// prontos (o mesmo texto da mensagem do WhatsApp).
+abstract final class MensagemEmail {
+  static Uri link(String email, String assunto, String texto) => Uri(
+    scheme: 'mailto',
+    path: email,
+    query: 'subject=${Uri.encodeComponent(assunto)}&body=${Uri.encodeComponent(texto)}',
+  );
+}

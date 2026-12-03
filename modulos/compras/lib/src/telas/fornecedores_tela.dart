@@ -47,7 +47,7 @@ class _FornecedoresTelaState extends ConsumerState<FornecedoresTela> {
           acoes: [
             AlvoAjuda(
               id: 'novo',
-              child: FilledButton.icon(onPressed: () => _novo(context), icon: const Icon(Icons.add_business_outlined, size: 18), label: const Text('Novo fornecedor')),
+              child: FilledButton.icon(onPressed: () => _abrir(context), icon: const Icon(Icons.add_business_outlined, size: 18), label: const Text('Novo fornecedor')),
             ),
           ],
         ),
@@ -74,10 +74,16 @@ class _FornecedoresTelaState extends ConsumerState<FornecedoresTela> {
                   ),
                 ),
                 titulo: f.rotulo,
-                subtitulo: '${f.razaoSocial} · CNPJ ${f.cnpj} · ${f.cidade}${f.contato == null ? '' : ' · ${f.contato}'}${f.telefone == null ? '' : ' ${f.telefone}'}',
+                subtitulo: '${f.razaoSocial} · CNPJ ${f.cnpj} · ${f.cidade}${f.contato == null ? '' : ' · ${f.contato}'}',
+                onTap: () => _abrir(context, editar: f),
                 alerta: atrasado ? (texto: 'Entrega atrasada', cor: Cores.perigo) : null,
                 explicacaoAlerta: 'Há pedido deste fornecedor com a previsão de entrega vencida.',
-                etiquetas: [for (final c in f.categorias.take(3)) Etiqueta(cad.categorias.where((x) => x.prefixo == c).firstOrNull?.nome ?? c, cor: Cores.textoSuave)],
+                etiquetas: [
+                  if (f.temWhatsApp) Etiqueta(f.telefone!, icone: Icons.chat_outlined, cor: Cores.sucesso),
+                  if (f.temEmail) Etiqueta(f.email!, icone: Icons.mail_outline_rounded, cor: Cores.textoSuave),
+                  if (!f.temWhatsApp && !f.temEmail) const Etiqueta('Sem WhatsApp nem e-mail', icone: Icons.warning_amber_rounded, cor: Cores.alerta),
+                  for (final c in f.categorias.take(3)) Etiqueta(cad.categorias.where((x) => x.prefixo == c).firstOrNull?.nome ?? c, cor: Cores.textoSuave),
+                ],
                 detalhe: Padding(
                   padding: const EdgeInsets.only(top: Espaco.p),
                   child: Row(
@@ -106,18 +112,23 @@ class _FornecedoresTelaState extends ConsumerState<FornecedoresTela> {
     );
   }
 
-  void _novo(BuildContext context) {
+  /// Novo fornecedor ou edição. O WhatsApp e o e-mail daqui são os que a
+  /// cotação e o pedido usam para enviar.
+  void _abrir(BuildContext context, {Fornecedor? editar}) {
     final cad = ref.read(cadastrosProvider);
-    final razao = TextEditingController();
-    final fantasia = TextEditingController();
-    final cnpj = TextEditingController();
-    final cidade = TextEditingController(text: 'Araçatuba / SP');
-    final prazo = TextEditingController(text: '3');
-    var categorias = <String>{};
+    final razao = TextEditingController(text: editar?.razaoSocial);
+    final fantasia = TextEditingController(text: editar?.nomeFantasia);
+    final cnpj = TextEditingController(text: editar?.cnpj);
+    final cidade = TextEditingController(text: editar?.cidade ?? 'Araçatuba / SP');
+    final prazo = TextEditingController(text: '${editar?.prazoEntregaDias ?? 3}');
+    final contato = TextEditingController(text: editar?.contato);
+    final whats = TextEditingController(text: editar?.telefone);
+    final email = TextEditingController(text: editar?.email);
+    var categorias = <String>{...?editar?.categorias};
     mostrarModal<void>(
       context,
-      titulo: 'Novo fornecedor',
-      subtitulo: 'O CNPJ é conferido antes de salvar',
+      titulo: editar == null ? 'Novo fornecedor' : 'Editar ${editar.nomeFantasia}',
+      subtitulo: 'O CNPJ é conferido antes de salvar. A cotação sai pelo WhatsApp ou pelo e-mail daqui.',
       conteudo: (ctx) => StatefulBuilder(
         builder: (ctx, set) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -158,6 +169,32 @@ class _FornecedoresTelaState extends ConsumerState<FornecedoresTela> {
               ],
             ),
             const SizedBox(height: Espaco.g),
+            TextField(
+              controller: contato,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Nome do contato', hintText: 'Quem atende os pedidos'),
+            ),
+            const SizedBox(height: Espaco.g),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: whats,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(labelText: 'WhatsApp (com DDD)', hintText: '(18) 99123-4567', prefixIcon: Icon(Icons.chat_outlined)),
+                  ),
+                ),
+                const SizedBox(width: Espaco.m),
+                Expanded(
+                  child: TextField(
+                    controller: email,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(labelText: 'E-mail para cotação', prefixIcon: Icon(Icons.mail_outline_rounded)),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Espaco.g),
             CampoMultiSelecao(
               rotulo: 'O que fornece',
               opcoes: [for (final c in cad.categorias) c.nome],
@@ -181,18 +218,27 @@ class _FornecedoresTelaState extends ConsumerState<FornecedoresTela> {
           onPressed: () {
             try {
               final n = ref.read(cadastrosProvider.notifier);
-              n.cadastrarFornecedor(
-                Fornecedor(
-                  codigo: n.proximoCodigoFornecedor(),
-                  razaoSocial: razao.text.trim(),
-                  nomeFantasia: fantasia.text.trim().isEmpty ? razao.text.trim() : fantasia.text.trim(),
-                  cnpj: cnpj.text.trim(),
-                  cidade: cidade.text.trim(),
-                  categorias: categorias,
-                  prazoEntregaDias: int.tryParse(prazo.text) ?? 3,
-                  pontualidade: 1,
-                ),
+              String? v(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+              if (v(email) != null && !v(email)!.contains('@')) throw ArgumentError('E-mail inválido');
+              final f = Fornecedor(
+                codigo: editar?.codigo ?? n.proximoCodigoFornecedor(),
+                razaoSocial: razao.text.trim(),
+                nomeFantasia: fantasia.text.trim().isEmpty ? razao.text.trim() : fantasia.text.trim(),
+                cnpj: cnpj.text.trim(),
+                cidade: cidade.text.trim(),
+                categorias: categorias,
+                prazoEntregaDias: int.tryParse(prazo.text) ?? 3,
+                pontualidade: editar?.pontualidade ?? 1,
+                contato: v(contato),
+                telefone: v(whats),
+                email: v(email),
               );
+              if (editar == null) {
+                n.cadastrarFornecedor(f);
+              } else {
+                if (!RegrasCadastro.cnpjValido(f.cnpj)) throw ArgumentError('CNPJ inválido');
+                n.atualizarFornecedor(f);
+              }
               Navigator.pop(ctx);
             } on ArgumentError catch (e) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${e.message}')));

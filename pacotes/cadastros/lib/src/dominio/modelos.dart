@@ -154,6 +154,7 @@ class Fornecedor {
     required this.pontualidade,
     this.contato,
     this.telefone,
+    this.email,
   });
 
   final String codigo;
@@ -169,11 +170,21 @@ class Fornecedor {
   /// Fração das entregas que chegaram no prazo (0 a 1).
   final double pontualidade;
   final String? contato;
+
+  /// WhatsApp do fornecedor (com DDD). A cotação e o pedido saem para este número.
   final String? telefone;
+
+  /// E-mail para cotação e pedido, quando o fornecedor prefere por e-mail.
+  final String? email;
+
+  bool get temWhatsApp => (telefone ?? '').trim().isNotEmpty;
+  bool get temEmail => (email ?? '').contains('@');
 
   String get rotulo => '$codigo · $nomeFantasia';
 
-  Fornecedor comTelefone(String telefone) => Fornecedor(
+  Fornecedor comTelefone(String telefone) => comContatos(telefone: telefone);
+
+  Fornecedor comContatos({String? telefone, String? email, String? contato}) => Fornecedor(
     codigo: codigo,
     razaoSocial: razaoSocial,
     nomeFantasia: nomeFantasia,
@@ -182,8 +193,9 @@ class Fornecedor {
     categorias: categorias,
     prazoEntregaDias: prazoEntregaDias,
     pontualidade: pontualidade,
-    contato: contato,
-    telefone: telefone,
+    contato: contato ?? this.contato,
+    telefone: telefone ?? this.telefone,
+    email: email ?? this.email,
   );
 }
 

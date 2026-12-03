@@ -130,12 +130,19 @@ Future<void> abrirNovaCotacao(BuildContext context, WidgetRef ref, {List<String>
 
 /// Mensagem pronta no WhatsApp para um fornecedor. A pessoa confere o
 /// número e o texto e abre o WhatsApp, que é onde a mensagem é enviada.
-Future<void> abrirWhatsApp(BuildContext context, WidgetRef ref, {required Cotacao cotacao, required String fornecedor, bool pedido = false}) {
+/// Por onde a cotação ou o pedido vai para o fornecedor.
+enum CanalEnvio { whatsapp, email }
+
+/// Manda a cotação (ou o pedido) pelo WhatsApp ou pelo e-mail do cadastro do
+/// fornecedor. A mensagem já vem pronta; quem envia é a pessoa de compras.
+Future<void> abrirWhatsApp(BuildContext context, WidgetRef ref, {required Cotacao cotacao, required String fornecedor, bool pedido = false, CanalEnvio canal = CanalEnvio.whatsapp}) {
   final cad = ref.read(cadastrosProvider);
   final org = ref.read(organizacaoProvider);
   final f = cad.fornecedor(fornecedor)!;
-  final tel = TextEditingController(text: f.telefone ?? '');
-  var salvar = f.telefone == null;
+  final porEmail = canal == CanalEnvio.email;
+  final tel = TextEditingController(text: porEmail ? (f.email ?? '') : (f.telefone ?? ''));
+  final assunto = TextEditingController(text: '${pedido ? 'Pedido de compra' : 'Pedido de cotação'} ${cotacao.codigo} · ${org.nome}');
+  var salvar = porEmail ? !f.temEmail : !f.temWhatsApp;
   final venc = cotacao.vencedores();
   final proposta = cotacao.propostas.firstWhere((p) => p.fornecedor == fornecedor);
   final texto = TextEditingController(
@@ -161,18 +168,30 @@ Future<void> abrirWhatsApp(BuildContext context, WidgetRef ref, {required Cotaca
   );
   return abrirFormularioSimples(
     context,
-    titulo: '${pedido ? 'Pedido' : 'Cotação'} para ${f.nomeFantasia} no WhatsApp',
-    subtitulo: 'Confira o número e o texto. O WhatsApp abre com a mensagem pronta; é você quem envia.',
-    textoSalvar: 'Abrir no WhatsApp',
+    titulo: '${pedido ? 'Pedido' : 'Cotação'} para ${f.nomeFantasia} ${porEmail ? 'por e-mail' : 'no WhatsApp'}',
+    subtitulo: porEmail
+        ? 'O e-mail vem do cadastro do fornecedor. O seu programa de e-mail abre com a mensagem pronta; é você quem envia.'
+        : 'O número vem do cadastro do fornecedor. O WhatsApp abre com a mensagem pronta; é você quem envia.',
+    textoSalvar: porEmail ? 'Abrir o e-mail' : 'Abrir no WhatsApp',
     campos: (ctx, set) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextField(
           controller: tel,
-          keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(labelText: 'WhatsApp do fornecedor (com DDD)', hintText: '(18) 99123-4567', prefixIcon: Icon(Icons.phone_outlined)),
+          keyboardType: porEmail ? TextInputType.emailAddress : TextInputType.phone,
+          decoration: porEmail
+              ? const InputDecoration(labelText: 'E-mail do fornecedor', prefixIcon: Icon(Icons.mail_outline_rounded))
+              : const InputDecoration(labelText: 'WhatsApp do fornecedor (com DDD)', hintText: '(18) 99123-4567', prefixIcon: Icon(Icons.chat_outlined)),
         ),
-        LinhaInterruptor(titulo: 'Guardar este número no cadastro do fornecedor', valor: salvar, aoMudar: (v) => set(() => salvar = v)),
+        if (salvar || tel.text.trim() != (porEmail ? f.email ?? '' : f.telefone ?? '').trim())
+          LinhaInterruptor(titulo: porEmail ? 'Guardar este e-mail no cadastro do fornecedor' : 'Guardar este número no cadastro do fornecedor', valor: salvar, aoMudar: (v) => set(() => salvar = v)),
+        if (porEmail) ...[
+          const SizedBox(height: Espaco.m),
+          TextField(
+            controller: assunto,
+            decoration: const InputDecoration(labelText: 'Assunto'),
+          ),
+        ],
         const SizedBox(height: Espaco.p),
         TextField(
           controller: texto,
@@ -183,6 +202,14 @@ Future<void> abrirWhatsApp(BuildContext context, WidgetRef ref, {required Cotaca
       ],
     ),
     salvar: () {
+      if (porEmail) {
+        final e = tel.text.trim();
+        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(e)) return 'E-mail inválido. Confira o endereço do fornecedor.';
+        if (salvar) ref.read(cadastrosProvider.notifier).atualizarFornecedor(f.comContatos(email: e));
+        if (!pedido) ref.read(cotacoesProvider.notifier).marcarEnviada(cotacao.codigo, fornecedor);
+        launchUrl(MensagemEmail.link(e, assunto.text, texto.text), mode: LaunchMode.externalApplication);
+        return null;
+      }
       final n = MensagemWhatsApp.numero(tel.text);
       if (n == null) return 'Número inválido. Use o DDD e o número, ex.: (18) 99123-4567.';
       if (salvar) ref.read(cadastrosProvider.notifier).atualizarFornecedor(f.comTelefone(tel.text.trim()));

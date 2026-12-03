@@ -1,3 +1,4 @@
+import 'package:cadastros/cadastros.dart';
 import 'package:compras/compras.dart';
 import 'package:compras/src/dominio/mensagens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,5 +43,16 @@ void main() {
     expect(atual.propostas.first.enviadaEm, isNotNull);
     expect(atual.vencedores(), {'2': 'F002'});
     expect(() => n.registrarResposta(cot.codigo, 'F001', precos: {'2': 0}, prazoDias: 1), throwsArgumentError);
+  });
+
+  test('e-mail da cotação abre com assunto e texto, e o cadastro traz WhatsApp e e-mail', () {
+    final u = MensagemEmail.link('cotacao@fornecedor.example', 'Pedido de cotação COT-031', 'Olá, tudo bem?');
+    expect(u.scheme, 'mailto');
+    expect(u.path, 'cotacao@fornecedor.example');
+    expect(u.toString(), contains('subject=Pedido%20de%20cota'));
+    final f = CatalogoDemo.fornecedores.first;
+    expect(f.temWhatsApp, isTrue);
+    expect(f.temEmail, isTrue);
+    expect(f.comContatos(email: 'novo@fornecedor.example').telefone, f.telefone, reason: 'mudar o e-mail não apaga o WhatsApp');
   });
 }
