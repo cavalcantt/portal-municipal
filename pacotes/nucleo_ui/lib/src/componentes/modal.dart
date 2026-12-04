@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../tema/tokens.dart';
@@ -17,16 +19,21 @@ Future<T?> mostrarModal<T>(
     barrierDismissible: true,
     barrierLabel: 'Fechar',
     barrierColor: const Color(0x661B1F36),
-    transitionDuration: const Duration(milliseconds: 260),
+    transitionDuration: const Duration(milliseconds: 240),
     pageBuilder: (context, _, _) => _ModalPadrao(titulo: titulo, subtitulo: subtitulo, conteudo: conteudo, acoes: acoes),
     transitionBuilder: (context, a, _, filho) {
       final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
-      return FadeTransition(
+      final bloco = FadeTransition(
         opacity: c,
         child: SlideTransition(
           position: Tween(begin: const Offset(0, .04), end: Offset.zero).animate(c),
-          child: ScaleTransition(scale: Tween(begin: .98, end: 1.0).animate(c), child: filho),
+          child: ScaleTransition(scale: Tween(begin: .97, end: 1.0).animate(c), child: filho),
         ),
+      );
+      if (a.value <= 0.05) return bloco;
+      return BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 6 * a.value, sigmaY: 6 * a.value),
+        child: bloco,
       );
     },
   );
@@ -43,19 +50,22 @@ class _ModalPadrao extends StatelessWidget {
   Widget build(BuildContext context) {
     final tela = MediaQuery.sizeOf(context);
     final celular = tela.width < Quebra.celular;
-    final largura = celular
-        ? tela.width
-        : (tela.width * Medidas.modalLargura).clamp(Medidas.modalLarguraMinima, Medidas.modalLarguraMaxima);
+    final largura = celular ? tela.width : (tela.width * Medidas.modalLargura).clamp(Medidas.modalLarguraMinima, Medidas.modalLarguraMaxima);
     final altura = celular ? tela.height : tela.height * Medidas.modalAltura;
     final t = Theme.of(context).textTheme;
     final botoes = acoes?.call(context) ?? const <Widget>[];
     return Center(
       child: Material(
         color: Cores.superficie,
-        borderRadius: celular ? BorderRadius.zero : BorderRadius.circular(Raio.g + 4),
+        shape: celular
+            ? null
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Raio.xg),
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
+              ),
         clipBehavior: Clip.antiAlias,
-        elevation: 12,
-        shadowColor: const Color(0x401B1F36),
+        elevation: 16,
+        shadowColor: const Color(0x3D0F172A),
         child: SizedBox(
           width: largura.toDouble(),
           height: altura,
@@ -72,38 +82,35 @@ class _ModalPadrao extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(titulo, style: t.titleLarge),
-                          if (subtitulo != null) ...[
-                            const SizedBox(height: Espaco.xs),
-                            Text(subtitulo!, style: t.bodyMedium?.copyWith(color: Cores.textoSuave)),
-                          ],
+                          if (subtitulo != null) ...[const SizedBox(height: Espaco.xs), Text(subtitulo!, style: t.bodyMedium?.copyWith(color: Cores.textoSuave))],
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Fechar',
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
+                    IconButton(tooltip: 'Fechar', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.close_rounded)),
                   ],
                 ),
               ),
               const Divider(),
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(Espaco.xg, Espaco.gg, Espaco.xg, Espaco.gg),
-                  child: conteudo(context),
-                ),
+                child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(Espaco.xg, Espaco.gg, Espaco.xg, Espaco.gg), child: conteudo(context)),
               ),
               if (botoes.isNotEmpty) ...[
                 const Divider(),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Espaco.xg, vertical: Espaco.g),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      for (final (i, b) in botoes.indexed) ...[if (i > 0) const SizedBox(width: Espaco.m), b],
-                    ],
-                  ),
+                  // computador: uma linha (o Spacer empurra os botões); celular:
+                  // os botões descem de linha em vez de estourar (sem o Spacer)
+                  child: celular
+                      ? Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: Espaco.m,
+                          runSpacing: Espaco.p,
+                          children: [for (final b in botoes) if (b is! Spacer) b],
+                        )
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [for (final (i, b) in botoes.indexed) ...[if (i > 0 && b is! Spacer && botoes[i - 1] is! Spacer) const SizedBox(width: Espaco.m), b]],
+                        ),
                 ),
               ],
             ],
@@ -143,18 +150,15 @@ Future<bool?> mostrarCadastroEmPassos(
     barrierLabel: 'Cadastro',
     barrierColor: const Color(0x661B1F36),
     transitionDuration: const Duration(milliseconds: 260),
-    pageBuilder: (context, _, _) => _Assistente(
-      titulo: titulo,
-      subtitulo: subtitulo,
-      passos: passos,
-      aoConcluir: aoConcluir,
-      preenchimentoRapido: preenchimentoRapido,
-    ),
+    pageBuilder: (context, _, _) => _Assistente(titulo: titulo, subtitulo: subtitulo, passos: passos, aoConcluir: aoConcluir, preenchimentoRapido: preenchimentoRapido),
     transitionBuilder: (context, a, _, filho) {
       final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
       return FadeTransition(
         opacity: c,
-        child: SlideTransition(position: Tween(begin: const Offset(0, .04), end: Offset.zero).animate(c), child: filho),
+        child: SlideTransition(
+          position: Tween(begin: const Offset(0, .04), end: Offset.zero).animate(c),
+          child: filho,
+        ),
       );
     },
   );
@@ -194,19 +198,21 @@ class _AssistenteState extends State<_Assistente> {
             duration: const Duration(milliseconds: 220),
             transitionBuilder: (filho, a) => FadeTransition(
               opacity: a,
-              child: SlideTransition(position: Tween(begin: const Offset(.03, 0), end: Offset.zero).animate(a), child: filho),
+              child: SlideTransition(
+                position: Tween(begin: const Offset(.03, 0), end: Offset.zero).animate(a),
+                child: filho,
+              ),
             ),
-            child: KeyedSubtree(key: ValueKey(_i), child: StatefulBuilder(builder: (context, _) => passo.construir(context))),
+            child: KeyedSubtree(
+              key: ValueKey(_i),
+              child: StatefulBuilder(builder: (context, _) => passo.construir(context)),
+            ),
           ),
         ],
       ),
       acoes: (context) => [
         if (widget.preenchimentoRapido != null)
-          TextButton.icon(
-            onPressed: () => setState(widget.preenchimentoRapido!),
-            icon: const Icon(Icons.bolt_rounded, size: 18),
-            label: const Text('Preenchimento rápido'),
-          ),
+          TextButton.icon(onPressed: () => setState(widget.preenchimentoRapido!), icon: const Icon(Icons.bolt_rounded, size: 18), label: const Text('Preenchimento rápido')),
         const Spacer(),
         if (_i > 0) OutlinedButton(onPressed: () => setState(() => _i--), child: const Text('Voltar')),
         FilledButton(
@@ -256,10 +262,16 @@ class _Etapas extends StatelessWidget {
                 decoration: BoxDecoration(shape: BoxShape.circle, color: i <= atual ? cor : Cores.fundo),
                 child: i < atual
                     ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
-                    : Text('${i + 1}', style: TextStyle(fontWeight: FontWeight.w700, color: i == atual ? Colors.white : Cores.textoSuave)),
+                    : Text(
+                        '${i + 1}',
+                        style: TextStyle(fontWeight: FontWeight.w700, color: i == atual ? Colors.white : Cores.textoSuave),
+                      ),
               ),
               const SizedBox(height: Espaco.xs),
-              Text(titulo, style: t.bodySmall?.copyWith(color: i == atual ? Cores.texto : Cores.textoSuave, fontWeight: i == atual ? FontWeight.w700 : null)),
+              Text(
+                titulo,
+                style: t.bodySmall?.copyWith(color: i == atual ? Cores.texto : Cores.textoSuave, fontWeight: i == atual ? FontWeight.w700 : null),
+              ),
             ],
           ),
         ],

@@ -1,0 +1,196 @@
+import 'package:cadastros/cadastros.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nucleo_ui/nucleo_ui.dart';
+
+import '../dados/providers.dart';
+import '../dominio/compras.dart';
+
+/// Requisições: o que os setores pedem e o que o estoque sugere comprar.
+class RequisicoesTela extends ConsumerStatefulWidget {
+  const RequisicoesTela({super.key});
+
+  static const passos = [
+    PassoAjuda(titulo: 'Requisições', texto: 'Os pedidos de material dos setores. Daqui a requisição vai para cotação com os fornecedores.'),
+    PassoAjuda(
+      alvo: 'sugestao',
+      titulo: 'Sugestão do estoque',
+      texto: 'O estoque calcula o que está abaixo do mínimo e quanto pedir (consumo dos últimos 30 dias e prazo do fornecedor). Um toque gera a requisição com tudo.',
+    ),
+    PassoAjuda(alvo: 'lista', titulo: 'Cotar ou recusar', texto: '"Cotar" pede preço aos fornecedores de cada item. "Urgente" aparece quando o setor marcou a pressa.'),
+  ];
+
+  @override
+  ConsumerState<RequisicoesTela> createState() => _RequisicoesTelaState();
+}
+
+class _RequisicoesTelaState extends ConsumerState<RequisicoesTela> {
+  int _rapido = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final cad = ref.watch(cadastrosProvider);
+    final todas = ref.watch(requisicoesProvider);
+    final necessidades = ref.watch(necessidadesCompraProvider);
+    final lista = [
+      for (final r in todas)
+        if (switch (_rapido) {
+          1 => r.situacao == SituacaoRequisicao.aberta,
+          2 => r.situacao == SituacaoRequisicao.emCotacao,
+          3 => r.situacao == SituacaoRequisicao.atendida || r.situacao == SituacaoRequisicao.recusada,
+          _ => true,
+        })
+          r,
+    ];
+
+    return TelaPadrao(
+      titulo: 'Requisições',
+      subtitulo: 'Pedidos dos setores e sugestões do estoque',
+      passos: RequisicoesTela.passos,
+      filhos: [
+        if (necessidades.isNotEmpty)
+          AlvoAjuda(
+            id: 'sugestao',
+            child: Secao(
+              titulo: 'O estoque sugere comprar',
+              subtitulo: Formato.plural(necessidades.length, 'item abaixo do mínimo ou acabando', 'itens abaixo do mínimo ou acabando'),
+              acao: FilledButton.tonalIcon(
+                onPressed: () {
+                  final r = ref.read(requisicoesProvider.notifier).gerarDasSugestoes(necessidades);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(r == null ? 'Todos já estão em requisição ou pedido em aberto.' : '${r.codigo} criada com ${Formato.plural(r.itens.length, 'item', 'itens')}.')),
+                  );
+                },
+                icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                label: const Text('Gerar requisição'),
+              ),
+              child: Wrap(
+                spacing: Espaco.p,
+                runSpacing: Espaco.p,
+                children: [
+                  for (final n in necessidades)
+                    Tooltip(
+                      message: n.motivo,
+                      child: Etiqueta('${cad.item(n.item)?.rotulo ?? n.item}: ${Formato.quantidade(n.quantidade)} ${cad.item(n.item)?.unidade ?? ''}', cor: n.saldo <= 0 ? Cores.perigo : Cores.alerta),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        BarraFiltros(
+          dica: 'Buscar requisição',
+          aoBuscar: (_) {},
+          rapidos: const [FiltroRapido('Todas'), FiltroRapido('Abertas'), FiltroRapido('Em cotação'), FiltroRapido('Encerradas')],
+          rapidoAtual: _rapido,
+          aoMudarRapido: (v) => setState(() => _rapido = v),
+        ),
+        BarraAcoesLista(
+          acoes: [FilledButton.icon(onPressed: () => _nova(context), icon: const Icon(Icons.add_rounded, size: 18), label: const Text('Nova requisição'))],
+        ),
+        AlvoAjuda(
+          id: 'lista',
+          child: ListaCartoes<Requisicao>(
+            itens: lista,
+            vazio: const EstadoVazio(titulo: 'Nenhuma requisição', texto: 'Mude o filtro.'),
+            cartao: (r) => CartaoItem(
+              inicio: Icon(r.automatica ? Icons.auto_awesome_outlined : Icons.person_outline_rounded, color: Theme.of(context).colorScheme.primary),
+              titulo: '${r.codigo} · ${cad.setor(r.setor)?.nome ?? r.setor}',
+              subtitulo: [for (final i in r.itens) '${Formato.quantidade(i.quantidade)} ${cad.item(i.item)?.unidade ?? ''} ${cad.item(i.item)?.rotulo ?? i.item}'].join(' · '),
+              alerta: r.urgente && r.situacao == SituacaoRequisicao.aberta ? (texto: 'Urgente', cor: Cores.perigo) : null,
+              explicacaoAlerta: r.justificativa,
+              etiquetas: [
+                Etiqueta(r.situacao.rotulo, cor: r.situacao == SituacaoRequisicao.aberta ? Cores.info : Cores.textoSuave),
+                Etiqueta('${r.solicitante} · ${Formato.dataHora(r.data)}', cor: Cores.textoSuave),
+              ],
+              direita: r.situacao != SituacaoRequisicao.aberta
+                  ? null
+                  : Wrap(
+                      spacing: Espaco.p,
+                      children: [
+                        TextButton(onPressed: () => ref.read(requisicoesProvider.notifier).recusar(r.codigo), child: const Text('Recusar')),
+                        FilledButton(
+                          onPressed: () {
+                            final c = ref.read(requisicoesProvider.notifier).cotar(r.codigo);
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${c.codigo} aberta com ${Formato.plural(c.propostas.length, 'proposta')}.')));
+                            context.go('/compras/cotacoes');
+                          },
+                          child: const Text('Cotar'),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _nova(BuildContext context) {
+    final cad = ref.read(cadastrosProvider);
+    String setor = cad.setores.first.codigo;
+    ItemCadastro? item;
+    final qtd = TextEditingController(text: '1');
+    final just = TextEditingController();
+    var urgente = false;
+    mostrarModal<void>(
+      context,
+      titulo: 'Nova requisição',
+      subtitulo: 'O setor pede, Compras cota e compra',
+      conteudo: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: setor,
+              decoration: const InputDecoration(labelText: 'Setor'),
+              items: [for (final s in cad.setores) DropdownMenuItem(value: s.codigo, child: Text(s.nome))],
+              onChanged: (v) => set(() => setor = v ?? setor),
+            ),
+            const SizedBox(height: Espaco.g),
+            Autocomplete<ItemCadastro>(
+              displayStringForOption: (i) => i.rotulo,
+              optionsBuilder: (v) => cad.itens.where((i) => i.ativo && RegrasCadastro.corresponde(i, v.text)).take(12),
+              onSelected: (i) => set(() => item = i),
+              fieldViewBuilder: (context, c, f, _) => TextField(
+                controller: c,
+                focusNode: f,
+                decoration: const InputDecoration(labelText: 'Item (código ou descrição)', prefixIcon: Icon(Icons.search_rounded)),
+              ),
+            ),
+            const SizedBox(height: Espaco.g),
+            TextField(
+              controller: qtd,
+              decoration: InputDecoration(labelText: 'Quantidade', suffixText: item?.unidade),
+            ),
+            const SizedBox(height: Espaco.g),
+            TextField(
+              controller: just,
+              decoration: const InputDecoration(labelText: 'Para quê (ajuda Compras a decidir)'),
+            ),
+            const SizedBox(height: Espaco.p),
+            CheckboxListTile(value: urgente, onChanged: (v) => set(() => urgente = v ?? false), title: const Text('Urgente'), contentPadding: EdgeInsets.zero),
+          ],
+        ),
+      ),
+      acoes: (ctx) => [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+        FilledButton(
+          onPressed: () {
+            final q = double.tryParse(qtd.text.replaceAll(',', '.'));
+            if (item == null || q == null || q <= 0) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Escolha o item e a quantidade.')));
+              return;
+            }
+            ref
+                .read(requisicoesProvider.notifier)
+                .criar(setor: setor, itens: [(item: item!.codigo, quantidade: q)], urgente: urgente, justificativa: just.text.trim().isEmpty ? null : just.text.trim());
+            Navigator.pop(ctx);
+          },
+          child: const Text('Enviar'),
+        ),
+      ],
+    );
+  }
+}

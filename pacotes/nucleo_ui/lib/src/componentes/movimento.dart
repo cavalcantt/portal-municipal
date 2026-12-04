@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+
+import '../tema/tokens.dart';
 
 /// Faz o filho aparecer subindo levemente (fade + deslize). [atraso] permite
 /// encadear vários itens.
 class Entrada extends StatefulWidget {
-  const Entrada({super.key, required this.child, this.atraso = Duration.zero, this.deslocamento = 14});
+  const Entrada({super.key, required this.child, this.atraso = Duration.zero, this.deslocamento = 10});
   final Widget child;
   final Duration atraso;
   final double deslocamento;
@@ -13,8 +17,9 @@ class Entrada extends StatefulWidget {
 }
 
 class _EntradaState extends State<Entrada> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 360));
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
   late final _curva = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+  Timer? _espera;
 
   @override
   void initState() {
@@ -22,7 +27,8 @@ class _EntradaState extends State<Entrada> with SingleTickerProviderStateMixin {
     if (widget.atraso == Duration.zero) {
       _c.forward();
     } else {
-      Future.delayed(widget.atraso, () {
+      // cancelável: se o item sair da tela antes, a espera não fica pendurada
+      _espera = Timer(widget.atraso, () {
         if (mounted) _c.forward();
       });
     }
@@ -30,6 +36,7 @@ class _EntradaState extends State<Entrada> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    _espera?.cancel();
     _c.dispose();
     super.dispose();
   }
@@ -61,16 +68,13 @@ class EntradaEmSequencia extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (final (i, f) in filhos.indexed) ...[
-        if (i > 0) SizedBox(height: espaco),
-        Entrada(atraso: passo * (i < 12 ? i : 12), child: f),
-      ],
+      for (final (i, f) in filhos.indexed) ...[if (i > 0) SizedBox(height: espaco), Entrada(atraso: passo * (i < 12 ? i : 12), child: f)],
     ],
   );
 }
 
-/// Efeito de toque padrão: o cartão afunda um pouco (escala 0,98) ao ser
-/// pressionado e volta, dando a sensação de botão físico.
+/// Efeito de toque padrão: o cartão eleva sutilmente ao passar o mouse e
+/// afunda (escala 0,985) ao ser pressionado, dando resposta física tátil.
 class Toque extends StatefulWidget {
   const Toque({super.key, required this.child, this.onTap});
   final Widget child;
@@ -97,15 +101,148 @@ class _ToqueState extends State<Toque> {
         onTapUp: (_) => setState(() => _apertado = false),
         onTap: widget.onTap,
         child: AnimatedScale(
-          scale: _apertado ? .98 : 1,
-          duration: const Duration(milliseconds: 110),
-          curve: Curves.easeOut,
-          child: AnimatedSlide(
-            offset: Offset(0, _mouse && !_apertado ? -.006 : 0),
-            duration: const Duration(milliseconds: 160),
+          scale: _apertado ? .985 : (_mouse ? 1.006 : 1.0),
+          duration: const Duration(milliseconds: 140),
+          curve: Curves.easeOutCubic,
+          child: AnimatedSlide(offset: Offset(0, _mouse && !_apertado ? -.008 : 0), duration: const Duration(milliseconds: 160), curve: Curves.easeOutCubic, child: widget.child),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dá inclinação 3D sutil (±3°) que acompanha o cursor no desktop com reflexo
+/// especular suave e retorno elástico. Respeita redução de movimento do sistema.
+class Cartao3DInterativo extends StatefulWidget {
+  const Cartao3DInterativo({super.key, required this.child, this.raio = Raio.g, this.intensidade = 1.0});
+
+  final Widget child;
+  final double raio;
+  final double intensidade;
+
+  @override
+  State<Cartao3DInterativo> createState() => _Cartao3DInterativoState();
+}
+
+class _Cartao3DInterativoState extends State<Cartao3DInterativo> {
+  Offset _foco = Offset.zero;
+  bool _ativo = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return widget.child;
+    }
+    // Builder (e não LayoutBuilder): o cartão fica dentro da Grade, que mede a
+    // altura intrínseca da fileira, e o LayoutBuilder não aceita isso.
+    return Builder(
+      builder: (context) {
+        final maxTilt = 0.048 * widget.intensidade;
+        return MouseRegion(
+          onEnter: (_) => setState(() => _ativo = true),
+          onExit: (_) => setState(() {
+            _ativo = false;
+            _foco = Offset.zero;
+          }),
+          onHover: (ev) {
+            final box = context.findRenderObject();
+            if (box is! RenderBox || !box.hasSize) return;
+            final w = box.size.width;
+            final h = box.size.height;
+            if (w <= 0 || h <= 0) return;
+            final nx = ((ev.localPosition.dx / w) * 2 - 1).clamp(-1.0, 1.0);
+            final ny = ((ev.localPosition.dy / h) * 2 - 1).clamp(-1.0, 1.0);
+            setState(() => _foco = Offset(nx, ny));
+          },
+          child: TweenAnimationBuilder<Offset>(
+            tween: Tween(begin: Offset.zero, end: _foco),
+            duration: Duration(milliseconds: _ativo ? 90 : 280),
+            curve: Curves.easeOutCubic,
+            builder: (context, val, child) {
+              final matriz = Matrix4.identity()
+                ..setEntry(3, 2, 0.0011)
+                ..rotateX(-val.dy * maxTilt)
+                ..rotateY(val.dx * maxTilt);
+              return Transform(
+                alignment: Alignment.center,
+                transform: matriz,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    child!,
+                    if (_ativo && val.distance > 0.02)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(widget.raio),
+                              gradient: RadialGradient(
+                                center: Alignment(val.dx * 0.85, val.dy * 0.85),
+                                radius: 1.15,
+                                colors: [Colors.white.withValues(alpha: 0.14), Theme.of(context).colorScheme.primary.withValues(alpha: 0.03), Colors.transparent],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
             child: widget.child,
           ),
-        ),
+        );
+      },
+    );
+  }
+}
+
+/// Fundo atmosférico com brilhos radiais pastel suaves sem impacto em FPS.
+class FundoAmbiente extends StatelessWidget {
+  const FundoAmbiente({super.key, required this.child, this.cor});
+
+  final Widget child;
+  final Color? cor;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = cor ?? Theme.of(context).colorScheme.primary;
+    return ColoredBox(
+      color: Cores.fundo,
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned(
+            top: -140,
+            right: -90,
+            child: IgnorePointer(
+              child: Container(
+                width: 440,
+                height: 440,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [c.withValues(alpha: 0.09), c.withValues(alpha: 0.0)]),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 180,
+            left: -120,
+            child: IgnorePointer(
+              child: Container(
+                width: 380,
+                height: 380,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [Cores.inclusao.withValues(alpha: 0.06), Colors.transparent]),
+                ),
+              ),
+            ),
+          ),
+          child,
+        ],
       ),
     );
   }
@@ -158,9 +295,16 @@ class _PulsoState extends State<Pulso> with SingleTickerProviderStateMixin {
               Container(
                 width: t + t * 1.4 * _c.value,
                 height: t + t * 1.4 * _c.value,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: widget.cor.withValues(alpha: .35 * (1 - _c.value))),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: widget.cor.withValues(alpha: .35 * (1 - _c.value)),
+                ),
               ),
-            Container(width: t, height: t, decoration: BoxDecoration(shape: BoxShape.circle, color: widget.cor)),
+            Container(
+              width: t,
+              height: t,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: widget.cor),
+            ),
           ],
         ),
       ),

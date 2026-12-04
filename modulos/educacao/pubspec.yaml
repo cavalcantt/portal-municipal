@@ -9,8 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_map: ^8.3.2
   flutter_riverpod: 3.4.3
   go_router: 18.0.2
+  latlong2: ^0.10.1
   nucleo:
   nucleo_ui:
 
@@ -18,3 +20,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/3d/

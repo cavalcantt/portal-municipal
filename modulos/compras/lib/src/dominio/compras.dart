@@ -1,0 +1,219 @@
+import 'package:flutter/foundation.dart';
+
+/// Item pedido (código do cadastro e quantidade).
+typedef ItemPedido = ({String item, double quantidade});
+
+/// O lote e a validade lidos na embalagem na hora de receber. O sistema não
+/// tem como saber nenhum dos dois: quem confere a nota é que lê e digita.
+typedef LoteRecebido = ({String lote, DateTime validade});
+
+enum SituacaoRequisicao {
+  aberta('Aberta'),
+  emCotacao('Em cotação'),
+  atendida('Virou pedido'),
+  recusada('Recusada');
+
+  const SituacaoRequisicao(this.rotulo);
+  final String rotulo;
+}
+
+/// Pedido de material de um setor. Pode vir sozinho do estoque (abaixo do
+/// mínimo) ou ser feito por alguém.
+@immutable
+class Requisicao {
+  const Requisicao({
+    required this.codigo,
+    required this.setor,
+    required this.solicitante,
+    required this.data,
+    required this.itens,
+    this.automatica = false,
+    this.urgente = false,
+    this.situacao = SituacaoRequisicao.aberta,
+    this.justificativa,
+  });
+
+  final String codigo;
+  final String setor;
+  final String solicitante;
+  final DateTime data;
+  final List<ItemPedido> itens;
+
+  /// Gerada pelo sistema a partir das sugestões do estoque.
+  final bool automatica;
+  final bool urgente;
+  final SituacaoRequisicao situacao;
+  final String? justificativa;
+
+  Requisicao comSituacao(SituacaoRequisicao s) =>
+      Requisicao(codigo: codigo, setor: setor, solicitante: solicitante, data: data, itens: itens, automatica: automatica, urgente: urgente, situacao: s, justificativa: justificativa);
+}
+
+/// Proposta de um fornecedor numa cotação: preço por item e prazo.
+@immutable
+class Proposta {
+  const Proposta({required this.fornecedor, required this.precos, required this.prazoDias, this.frete = 0, this.enviadaEm, this.respondidaEm});
+  final String fornecedor;
+
+  /// Quando o pedido de cotação foi mandado (WhatsApp ou e-mail).
+  final DateTime? enviadaEm;
+  final DateTime? respondidaEm;
+
+  /// O fornecedor já mandou preço de algum item.
+  bool get respondida => precos.isNotEmpty;
+
+  Proposta copyWith({Map<String, double>? precos, int? prazoDias, double? frete, DateTime? enviadaEm, DateTime? respondidaEm}) => Proposta(
+    fornecedor: fornecedor,
+    precos: precos ?? this.precos,
+    prazoDias: prazoDias ?? this.prazoDias,
+    frete: frete ?? this.frete,
+    enviadaEm: enviadaEm ?? this.enviadaEm,
+    respondidaEm: respondidaEm ?? this.respondidaEm,
+  );
+
+  /// Preço unitário por código do item (sem o item = não cotou).
+  final Map<String, double> precos;
+  final int prazoDias;
+  final double frete;
+
+  double total(List<ItemPedido> itens) => itens.fold(frete, (s, i) => s + (precos[i.item] ?? 0) * i.quantidade);
+}
+
+/// Cotação: os mesmos itens pedidos a vários fornecedores (o ideal é 3).
+@immutable
+class Cotacao {
+  const Cotacao({required this.codigo, required this.data, required this.itens, required this.propostas, this.requisicoes = const [], this.fechada = false, this.prazoResposta, this.observacao});
+
+  /// Até quando os fornecedores devem responder.
+  final DateTime? prazoResposta;
+  final String? observacao;
+
+  final String codigo;
+  final DateTime data;
+  final List<ItemPedido> itens;
+  final List<Proposta> propostas;
+  final List<String> requisicoes;
+  final bool fechada;
+
+  /// Fornecedor com o menor preço de cada item.
+  Map<String, String> vencedores() => {
+    for (final i in itens)
+      if (propostas.any((p) => p.precos.containsKey(i.item)))
+        i.item: (propostas.where((p) => p.precos.containsKey(i.item)).toList()..sort((a, b) => a.precos[i.item]!.compareTo(b.precos[i.item]!))).first.fornecedor,
+  };
+
+  double menorPreco(String item) => propostas.where((p) => p.precos.containsKey(item)).map((p) => p.precos[item]!).fold(double.infinity, (a, b) => a < b ? a : b);
+
+  double maiorPreco(String item) => propostas.where((p) => p.precos.containsKey(item)).map((p) => p.precos[item]!).fold(0, (a, b) => a > b ? a : b);
+
+  /// Quanto se economiza comprando cada item pelo menor preço, contra a
+  /// média das propostas.
+  double economia() {
+    var e = 0.0;
+    for (final i in itens) {
+      final ps = [for (final p in propostas) ?p.precos[i.item]];
+      if (ps.length < 2) continue;
+      final media = ps.reduce((a, b) => a + b) / ps.length;
+      e += (media - menorPreco(i.item)) * i.quantidade;
+    }
+    return e;
+  }
+
+  /// Total comprando cada item do vencedor.
+  double totalVencedor() => itens.fold(0, (s, i) {
+    final m = menorPreco(i.item);
+    return s + (m.isFinite ? m * i.quantidade : 0);
+  });
+
+  bool get temTresPropostas => propostas.where((p) => p.respondida).length >= 3;
+
+  int get respondidas => propostas.where((p) => p.respondida).length;
+
+  Cotacao comProposta(Proposta nova) => _com(propostas: [for (final p in propostas) p.fornecedor == nova.fornecedor ? nova : p]);
+
+  Cotacao _com({List<Proposta>? propostas, bool? fechada}) => Cotacao(
+    codigo: codigo,
+    data: data,
+    itens: itens,
+    propostas: propostas ?? this.propostas,
+    requisicoes: requisicoes,
+    fechada: fechada ?? this.fechada,
+    prazoResposta: prazoResposta,
+    observacao: observacao,
+  );
+
+  Cotacao fechar() => _com(fechada: true);
+}
+
+enum EtapaPedido {
+  emitido('Emitido'),
+  aprovado('Aprovado'),
+  enviado('Enviado ao fornecedor'),
+  recebido('Recebido');
+
+  const EtapaPedido(this.rotulo);
+  final String rotulo;
+}
+
+/// Linha do pedido de compra.
+typedef LinhaPedido = ({String item, double quantidade, double preco});
+
+@immutable
+class PedidoCompra {
+  const PedidoCompra({
+    required this.codigo,
+    required this.fornecedor,
+    required this.linhas,
+    required this.emissao,
+    required this.previsao,
+    this.etapa = EtapaPedido.emitido,
+    this.cotacao,
+    this.notaFiscal,
+    this.recebidoEm,
+    this.aprovadoPor,
+  });
+
+  final String codigo;
+  final String fornecedor;
+  final List<LinhaPedido> linhas;
+  final DateTime emissao;
+  final DateTime previsao;
+  final EtapaPedido etapa;
+  final String? cotacao;
+  final String? notaFiscal;
+  final DateTime? recebidoEm;
+  final String? aprovadoPor;
+
+  double get total => linhas.fold(0, (s, l) => s + l.quantidade * l.preco);
+
+  bool atrasado(DateTime hoje) => etapa != EtapaPedido.recebido && previsao.isBefore(DateTime(hoje.year, hoje.month, hoje.day));
+
+  int diasAtraso(DateTime hoje) => atrasado(hoje) ? DateTime(hoje.year, hoje.month, hoje.day).difference(previsao).inDays : 0;
+
+  PedidoCompra avancar({String? quem, String? notaFiscal, DateTime? quando}) {
+    final prox = EtapaPedido.values[(etapa.index + 1).clamp(0, EtapaPedido.values.length - 1)];
+    return PedidoCompra(
+      codigo: codigo,
+      fornecedor: fornecedor,
+      linhas: linhas,
+      emissao: emissao,
+      previsao: previsao,
+      etapa: prox,
+      cotacao: cotacao,
+      notaFiscal: notaFiscal ?? this.notaFiscal,
+      recebidoEm: prox == EtapaPedido.recebido ? (quando ?? DateTime.now()) : recebidoEm,
+      aprovadoPor: prox == EtapaPedido.aprovado ? quem : aprovadoPor,
+    );
+  }
+}
+
+/// Regras de compra da empresa (podem mudar no cadastro da empresa).
+abstract final class RegrasCompra {
+  /// Acima disso, o pedido precisa da aprovação da diretoria.
+  static const alcadaDiretoria = 5000.0;
+
+  /// Acima disso, a compra precisa de 3 cotações.
+  static const exigeTresCotacoes = 1500.0;
+
+  static bool precisaDiretoria(PedidoCompra p) => p.total > alcadaDiretoria;
+}

@@ -34,19 +34,36 @@ class AlvoAjuda extends StatelessWidget {
 
 /// Guarda as partes marcadas da tela. A [TelaPadrao] já cria um.
 class EscopoAjuda extends InheritedWidget {
-  EscopoAjuda({super.key, required super.child});
+  EscopoAjuda({super.key, required super.child, Map<String, GlobalKey>? chaves}) : _chaves = chaves ?? {};
 
-  final Map<String, GlobalKey> _chaves = {};
+  /// As chaves precisam durar enquanto a tela existir: se mudarem a cada
+  /// reconstrução, as partes marcadas são montadas de novo (e o 3D reinicia).
+  final Map<String, GlobalKey> _chaves;
 
   GlobalKey chave(String id) => _chaves.putIfAbsent(id, () => GlobalKey(debugLabel: 'ajuda:$id'));
 
   BuildContext? contextoDe(String id) => _chaves[id]?.currentContext;
 
-  static EscopoAjuda? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<EscopoAjuda>();
+  static EscopoAjuda? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<EscopoAjuda>();
 
   @override
   bool updateShouldNotify(EscopoAjuda oldWidget) => false;
+}
+
+/// Guarda as chaves da ajuda enquanto a tela existir.
+class EscopoAjudaEstavel extends StatefulWidget {
+  const EscopoAjudaEstavel({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<EscopoAjudaEstavel> createState() => _EscopoAjudaEstavelState();
+}
+
+class _EscopoAjudaEstavelState extends State<EscopoAjudaEstavel> {
+  final _chaves = <String, GlobalKey>{};
+
+  @override
+  Widget build(BuildContext context) => EscopoAjuda(chaves: _chaves, child: widget.child);
 }
 
 /// Abre o passo a passo: escurece a tela, recorta a parte do passo e mostra
@@ -139,7 +156,9 @@ class _PassoAPassoState extends State<_PassoAPasso> {
             ),
           ),
           if (r == null)
-            Center(child: SizedBox(width: largura, child: cartao))
+            Center(
+              child: SizedBox(width: largura, child: cartao),
+            )
           else
             Positioned(left: esquerda, top: topo, bottom: baixo, width: largura, child: cartao),
         ],
@@ -149,15 +168,7 @@ class _PassoAPassoState extends State<_PassoAPasso> {
 }
 
 class _CartaoPasso extends StatelessWidget {
-  const _CartaoPasso({
-    required this.passo,
-    required this.numero,
-    required this.total,
-    required this.ultimo,
-    required this.aoVoltar,
-    required this.aoAvancar,
-    required this.aoFechar,
-  });
+  const _CartaoPasso({required this.passo, required this.numero, required this.total, required this.ultimo, required this.aoVoltar, required this.aoAvancar, required this.aoFechar});
   final PassoAjuda passo;
   final int numero;
   final int total;
@@ -183,14 +194,12 @@ class _CartaoPasso extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Passo $numero de $total', style: t.bodySmall?.copyWith(color: cor, fontWeight: FontWeight.w700)),
-              const Spacer(),
-              IconButton(
-                tooltip: 'Fechar ajuda',
-                visualDensity: VisualDensity.compact,
-                onPressed: aoFechar,
-                icon: const Icon(Icons.close_rounded, size: 20),
+              Text(
+                'Passo $numero de $total',
+                style: t.bodySmall?.copyWith(color: cor, fontWeight: FontWeight.w700),
               ),
+              const Spacer(),
+              IconButton(tooltip: 'Fechar ajuda', visualDensity: VisualDensity.compact, onPressed: aoFechar, icon: const Icon(Icons.close_rounded, size: 20)),
             ],
           ),
           const SizedBox(height: Espaco.xs),
@@ -228,10 +237,7 @@ class _Pontos extends StatelessWidget {
           margin: const EdgeInsets.only(right: 6),
           width: i == numero ? 20 : 7,
           height: 7,
-          decoration: BoxDecoration(
-            color: i == numero ? cor : Cores.borda,
-            borderRadius: BorderRadius.circular(Raio.total),
-          ),
+          decoration: BoxDecoration(color: i == numero ? cor : Cores.borda, borderRadius: BorderRadius.circular(Raio.total)),
         ),
     ],
   );
@@ -246,13 +252,7 @@ class _Sombra extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final tudo = Path()..addRect(Offset.zero & size);
     final r = recorte;
-    final caminho = r == null
-        ? tudo
-        : Path.combine(
-            PathOperation.difference,
-            tudo,
-            Path()..addRRect(RRect.fromRectAndRadius(r, const Radius.circular(Raio.m))),
-          );
+    final caminho = r == null ? tudo : Path.combine(PathOperation.difference, tudo, Path()..addRRect(RRect.fromRectAndRadius(r, const Radius.circular(Raio.m))));
     canvas.drawPath(caminho, Paint()..color = const Color(0x8C1B1F36));
     if (r != null) {
       canvas.drawRRect(

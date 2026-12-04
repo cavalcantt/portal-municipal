@@ -28,7 +28,7 @@ Future<void> abrir(WidgetTester tester) async {
 void main() {
   testWidgets('entra como secretária e cai no painel da Educação', (tester) async {
     await abrir(tester);
-    expect(find.text('Prefeitura de Guararapes'), findsOneWidget);
+    expect(find.text('Prefeitura de Auriflama'), findsOneWidget);
     await tester.tap(find.text('Ana Paula Ribeiro'));
     await tester.pumpAndSettle();
     expect(find.text('Bom dia, Ana'), findsOneWidget);
@@ -52,6 +52,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Ana Paula Ribeiro'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Saúde'), 100, scrollable: find.byType(Scrollable).first);
     expect(find.text('Saúde'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
   });
@@ -59,6 +60,8 @@ void main() {
   testWidgets('novo pedido de vaga em passos com preenchimento rápido', (tester) async {
     await abrir(tester);
     await tester.tap(find.text('Ana Paula Ribeiro'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Vagas e matrícula'), 150, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vagas e matrícula').first);
     await tester.pumpAndSettle();

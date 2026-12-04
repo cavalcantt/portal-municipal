@@ -37,6 +37,9 @@ class Escola {
   final String bairro;
   final String diretor;
   final String telefone;
+
+  /// Código de identificação oficial da unidade escolar.
+  String get codigo => 'ESC-${id.toUpperCase().padLeft(3, '0')}';
 }
 
 @immutable
@@ -53,6 +56,9 @@ class Turma {
 
   final String id;
   final String escolaId;
+
+  /// Código de identificação oficial da turma.
+  String get codigo => 'TUR-${id.toUpperCase()}';
 
   /// Ex.: "Berçário II A", "3º ano B".
   final String nome;
@@ -158,6 +164,9 @@ class Aluno {
 
   /// Abaixo do mínimo: a escola precisa fazer a busca ativa.
   bool infrequente(DateTime hoje) => frequencia < minimoBolsaFamilia(hoje);
+
+  /// Registro do Aluno (RA / Matrícula escolar oficial).
+  String get codigo => 'RA-${id.toUpperCase().replaceAll('A', '').padLeft(4, '0')}';
 }
 
 /// Situação de um pedido de vaga.
@@ -196,6 +205,9 @@ class PedidoVaga {
   final String? prioridade;
   final SituacaoPedido situacao;
   final String? escolaSugeridaId;
+
+  /// Protocolo de controle do pedido de vaga.
+  String get codigo => 'PED-${id.toUpperCase().replaceAll('P', '').padLeft(4, '0')}';
 
   PedidoVaga copyWith({SituacaoPedido? situacao, String? escolaSugeridaId}) => PedidoVaga(
     id: id,

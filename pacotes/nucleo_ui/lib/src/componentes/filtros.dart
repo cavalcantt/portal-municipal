@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../tema/tokens.dart';
+import 'cartoes.dart';
 import 'modal.dart';
 import 'selecao.dart';
 import 'textos.dart';
+
+part 'filtros_botoes.dart';
 
 /// Período escolhido no filtro.
 @immutable
@@ -65,6 +68,12 @@ class BarraFiltros extends StatefulWidget {
     this.grupos = const [],
     this.selecionados = const {},
     this.aoMudarSelecionados,
+    this.opcoesOrdenacao = const [],
+    this.ordenacaoAtual,
+    this.aoMudarOrdenacao,
+    this.aoExportarExcel,
+    this.aoExportarPdf,
+    this.direita,
   }) : assert(rapidos.length <= 4, 'No máximo 4 filtros rápidos: o resto vai no multifiltro');
 
   final ValueChanged<String> aoBuscar;
@@ -83,6 +92,18 @@ class BarraFiltros extends StatefulWidget {
   /// Seleção do multifiltro: título do grupo → opções marcadas.
   final Map<String, Set<String>> selecionados;
   final ValueChanged<Map<String, Set<String>>>? aoMudarSelecionados;
+
+  /// Opções de ordenação customizáveis (ex.: 'Nome (A-Z)', 'Data recente', 'Código').
+  final List<String> opcoesOrdenacao;
+  final String? ordenacaoAtual;
+  final ValueChanged<String>? aoMudarOrdenacao;
+
+  /// Callbacks para exportação de dados.
+  final VoidCallback? aoExportarExcel;
+  final VoidCallback? aoExportarPdf;
+
+  /// Peça no canto direito da barra (ex.: o seletor Cartões / Grade).
+  final Widget? direita;
 
   @override
   State<BarraFiltros> createState() => _BarraFiltrosState();
@@ -128,6 +149,7 @@ class _BarraFiltrosState extends State<BarraFiltros> {
         ),
       ),
     );
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) return _celular(context);
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyK, control: true): _foco.requestFocus,
@@ -146,26 +168,36 @@ class _BarraFiltrosState extends State<BarraFiltros> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: Espaco.m,
-              runSpacing: Espaco.m,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                ConstrainedBox(constraints: const BoxConstraints(minWidth: 280, maxWidth: 460), child: busca),
-                if (widget.periodo != null && widget.aoMudarPeriodo != null)
-                  BotaoFiltro(
-                    icone: Icons.calendar_month_outlined,
-                    rotulo: widget.periodo!.rotulo,
-                    onTap: () => _escolherPeriodo(context),
+            Superficie(
+              padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.p),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      spacing: Espaco.m,
+                      runSpacing: Espaco.m,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        ConstrainedBox(constraints: const BoxConstraints(minWidth: 280, maxWidth: 460), child: busca),
+                        if (widget.periodo != null && widget.aoMudarPeriodo != null)
+                          BotaoFiltro(icone: Icons.calendar_month_outlined, rotulo: widget.periodo!.rotulo, onTap: () => _escolherPeriodo(context)),
+                        if (widget.grupos.isNotEmpty)
+                          BotaoFiltro(icone: Icons.tune_rounded, rotulo: _marcados == 0 ? 'Filtros' : 'Filtros ($_marcados)', ativo: _marcados > 0, onTap: () => _abrirMultifiltro(context)),
+                        if (widget.opcoesOrdenacao.isNotEmpty)
+                          BotaoFiltro(
+                            icone: Icons.sort_rounded,
+                            rotulo: widget.ordenacaoAtual == null ? 'Ordenar' : 'Ordem: ${widget.ordenacaoAtual}',
+                            ativo: widget.ordenacaoAtual != null,
+                            onTap: () => _escolherOrdenacao(context),
+                          ),
+                        if (widget.aoExportarExcel != null || widget.aoExportarPdf != null)
+                          BotaoFiltro(icone: Icons.file_download_outlined, rotulo: 'Exportar', onTap: () => _mostrarMenuExportar(context)),
+                      ],
+                    ),
                   ),
-                if (widget.grupos.isNotEmpty)
-                  BotaoFiltro(
-                    icone: Icons.tune_rounded,
-                    rotulo: _marcados == 0 ? 'Filtros' : 'Filtros ($_marcados)',
-                    ativo: _marcados > 0,
-                    onTap: () => _abrirMultifiltro(context),
-                  ),
-              ],
+                  if (widget.direita != null) ...[const SizedBox(width: Espaco.m), widget.direita!],
+                ],
+              ),
             ),
             if (widget.rapidos.isNotEmpty) ...[
               const SizedBox(height: Espaco.m),
@@ -189,13 +221,94 @@ class _BarraFiltrosState extends State<BarraFiltros> {
     );
   }
 
+  /// Celular: a busca com o botão de filtros ao lado; período, ordem e
+  /// exportar numa fileira que desliza; as pílulas numa linha só. Sem o
+  /// "Ctrl K" (não há teclado) e sem o seletor de grade.
+  Widget _celular(BuildContext context) {
+    final cor = Theme.of(context).colorScheme.primary;
+    final extras = <Widget>[
+      if (widget.periodo != null && widget.aoMudarPeriodo != null) BotaoFiltro(icone: Icons.calendar_month_outlined, rotulo: widget.periodo!.rotulo, onTap: () => _escolherPeriodo(context)),
+      if (widget.opcoesOrdenacao.isNotEmpty)
+        BotaoFiltro(icone: Icons.sort_rounded, rotulo: widget.ordenacaoAtual ?? 'Ordenar', ativo: widget.ordenacaoAtual != null, onTap: () => _escolherOrdenacao(context)),
+      if (widget.aoExportarExcel != null || widget.aoExportarPdf != null) BotaoFiltro(icone: Icons.file_download_outlined, rotulo: 'Exportar', onTap: () => _mostrarMenuExportar(context)),
+    ];
+    Widget fileira(List<Widget> filhos) => SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(children: [for (final (i, f) in filhos.indexed) ...[if (i > 0) const SizedBox(width: Espaco.p), f]]),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                focusNode: _foco,
+                controller: _texto,
+                onChanged: (v) {
+                  setState(() {});
+                  widget.aoBuscar(v);
+                },
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: widget.dica,
+                  filled: true,
+                  fillColor: Cores.superficie,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(Raio.total), borderSide: BorderSide.none),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Raio.total), borderSide: BorderSide.none),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Raio.total), borderSide: BorderSide(color: cor, width: 1.4)),
+                  suffixIcon: _texto.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Limpar a busca',
+                          onPressed: () {
+                            _texto.clear();
+                            setState(() {});
+                            widget.aoBuscar('');
+                          },
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                        ),
+                ),
+              ),
+            ),
+            if (widget.grupos.isNotEmpty) ...[
+              const SizedBox(width: Espaco.p),
+              Badge(
+                isLabelVisible: _marcados > 0,
+                label: Text('$_marcados'),
+                child: IconButton(
+                  tooltip: _marcados == 0 ? 'Filtros' : 'Filtros ($_marcados)',
+                  onPressed: () => _abrirMultifiltro(context),
+                  style: IconButton.styleFrom(minimumSize: const Size(48, 48), backgroundColor: _marcados > 0 ? cor : Cores.superficie, foregroundColor: _marcados > 0 ? Colors.white : cor),
+                  icon: const Icon(Icons.tune_rounded),
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (extras.isNotEmpty) ...[const SizedBox(height: Espaco.m), fileira(extras)],
+        if (widget.rapidos.isNotEmpty) ...[
+          const SizedBox(height: Espaco.m),
+          fileira([
+            for (final (i, r) in widget.rapidos.indexed)
+              _Pilula(rotulo: r.contagem == null ? r.rotulo : '${r.rotulo}  ${Formato.inteiro(r.contagem!)}', ativo: widget.rapidoAtual == i, cor: cor, onTap: () => widget.aoMudarRapido?.call(i)),
+          ]),
+        ],
+      ],
+    );
+  }
+
   Future<void> _escolherPeriodo(BuildContext context) async {
     final escolhido = await escolherPeriodo(context, hoje: widget.hoje ?? DateTime.now(), atual: widget.periodo);
     if (escolhido != null) widget.aoMudarPeriodo?.call(escolhido);
   }
 
   Future<void> _abrirMultifiltro(BuildContext context) async {
-    final selecao = {for (final e in widget.selecionados.entries) e.key: {...e.value}};
+    final selecao = {
+      for (final e in widget.selecionados.entries) e.key: {...e.value},
+    };
     var periodo = widget.periodo;
     await mostrarModal<void>(
       context,
@@ -218,12 +331,7 @@ class _BarraFiltrosState extends State<BarraFiltros> {
               const SizedBox(height: Espaco.g),
             ],
             for (final g in widget.grupos) ...[
-              CampoMultiSelecao(
-                rotulo: g.titulo,
-                opcoes: g.opcoes,
-                selecionadas: selecao[g.titulo] ?? <String>{},
-                aoMudar: (s) => atualizar(() => selecao[g.titulo] = s),
-              ),
+              CampoMultiSelecao(rotulo: g.titulo, opcoes: g.opcoes, selecionadas: selecao[g.titulo] ?? <String>{}, aoMudar: (s) => atualizar(() => selecao[g.titulo] = s)),
               const SizedBox(height: Espaco.g),
             ],
           ],
@@ -248,81 +356,64 @@ class _BarraFiltrosState extends State<BarraFiltros> {
       ],
     );
   }
-}
 
-/// Botão de filtro (período, multifiltro): na cor do sistema, leve e com
-/// ícone. Ativo = preenchido com a cor do sistema.
-class BotaoFiltro extends StatelessWidget {
-  const BotaoFiltro({super.key, required this.icone, required this.rotulo, required this.onTap, this.ativo = false});
-  final IconData icone;
-  final String rotulo;
-  final VoidCallback onTap;
-  final bool ativo;
-
-  @override
-  Widget build(BuildContext context) {
-    final cor = Theme.of(context).colorScheme.primary;
-    final frente = ativo ? Colors.white : cor;
-    // a cor e a sombra ficam POR FORA do Material (por dentro escurecem o botão)
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      decoration: BoxDecoration(
-        color: ativo ? cor : cor.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(Raio.m),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(Raio.m),
-          onTap: onTap,
-          child: SizedBox(
-            height: Medidas.botao,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Espaco.g),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icone, size: 18, color: frente),
-                  const SizedBox(width: Espaco.p),
-                  Text(rotulo, style: TextStyle(fontWeight: FontWeight.w600, color: frente)),
-                  const SizedBox(width: Espaco.xs),
-                  Icon(Icons.expand_more_rounded, size: 18, color: frente),
-                ],
-              ),
+  Future<void> _escolherOrdenacao(BuildContext context) async {
+    await mostrarModal<void>(
+      context,
+      titulo: 'Ordenar dados',
+      subtitulo: 'Escolha a ordem desejada para os registros exibidos.',
+      conteudo: (ctx) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final opc in widget.opcoesOrdenacao)
+            ListTile(
+              title: Text(opc),
+              trailing: widget.ordenacaoAtual == opc ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary) : null,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
+              onTap: () {
+                widget.aoMudarOrdenacao?.call(opc);
+                Navigator.of(ctx).pop();
+              },
             ),
-          ),
-        ),
+        ],
       ),
     );
   }
-}
 
-/// Pílula do filtro rápido.
-class _Pilula extends StatelessWidget {
-  const _Pilula({required this.rotulo, required this.ativo, required this.cor, required this.onTap});
-  final String rotulo;
-  final bool ativo;
-  final Color cor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 180),
-    decoration: BoxDecoration(
-      color: ativo ? cor : Cores.superficie,
-      borderRadius: BorderRadius.circular(Raio.total),
-      boxShadow: ativo ? null : Sombras.leve,
-    ),
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Raio.total),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          child: Text(rotulo, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ativo ? Colors.white : Cores.texto)),
-        ),
+  Future<void> _mostrarMenuExportar(BuildContext context) async {
+    await mostrarModal<void>(
+      context,
+      titulo: 'Exportar dados',
+      subtitulo: 'Selecione o formato desejado para transporte ou impressão.',
+      conteudo: (ctx) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.aoExportarExcel != null)
+            ListTile(
+              leading: const Icon(Icons.table_view_outlined, color: Cores.sucesso),
+              title: const Text('Exportar para Excel (CSV)'),
+              subtitle: const Text('Planilha com todos os registros filtrados'),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                widget.aoExportarExcel!();
+              },
+            ),
+          if (widget.aoExportarPdf != null) ...[
+            const SizedBox(height: Espaco.p),
+            ListTile(
+              leading: const Icon(Icons.picture_as_pdf_outlined, color: Cores.perigo),
+              title: const Text('Exportar para PDF / Imprimir'),
+              subtitle: const Text('Documento oficial formatado com prévia'),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Raio.m)),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                widget.aoExportarPdf!();
+              },
+            ),
+          ],
+        ],
       ),
-    ),
-  );
+    );
+  }
 }

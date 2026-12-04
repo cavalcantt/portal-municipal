@@ -1,0 +1,37 @@
+name: portal_empresas
+description: Portal das Empresas — os módulos da plataforma (estoque, compras, RH, financeiro) para empresas privadas.
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  flutter_riverpod: 3.4.3
+  go_router: 18.0.2
+  nucleo:
+  nucleo_ui:
+  cadastros:
+  estoque:
+  compras:
+  identificacao:
+  equipe:
+  financeiro:
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/3d/
+    - assets/marca/

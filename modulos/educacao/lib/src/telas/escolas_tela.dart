@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
+import '../dados/escopo.dart';
 import '../dados/providers.dart';
 import '../dominio/modelos.dart';
+import '../widgets/colunas_grade.dart';
 import '../widgets/comum.dart';
 
 /// Escolas da rede, com ocupação das vagas, frequência e média.
@@ -31,7 +33,7 @@ class _EscolasTelaState extends ConsumerState<EscolasTela> {
 
   @override
   Widget build(BuildContext context) {
-    final rede = ref.watch(redeProvider);
+    final rede = ref.watch(escopoProvider).redeVisivel;
     final t = Theme.of(context).textTheme;
     final b = _busca.toLowerCase();
     final escolas = [
@@ -58,35 +60,42 @@ class _EscolasTelaState extends ConsumerState<EscolasTela> {
         ),
         AlvoAjuda(
           id: 'lista',
-          child: ListaCartoes<Escola>(
+          child: VisaoDados<Escola>(
+            titulo: 'Unidades Escolares',
             itens: escolas,
-            cartao: (e) {
-              final o = rede.ocupacaoDa(e.id);
-              final f = rede.frequenciaDa(e.id);
-              final m = rede.mediaNotasDa(e.id);
-              return CartaoItem(
-                inicio: Iniciais(e.nome.replaceFirst(RegExp(r'^(EMEB|Creche) (Prof\.ª |Prof\. |Dr\. )?'), '')),
-                titulo: e.nome,
-                subtitulo: '${e.tipo.descricao} · ${e.bairro} · Direção: ${e.diretor}',
-                etiquetas: [
-                  Etiqueta('${Formato.inteiro(rede.alunosDa(e.id).length)} alunos', cor: Cores.primaria),
-                  Etiqueta('Frequência ${Formato.porcento(f)}', cor: corFrequencia(f)),
-                  if (m != null) Etiqueta('Média ${Formato.decimal(m)}', cor: corMedia(m)),
-                ],
-                direita: SizedBox(
-                  width: 150,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(o >= 1 ? 'Sem vagas' : 'Vagas ${Formato.porcento(o, casas: 0)} ocupadas', style: t.bodySmall),
-                      const SizedBox(height: 6),
-                      BarraProgresso(valor: o, cor: o >= 1 ? Cores.perigo : Cores.primaria),
-                    ],
+            colunas: colunasEscolas(rede),
+            chaveItem: (e) => e.id,
+            aoTocarItem: (e) => _abrirTurmas(context, e),
+            construtorCartoes: (context, itens) => ListaCartoes<Escola>(
+              itens: itens,
+              cartao: (e) {
+                final o = rede.ocupacaoDa(e.id);
+                final f = rede.frequenciaDa(e.id);
+                final m = rede.mediaNotasDa(e.id);
+                return CartaoItem(
+                  inicio: Iniciais(e.nome.replaceFirst(RegExp(r'^(EMEF|EMEIF|EMEB|EMEI|Creche) (Municipal |Prof\.ª |Prof\. |Dr\. |Dona )?'), '')),
+                  titulo: e.nome,
+                  subtitulo: '${e.tipo.descricao} · ${e.bairro} · Direção: ${e.diretor}',
+                  etiquetas: [
+                    Etiqueta('${Formato.inteiro(rede.alunosDa(e.id).length)} alunos', cor: Cores.primaria),
+                    Etiqueta('Frequência ${Formato.porcento(f)}', cor: corFrequencia(f)),
+                    if (m != null) Etiqueta('Média ${Formato.decimal(m)}', cor: corMedia(m)),
+                  ],
+                  direita: SizedBox(
+                    width: 150,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(o >= 1 ? 'Sem vagas' : 'Vagas ${Formato.porcento(o, casas: 0)} ocupadas', style: t.bodySmall),
+                        const SizedBox(height: 6),
+                        BarraProgresso(valor: o, cor: o >= 1 ? Cores.perigo : Cores.primaria),
+                      ],
+                    ),
                   ),
-                ),
-                onTap: () => _abrirTurmas(context, e),
-              );
-            },
+                  onTap: () => _abrirTurmas(context, e),
+                );
+              },
+            ),
           ),
         ),
       ],

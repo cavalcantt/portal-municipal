@@ -9,18 +9,19 @@ Color corMedia(double m) => m >= 7 ? Cores.sucesso : (m >= 6 ? Cores.alerta : Co
 
 /// Avatar redondo com as iniciais (lista de alunos).
 class Iniciais extends StatelessWidget {
-  const Iniciais(this.nome, {super.key, this.cor = Cores.primaria});
+  const Iniciais(this.nome, {super.key, this.cor = Cores.primaria, this.raio = 16});
   final String nome;
   final Color cor;
+  final double raio;
 
   @override
   Widget build(BuildContext context) {
     final p = nome.trim().split(RegExp(r'\s+'));
     final txt = (p.first[0] + (p.length > 1 ? p.last[0] : '')).toUpperCase();
     return CircleAvatar(
-      radius: 16,
+      radius: raio,
       backgroundColor: cor.withValues(alpha: .12),
-      child: Text(txt, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cor)),
+      child: Text(txt, style: TextStyle(fontSize: raio * 0.75, fontWeight: FontWeight.w700, color: cor)),
     );
   }
 }

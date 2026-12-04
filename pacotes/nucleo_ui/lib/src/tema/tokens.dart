@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 
 /// Cores da plataforma. A cor principal vem do município; o resto é fixo.
 abstract final class Cores {
-  static const fundo = Color(0xFFF5F6FA);
+  static const fundo = Color(0xFFF6F8FC);
   static const superficie = Color(0xFFFFFFFF);
-  static const borda = Color(0xFFE4E6EF);
-  static const bordaForte = Color(0xFFCDD1DE);
+  static const borda = Color(0xFFE6EBF3);
+  static const bordaForte = Color(0xFFD0D9E8);
 
-  static const texto = Color(0xFF1B1F36);
-  static const textoSuave = Color(0xFF5E6380);
-  static const textoFraco = Color(0xFF9195AD);
+  static const texto = Color(0xFF0F172A);
+  static const textoSuave = Color(0xFF52607A);
+  static const textoFraco = Color(0xFF8B97AD);
 
-  static const primaria = Color(0xFF4F5BD5);
-  static const primariaSuave = Color(0xFFEEF0FD);
+  static const primaria = Color(0xFF1E7F5C);
+  static const primariaSuave = Color(0xFFE6F4EE);
 
   static const sucesso = Color(0xFF1E9E6A);
   static const sucessoSuave = Color(0xFFE6F6EF);
@@ -37,9 +37,10 @@ abstract final class Espaco {
 }
 
 abstract final class Raio {
-  static const p = 8.0;
-  static const m = 12.0;
-  static const g = 16.0;
+  static const p = 10.0;
+  static const m = 14.0;
+  static const g = 20.0;
+  static const xg = 24.0;
   static const total = 999.0;
 }
 
@@ -52,11 +53,18 @@ abstract final class Quebra {
   static const largo = 1180.0;
 }
 
-/// Sombras. O padrão dos cartões é a elevação 1,5 (entre a 1 e a 2 do
-/// Material): dá destaque sem borda e sem peso.
+/// Sombras em camadas inspiradas em Soft UI: profundidade difusa e azulada sem peso.
 abstract final class Sombras {
-  static final leve = BoxShadow.lerpList(kElevationToShadow[1], kElevationToShadow[2], .5)!;
-  static final media = kElevationToShadow[4]!;
+  static const leve = <BoxShadow>[BoxShadow(color: Color(0x0D0F172A), blurRadius: 20, offset: Offset(0, 6)), BoxShadow(color: Color(0x064B57E8), blurRadius: 8, offset: Offset(0, 2))];
+
+  static const media = <BoxShadow>[BoxShadow(color: Color(0x160F172A), blurRadius: 28, offset: Offset(0, 12)), BoxShadow(color: Color(0x0A4B57E8), blurRadius: 10, offset: Offset(0, 3))];
+
+  static const hover = <BoxShadow>[BoxShadow(color: Color(0x1C0F172A), blurRadius: 34, offset: Offset(0, 14)), BoxShadow(color: Color(0x144B57E8), blurRadius: 14, offset: Offset(0, 5))];
+
+  static List<BoxShadow> flutuante(Color cor) => [
+    BoxShadow(color: cor.withValues(alpha: 0.28), blurRadius: 16, offset: const Offset(0, 6)),
+    const BoxShadow(color: Color(0x0D0F172A), blurRadius: 6, offset: Offset(0, 2)),
+  ];
 }
 
 /// Tamanhos padrão de peças repetidas (todas as telas usam os mesmos).

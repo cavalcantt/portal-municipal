@@ -1,0 +1,211 @@
+import 'package:cadastros/cadastros.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nucleo/nucleo.dart';
+import 'package:nucleo_ui/nucleo_ui.dart';
+
+import '../dados/providers.dart';
+import '../dominio/motor.dart';
+import '../dominio/movimento.dart';
+import 'apoio.dart';
+import 'formularios.dart';
+
+/// Início de quem opera o galpão: o que está crítico e as transferências.
+/// Nada de dinheiro aqui — valor de estoque é assunto de quem acompanha.
+class PainelOperacao extends ConsumerWidget {
+  const PainelOperacao({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Theme.of(context).textTheme;
+    final cad = ref.watch(cadastrosProvider);
+    final motor = ref.watch(motorProvider);
+    final alertas = ref.watch(alertasProvider);
+    final hoje = ref.watch(hojeProvider);
+    final usuario = ref.watch(usuarioProvider);
+
+    // crítico é o que trava o trabalho: acabou, está abaixo do mínimo ou
+    // venceu. O resto não entra no início de quem opera.
+    final criticos = [
+      for (final a in alertas)
+        if (a.tipo == TipoAlerta.semSaldo || a.tipo == TipoAlerta.vencido) a,
+      for (final a in alertas)
+        if (a.tipo == TipoAlerta.abaixoMinimo || a.tipo == TipoAlerta.vencendo) a,
+    ];
+    final transferencias = [
+      for (final m in motor.movimentos.toList().reversed)
+        if (m.tipo == TipoMovimento.transferencia) m,
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(Espaco.g, Espaco.p, Espaco.g, Espaco.gg),
+      children: [
+        Text('${Formato.saudacao(hoje)},', style: t.bodyMedium),
+        Text(
+          usuario?.primeiroNome ?? 'tudo certo',
+          style: t.headlineSmall?.copyWith(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.6),
+        ),
+        const SizedBox(height: Espaco.g),
+
+        _Destaque(criticos: criticos.length),
+        const SizedBox(height: Espaco.g),
+
+        // transferir é a operação que mais tira gente do lugar: fica aqui
+        Superficie(
+          onTap: () => abrirTransferencia(context, ref),
+          padding: const EdgeInsets.all(Espaco.m),
+          child: Row(
+            children: [
+              const Caixa3D(forma: FormaCaixa3D.esteira, tamanho: 52),
+              const SizedBox(width: Espaco.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Transferir material', style: t.titleMedium),
+                    Text('De um local ou setor para outro', style: t.bodySmall),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Cores.textoFraco),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: Espaco.gg),
+        _Titulo(texto: 'Avisos críticos', contagem: criticos.length, aoVer: criticos.isEmpty ? null : () => context.go('/estoque/itens')),
+        const SizedBox(height: Espaco.m),
+        if (criticos.isEmpty)
+          Superficie(
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: Cores.sucesso.withValues(alpha: .12), shape: BoxShape.circle),
+                  child: const Icon(Icons.verified_rounded, color: Cores.sucesso),
+                ),
+                const SizedBox(width: Espaco.m),
+                Expanded(child: Text('Nada crítico agora. Pode tocar o dia.', style: t.bodyMedium)),
+              ],
+            ),
+          )
+        else
+          for (final a in criticos.take(6))
+            Padding(
+              padding: const EdgeInsets.only(bottom: Espaco.p),
+              child: _Aviso(alerta: a, item: cad.item(a.item), ref: ref),
+            ),
+
+        const SizedBox(height: Espaco.gg),
+        _Titulo(texto: 'Últimas transferências', aoVer: () => context.go('/estoque/movimentacoes')),
+        const SizedBox(height: Espaco.m),
+        Superficie(
+          padding: const EdgeInsets.all(Espaco.g),
+          child: transferencias.isEmpty
+              ? Text('Nenhuma transferência ainda. Toque em "Transferir material" para mover algo de lugar.', style: t.bodyMedium)
+              : LinhaDoTempo(eventos: [for (final m in transferencias.take(6)) eventoDoMovimento(m, cad, motor)], agora: hoje, limite: 6),
+        ),
+      ],
+    );
+  }
+}
+
+/// O cartão de cima: quantos avisos críticos esperam por você.
+class _Destaque extends StatelessWidget {
+  const _Destaque({required this.criticos});
+  final int criticos;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cor = Theme.of(context).colorScheme.primary;
+    final tudoCerto = criticos == 0;
+    return Container(
+      padding: const EdgeInsets.all(Espaco.gg - 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Raio.xg),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: tudoCerto ? [Color.lerp(cor, Colors.black, .18)!, cor] : [Color.lerp(Cores.perigo, Colors.black, .22)!, Cores.perigo],
+        ),
+        boxShadow: Sombras.media,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tudoCerto ? 'Nada crítico' : 'Avisos críticos',
+            style: t.bodyMedium?.copyWith(color: Colors.white70),
+          ),
+          const SizedBox(height: Espaco.xs),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                tudoCerto ? 'tudo certo' : '$criticos',
+                style: t.headlineSmall?.copyWith(fontSize: tudoCerto ? 34 : 54, color: Colors.white, fontWeight: FontWeight.w800, height: 1),
+              ),
+              if (!tudoCerto) ...[
+                const SizedBox(width: Espaco.p),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text('materiais', style: t.bodyLarge?.copyWith(color: Colors.white70)),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Um aviso crítico com a ação que resolve.
+class _Aviso extends StatelessWidget {
+  const _Aviso({required this.alerta, required this.item, required this.ref});
+  final AlertaEstoque alerta;
+  final ItemCadastro? item;
+  final WidgetRef ref;
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = corAlerta(alerta.tipo);
+    final vencimento = alerta.tipo == TipoAlerta.vencido || alerta.tipo == TipoAlerta.vencendo;
+    return CartaoItem(
+      inicio: vencimento ? Icon(Icons.schedule_rounded, color: cor, size: 28) : (item == null ? Icon(Icons.inventory_2_outlined, color: cor, size: 28) : IconeCategoria(item!.categoria, cor: cor)),
+      titulo: item?.rotulo ?? alerta.item,
+      subtitulo: alerta.explicacao,
+      alerta: (texto: alerta.tipo.rotulo, cor: cor),
+      explicacaoAlerta: alerta.explicacao,
+      direita: vencimento
+          ? OutlinedButton(onPressed: () => context.go('/estoque/validade'), child: const Text('Ver lotes'))
+          : FilledButton.tonal(onPressed: () => abrirEntrada(context, ref, item: alerta.item), child: const Text('Entrada')),
+    );
+  }
+}
+
+class _Titulo extends StatelessWidget {
+  const _Titulo({required this.texto, this.contagem, this.aoVer});
+  final String texto;
+  final int? contagem;
+  final VoidCallback? aoVer;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            contagem == null || contagem == 0 ? texto : '$texto · $contagem',
+            style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ),
+        if (aoVer != null) TextButton(onPressed: aoVer, child: const Text('Ver todos')),
+      ],
+    );
+  }
+}

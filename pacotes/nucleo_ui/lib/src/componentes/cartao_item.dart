@@ -11,18 +11,7 @@ import 'movimento.dart';
 /// linha, nunca "..."). Alerta é uma etiqueta que diz o que é e pulsa, no
 /// canto superior direito, na mesma linha do título (nunca um ponto sozinho).
 class CartaoItem extends StatelessWidget {
-  const CartaoItem({
-    super.key,
-    required this.titulo,
-    this.subtitulo,
-    this.inicio,
-    this.etiquetas = const [],
-    this.direita,
-    this.detalhe,
-    this.onTap,
-    this.alerta,
-    this.explicacaoAlerta,
-  });
+  const CartaoItem({super.key, required this.titulo, this.subtitulo, this.inicio, this.etiquetas = const [], this.direita, this.detalhe, this.onTap, this.alerta, this.explicacaoAlerta});
 
   final String titulo;
   final String? subtitulo;
@@ -49,55 +38,118 @@ class CartaoItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Toque(
+    final corpo = _CorpoCartaoItem(
+      titulo: titulo,
+      subtitulo: subtitulo,
+      inicio: inicio,
+      etiquetas: etiquetas,
+      direita: direita,
+      detalhe: detalhe,
+      alerta: alerta,
+      explicacaoAlerta: explicacaoAlerta,
+      temTap: onTap != null,
+    );
+    return Superficie(
       onTap: onTap,
-      child: Superficie(
-        padding: const EdgeInsets.symmetric(horizontal: Espaco.g + 2, vertical: Espaco.g),
-        child: ConstrainedBox(
-          // todos os cartões da lista com a mesma altura mínima
-          constraints: const BoxConstraints(minHeight: Medidas.cartaoLista - 2 * Espaco.g),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (inicio != null) ...[inicio!, const SizedBox(width: Espaco.m)],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Text(titulo, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                            ),
-                            if (alerta != null) ...[
-                              const SizedBox(width: Espaco.m),
-                              EtiquetaAlerta(alerta!.texto, cor: alerta!.cor, explicacao: explicacaoAlerta),
+      padding: const EdgeInsets.symmetric(horizontal: Espaco.g + 2, vertical: Espaco.g),
+      child: corpo,
+    );
+  }
+}
+
+class _CorpoCartaoItem extends StatefulWidget {
+  const _CorpoCartaoItem({
+    required this.titulo,
+    required this.subtitulo,
+    required this.inicio,
+    required this.etiquetas,
+    required this.direita,
+    required this.detalhe,
+    required this.alerta,
+    required this.explicacaoAlerta,
+    required this.temTap,
+  });
+
+  final String titulo;
+  final String? subtitulo;
+  final Widget? inicio;
+  final List<Widget> etiquetas;
+  final Widget? direita;
+  final Widget? detalhe;
+  final ({String texto, Color cor})? alerta;
+  final String? explicacaoAlerta;
+  final bool temTap;
+
+  @override
+  State<_CorpoCartaoItem> createState() => _CorpoCartaoItemState();
+}
+
+class _CorpoCartaoItemState extends State<_CorpoCartaoItem> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return MouseRegion(
+      onEnter: widget.temTap ? (_) => setState(() => _hover = true) : null,
+      onExit: widget.temTap ? (_) => setState(() => _hover = false) : null,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          // celular: com alerta e valor à direita o título fica espremido, então
+          // o valor desce para baixo do texto; e no máximo 2 etiquetas
+          final estreito = c.maxWidth < 420;
+          final direitaEmbaixo = estreito && widget.alerta != null && widget.direita != null;
+          final etiquetas = estreito ? widget.etiquetas.take(2).toList() : widget.etiquetas;
+          return ConstrainedBox(
+            // todos os cartões da lista com a mesma altura mínima
+            constraints: const BoxConstraints(minHeight: Medidas.cartaoLista - 2 * Espaco.g),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (widget.inicio != null) ...[widget.inicio!, const SizedBox(width: Espaco.m)],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(widget.titulo, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                              ),
+                              if (widget.alerta != null) ...[
+                                const SizedBox(width: Espaco.m),
+                                Flexible(
+                                  child: EtiquetaAlerta(widget.alerta!.texto, cor: widget.alerta!.cor, explicacao: widget.explicacaoAlerta),
+                                ),
+                              ],
                             ],
-                          ],
-                        ),
-                        if (subtitulo != null) ...[const SizedBox(height: 2), Text(subtitulo!, style: t.bodySmall)],
-                        if (etiquetas.isNotEmpty) ...[
-                          const SizedBox(height: Espaco.p),
-                          Wrap(spacing: 6, runSpacing: 6, children: etiquetas),
+                          ),
+                          if (widget.subtitulo != null) ...[const SizedBox(height: 2), Text(widget.subtitulo!, style: t.bodySmall)],
+                          if (etiquetas.isNotEmpty) ...[const SizedBox(height: Espaco.p), Wrap(spacing: 6, runSpacing: 6, children: etiquetas)],
+                          if (direitaEmbaixo) ...[const SizedBox(height: Espaco.p), widget.direita!],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  if (direita != null) ...[const SizedBox(width: Espaco.m), direita!],
-                  if (onTap != null && direita == null)
-                    const Icon(Icons.chevron_right_rounded, color: Cores.textoFraco),
-                ],
-              ),
-              if (detalhe != null) ...[const SizedBox(height: Espaco.m), detalhe!],
-            ],
-          ),
-        ),
+                    if (widget.direita != null && !direitaEmbaixo) ...[const SizedBox(width: Espaco.m), widget.direita!],
+                    if (widget.temTap && widget.direita == null)
+                      AnimatedSlide(
+                        offset: Offset(_hover ? 0.18 : 0, 0),
+                        duration: const Duration(milliseconds: 160),
+                        curve: Curves.easeOutCubic,
+                        child: Icon(Icons.chevron_right_rounded, color: _hover ? Theme.of(context).colorScheme.primary : Cores.textoFraco),
+                      ),
+                  ],
+                ),
+                if (widget.detalhe != null) ...[const SizedBox(height: Espaco.m), widget.detalhe!],
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -139,10 +191,7 @@ class _ListaCartoesState<T> extends State<ListaCartoes<T>> {
           Padding(
             padding: const EdgeInsets.only(top: Espaco.g),
             child: Center(
-              child: OutlinedButton(
-                onPressed: () => setState(() => _limite += widget.porPagina),
-                child: Text('Mostrar mais ($resto)'),
-              ),
+              child: OutlinedButton(onPressed: () => setState(() => _limite += widget.porPagina), child: Text('Mostrar mais ($resto)')),
             ),
           ),
       ],
@@ -231,9 +280,11 @@ class _EtiquetaAlertaState extends State<EtiquetaAlerta> with SingleTickerProvid
               decoration: BoxDecoration(color: widget.cor, shape: BoxShape.circle),
             ),
             const SizedBox(width: 6),
-            Text(
-              widget.texto,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: widget.cor),
+            Flexible(
+              child: Text(
+                widget.texto,
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: widget.cor),
+              ),
             ),
           ],
         ),
