@@ -1,0 +1,230 @@
+import 'package:cadastros/cadastros.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nucleo_ui/nucleo_ui.dart';
+
+import '../dados/providers.dart';
+import '../dominio/compras.dart';
+import 'cotacao_acoes.dart';
+
+/// Detalhe da cotação: quem respondeu, por quanto, e o mapa que marca o
+/// menor preço de cada item. É aqui que se manda o WhatsApp, se lança a
+/// resposta e se fecha.
+Future<void> abrirDetalheCotacao(BuildContext context, WidgetRef ref, String codigo) => mostrarModal<void>(
+  context,
+  titulo: codigo,
+  subtitulo: 'Fornecedores, respostas e o mapa comparativo',
+  conteudo: (ctx) => _Detalhe(codigo: codigo),
+);
+
+class _Detalhe extends ConsumerWidget {
+  const _Detalhe({required this.codigo});
+  final String codigo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Theme.of(context).textTheme;
+    final cad = ref.watch(cadastrosProvider);
+    final c = ref.watch(cotacoesProvider).where((x) => x.codigo == codigo).firstOrNull;
+    if (c == null) return const EstadoVazio(titulo: 'Cotação não encontrada', texto: 'Ela pode ter sido fechada.', icone: Icons.request_quote_outlined);
+    final venc = c.vencedores();
+    final vencedores = {for (final v in venc.values) v};
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Secao(
+          titulo: 'O que está sendo cotado',
+          subtitulo: '${Formato.plural(c.itens.length, 'item', 'itens')}${c.prazoResposta == null ? '' : ' · responder até ${Formato.data(c.prazoResposta!)}'}',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final i in c.itens)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Espaco.xs),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(cad.item(i.item)?.rotulo ?? i.item, style: t.bodyMedium)),
+                      Text('${Formato.quantidade(i.quantidade)} ${cad.item(i.item)?.unidade ?? ''}', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Espaco.m),
+        Secao(
+          titulo: 'Fornecedores',
+          subtitulo: '${c.respondidas} de ${c.propostas.length} responderam',
+          acao: c.fechada
+              ? const Etiqueta('Fechada', cor: Cores.sucesso)
+              : FilledButton.tonal(
+                  onPressed: c.respondidas == 0
+                      ? null
+                      : () {
+                          ref.read(cotacoesProvider.notifier).fechar(c.codigo);
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cotação fechada e pedidos gerados para os vencedores.')));
+                        },
+                  child: const Text('Fechar e gerar pedidos'),
+                ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final p in c.propostas) _LinhaProposta(cotacao: c, proposta: p, vencedor: vencedores.contains(p.fornecedor)),
+            ],
+          ),
+        ),
+        if (c.respondidas > 0) ...[const SizedBox(height: Espaco.m), MapaComparativo(cotacao: c)],
+      ],
+    );
+  }
+}
+
+/// Um fornecedor da cotação: situação, o que respondeu e o que fazer.
+class _LinhaProposta extends ConsumerWidget {
+  const _LinhaProposta({required this.cotacao, required this.proposta, required this.vencedor});
+  final Cotacao cotacao;
+  final Proposta proposta;
+  final bool vencedor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Theme.of(context).textTheme;
+    final cad = ref.watch(cadastrosProvider);
+    final c = cotacao, p = proposta;
+    final f = cad.fornecedor(p.fornecedor);
+    final total = p.total(c.itens.where((i) => p.precos.containsKey(i.item)).toList());
+    final (selo, cor) = p.respondida
+        ? ('Respondeu', Cores.sucesso)
+        : p.enviadaEm == null
+        ? ('Não enviada', Cores.textoSuave)
+        : ('Esperando', Cores.info);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Espaco.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Text(f?.nomeFantasia ?? p.fornecedor, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700))),
+              const SizedBox(width: Espaco.p),
+              if (c.fechada && vencedor) const Etiqueta('Vencedor', cor: Cores.sucesso) else Etiqueta(selo, cor: cor),
+            ],
+          ),
+          Text(
+            p.respondida ? '${Formato.moeda(total)} · entrega em ${p.prazoDias} dias${p.frete > 0 ? ' · frete ${Formato.moeda(p.frete)}' : ''}' : 'Entrega em ${p.prazoDias} dias · sem preço ainda',
+            style: t.bodySmall,
+          ),
+          const SizedBox(height: Espaco.p),
+          Wrap(
+            spacing: Espaco.p,
+            runSpacing: Espaco.p,
+            children: [
+              if (c.fechada && vencedor) ...[
+                // o pedido sai pelo canal do cadastro do fornecedor
+                if (f?.temWhatsApp ?? false)
+                  FilledButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, pedido: true),
+                    icon: const Icon(Icons.chat_outlined, size: 18),
+                    label: const Text('Pedido no WhatsApp'),
+                  ),
+                if (f?.temEmail ?? false)
+                  OutlinedButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, pedido: true, canal: CanalEnvio.email),
+                    icon: const Icon(Icons.mail_outline_rounded, size: 18),
+                    label: const Text('Pedido por e-mail'),
+                  ),
+                if (!(f?.temWhatsApp ?? false) && !(f?.temEmail ?? false))
+                  FilledButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, pedido: true),
+                    icon: const Icon(Icons.send_rounded, size: 18),
+                    label: const Text('Mandar pedido'),
+                  ),
+              ] else if (!c.fechada) ...[
+                FilledButton.tonalIcon(
+                  onPressed: () => abrirResposta(context, ref, cotacao: c, fornecedor: p.fornecedor),
+                  icon: const Icon(Icons.price_check_rounded, size: 18),
+                  label: Text(p.respondida ? 'Editar resposta' : 'Lançar resposta'),
+                ),
+                // WhatsApp e e-mail vêm do cadastro do fornecedor; sem nenhum, pede o número
+                if ((f?.temWhatsApp ?? false) || !(f?.temEmail ?? false))
+                  OutlinedButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor),
+                    icon: const Icon(Icons.chat_outlined, size: 18),
+                    label: Text(p.enviadaEm == null ? 'WhatsApp' : 'Cobrar no WhatsApp'),
+                  ),
+                if (f?.temEmail ?? false)
+                  OutlinedButton.icon(
+                    onPressed: () => abrirWhatsApp(context, ref, cotacao: c, fornecedor: p.fornecedor, canal: CanalEnvio.email),
+                    icon: const Icon(Icons.mail_outline_rounded, size: 18),
+                    label: Text(p.enviadaEm == null ? 'E-mail' : 'Cobrar por e-mail'),
+                  ),
+              ],
+            ],
+          ),
+          const SizedBox(height: Espaco.p),
+          const Divider(height: 1),
+        ],
+      ),
+    );
+  }
+}
+
+/// Mapa comparativo: uma linha por item, uma coluna por fornecedor que
+/// respondeu, com o menor preço marcado.
+class MapaComparativo extends ConsumerWidget {
+  const MapaComparativo({super.key, required this.cotacao});
+  final Cotacao cotacao;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Theme.of(context).textTheme;
+    final cad = ref.watch(cadastrosProvider);
+    final c = cotacao;
+    final venc = c.vencedores();
+    final props = c.propostas.where((p) => p.respondida).toList();
+    final poucas = !c.temTresPropostas && c.totalVencedor() > RegrasCompra.exigeTresCotacoes;
+
+    return Secao(
+      titulo: 'Mapa comparativo',
+      subtitulo: 'Pelo menor preço: ${Formato.moeda(c.totalVencedor())} · economia de ${Formato.moeda(c.economia())}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (poucas && !c.fechada) ...[
+            const Aviso(
+              titulo: 'Menos de 3 respostas',
+              texto: 'Acima de R\$ 1.500 o ideal são 3 cotações. Cobre quem ainda não respondeu.',
+              icone: Icons.info_outline_rounded,
+              cor: Cores.alerta,
+            ),
+            const SizedBox(height: Espaco.m),
+          ],
+          for (final i in c.itens) ...[
+            Text('${Formato.quantidade(i.quantidade)} ${cad.item(i.item)?.unidade ?? ''} · ${cad.item(i.item)?.rotulo ?? i.item}', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: Espaco.xs),
+            for (final p in props)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(cad.fornecedor(p.fornecedor)?.nomeFantasia ?? p.fornecedor, style: t.bodySmall)),
+                    const SizedBox(width: Espaco.p),
+                    if (p.precos[i.item] == null)
+                      Text('não tem', style: t.bodySmall?.copyWith(color: Cores.textoFraco))
+                    else if (venc[i.item] == p.fornecedor)
+                      Etiqueta(Formato.moeda(p.precos[i.item]!), cor: Cores.sucesso, icone: Icons.check_rounded)
+                    else
+                      Text(Formato.moeda(p.precos[i.item]!), style: t.bodyMedium),
+                  ],
+                ),
+              ),
+            const SizedBox(height: Espaco.m),
+          ],
+        ],
+      ),
+    );
+  }
+}

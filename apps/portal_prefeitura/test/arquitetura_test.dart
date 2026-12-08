@@ -27,7 +27,7 @@ void main() {
 
   test('o núcleo não conhece nenhum módulo', () {
     final erros = <String>[];
-    for (final pacote in ['nucleo', 'nucleo_ui']) {
+    for (final pacote in ['nucleo', 'nucleo_ui', 'cadastros']) {
       for (final f in dartsDe(Directory('${raiz.path}/pacotes/$pacote/lib'))) {
         for (final m in nomes) {
           if (f.readAsStringSync().contains("package:$m/")) erros.add('${f.path} importa $m');
@@ -50,12 +50,18 @@ void main() {
 
   test('padrões de layout: texto inteiro, modal padrão, sem borda colorida', () {
     final erros = <String>[];
-    for (final pasta in ['${raiz.path}/modulos', '${raiz.path}/apps/portal_prefeitura/lib', '${raiz.path}/pacotes/nucleo_ui/lib']) {
+    for (final pasta in ['${raiz.path}/modulos', '${raiz.path}/apps/portal_prefeitura/lib', '${raiz.path}/apps/portal_empresas/lib', '${raiz.path}/pacotes/nucleo_ui/lib']) {
       for (final f in dartsDe(Directory(pasta))) {
         final s = f.readAsStringSync();
         final nome = f.uri.pathSegments.last;
         if (s.contains('TextOverflow.ellipsis')) erros.add('$nome corta texto com "..." (use texto inteiro)');
         if (s.contains('Border(left:')) erros.add('$nome usa faixa colorida (use Pulso para alerta)');
+        if (s.contains('SegmentedButton')) {
+          erros.add('$nome usa SegmentedButton plano (use SeletorCapsulaFluida ou BarraFiltros)');
+        }
+        if (RegExp(r'\bTabBar\s*\(').hasMatch(s)) {
+          erros.add('$nome usa TabBar padrão do Material (use SeletorCapsulaFluida ou AbasPastaFichario)');
+        }
         // modal só pela mostrarModal / mostrarCadastroEmPassos (o núcleo_ui é quem as define)
         if (!f.path.contains('nucleo_ui') && RegExp(r'showDialog<|showDialog\(').hasMatch(s)) {
           erros.add('$nome abre modal fora do padrão (use mostrarModal)');

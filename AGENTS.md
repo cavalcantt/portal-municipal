@@ -5,10 +5,12 @@ Vale para o Claude Code, o Antigravity e qualquer dev. Leia antes de mudar algo.
 ## 1. Estrutura
 
 ```
-pacotes/nucleo      município, módulos, usuário, permissões (não conhece módulo nenhum)
+pacotes/nucleo      organização (prefeitura ou empresa), módulos, usuário, permissões (não conhece módulo nenhum)
 pacotes/nucleo_ui   design system: tema, componentes, ajuda passo a passo
+pacotes/cadastros   cadastros usados por mais de um módulo (itens com código e descrição, fornecedores,
+                    locais, setores) e os eventos entre módulos (não conhece módulo nenhum)
 modulos/<nome>      um módulo por pasta (educacao, saude, compras...)
-apps/<nome>         apps que juntam os módulos (portal_prefeitura...)
+apps/<nome>         apps que juntam os módulos (portal_prefeitura, portal_empresas)
 docs/               arquitetura, escopo, fluxogramas (Mermaid), tarefas
 ferramentas/        scripts (mapa do código etc.)
 ```
@@ -25,7 +27,7 @@ lib/src/widgets/         peças usadas só neste módulo
 
 ## 2. Regras (os testes em `apps/portal_prefeitura/test/arquitetura_test.dart` conferem)
 
-1. **Módulo não importa outro módulo.** Só `nucleo` e `nucleo_ui`. Se dois módulos precisam da mesma coisa, ela sobe para o núcleo.
+1. **Módulo não importa outro módulo.** Só `nucleo`, `nucleo_ui` e `cadastros`. Se dois módulos precisam da mesma coisa, ela sobe para um pacote. Quando um módulo precisa saber o que outro fez, ele lê um evento ou um resumo do `cadastros`, e o app liga os dois (ex.: `apps/portal_empresas/lib/integracoes.dart`).
 2. **O núcleo não conhece módulo nenhum.**
 3. **Toda tela usa `TelaPadrao` e tem `passos:` (o "Como funciona").** Marque as partes da tela com `AlvoAjuda(id: ...)` e explique cada uma em um passo.
 4. **Arquivo com no máximo 450 linhas.** Passou disso, divida por assunto.
@@ -49,6 +51,11 @@ lib/src/widgets/         peças usadas só neste módulo
 - Modal entra subindo com fade. Passos do cadastro deslizam.
 - Respeitar "reduzir movimento" do sistema (os componentes já respeitam).
 
+### Onde ficam os botões
+- **No topo da tela só o título e o "Como funciona".** Botão que muda dados (Novo, Entrada, Saída, Transferir, Salvar) fica **perto do que ele muda**: logo acima da lista (`BarraAcoesLista` ou `VisaoDados(acoes: ...)`), no canto da seção (`Secao(acao: ...)`) ou no fim do formulário.
+- Exceção: botão que só **troca a visualização da página** (ex.: "Ver gráficos" no painel) pode ficar ao lado do "Como funciona".
+- **Cartões ou Grade** é o seletor pequeno (`SeletorVisao`), no **canto direito da barra de filtros**: `VisaoDados(filtros: (seletor) => BarraFiltros(..., direita: seletor))`.
+
 ### Filtros
 - **Toda tela com informação tem a `BarraFiltros`:** busca (**atalho Ctrl K ou /**, Esc limpa) e **período** quando a informação tiver data.
 - **No máximo 4 filtros rápidos** (pílulas). Passou disso, vai no **multifiltro** (botão "Filtros").
@@ -58,6 +65,8 @@ lib/src/widgets/         peças usadas só neste módulo
 ### Modais e botões
 - **Toda modal é a `mostrarModal`:** mesmo tamanho em todo o sistema, perto de metade da tela (56% da largura e 76% da altura, entre 560 e 960 px); tela cheia no celular. Proibido `showDialog` direto nos módulos (o teste confere).
 - **Na web não existe painel de baixo (bottom sheet):** é sempre a modal padrão. `showModalBottomSheet` é proibido em todo o projeto (o teste confere). Escolha de período: `escolherPeriodo`.
+- **Ação rápida é o pop-up de ação** (`mostrarCartaoAcao` + `ConteudoCartaoAcao`): o fundo desfoca e um cartão branco sobe, preso embaixo no celular e no meio no computador, com ilustração 3D, um botão cheio e um suave. Serve para confirmar quantidade (placa NFC, `QuantidadeEmCaixas`), baixar um kit, ver um corredor. Depois de feito, `mostrarSucessoCaixa`. Formulário grande continua na `mostrarModal`.
+- **Ilustração de caixa em 3D:** `Caixa3D` (caixa, pilha, palete, esteira), desenhada em tela, em papelão ou na cor da marca. **Rastreio de etapas numa linha só:** `TrilhaPontos`.
 - **Botões padronizados pelo tema:** mesma altura (44 px), mesma largura mínima e mesmo raio. Um botão principal (`FilledButton`) por área; os outros `OutlinedButton` ou `TextButton`.
 - **Formulário grande vira cadastro em passos** (`mostrarCadastroEmPassos`), com a barra de etapas, a revisão no fim e o **Preenchimento rápido**, que completa com os valores mais comuns para a pessoa só revisar.
 
@@ -68,6 +77,7 @@ lib/src/widgets/         peças usadas só neste módulo
 ### Ajuda e automação
 - **Toda tela ajuda:** o "Como funciona" (passo a passo) e uma **dica do sistema** (`DicaSistema`) quando houver algo a fazer ("12 alunos sem endereço: o mapa não mostra eles").
 - As decisões de layout seguem as leis de UX de `docs/LEIS_UX.md`.
+- Inspiração visual: `docs/REFERENCIAS_VISUAIS.md` (o que pegar de cada referência e onde usar).
 - **Automatizar primeiro:** antes de criar um formulário, pergunte se o sistema consegue fazer sozinho (encaixar vaga, avisar a família, gerar o documento, preencher pelo OCR, sugerir a rota).
 - **Relatório sempre com prévia:** nada vai direto para a impressora. Abre a prévia (`RelatorioPrevia`), com a **leitura do relatório** em cima, onde o sistema (e depois a IA) aponta o que importa, e só então Imprimir ou Baixar PDF.
 - **Tecnologia que agrega valor, de preferência gratuita:** mapa (OpenStreetMap), QR code, NFC, OCR (ML Kit no celular), reconhecimento facial com consentimento, assinatura gov.br. A lista e onde usar cada uma está em `docs/REQUISITOS_EDITAIS.md`.

@@ -3,7 +3,7 @@ import 'dart:math';
 import '../dominio/modelos.dart';
 import '../dominio/rede.dart';
 
-/// Rede de demonstração com escolas reais de Guararapes (SP). Os alunos são
+/// Rede de demonstração com escolas reais de Auriflama (SP). Os alunos são
 /// gerados com sorteio de semente fixa: a mesma rede em toda execução.
 RedeEducacao redeDemonstracao(DateTime hoje) {
   final sorteio = Random(2026);
@@ -106,16 +106,16 @@ List<PedidoVaga> filaDemonstracao(DateTime hoje) {
 }
 
 const _escolas = [
-  Escola(id: 'e1', nome: 'EMEB Dr. Antônio Pinto de Oliveira', tipo: TipoEscola.emeb, bairro: 'Centro', diretor: 'Márcia Regina Lopes', telefone: '(18) 3606-1120'),
-  Escola(id: 'e2', nome: 'EMEB Prof.ª Ivete Abdo Theodoro de Oliveira', tipo: TipoEscola.emeb, bairro: 'Jardim Primavera', diretor: 'Luciana Ferraz', telefone: '(18) 3606-1131'),
-  Escola(id: 'e3', nome: 'EMEB Adelmo Almeida', tipo: TipoEscola.emeb, bairro: 'Vila Nova', diretor: 'Paulo Henrique Sato', telefone: '(18) 3606-1142'),
-  Escola(id: 'e4', nome: 'EMEB Prof.ª Brígida Cagnin Zancaner', tipo: TipoEscola.emeb, bairro: 'Jardim São Paulo', diretor: 'Adriana Moretti', telefone: '(18) 3606-1153'),
-  Escola(id: 'e5', nome: 'EMEB Prof.ª Íris de Freitas Costa', tipo: TipoEscola.emei, bairro: 'Parque Industrial', diretor: 'Renata Okada', telefone: '(18) 3606-1164'),
-  Escola(id: 'e6', nome: 'EMEB Luzia Deangelo Sanches', tipo: TipoEscola.emei, bairro: 'Centro', diretor: 'Cláudia Bertoni', telefone: '(18) 3606-1175'),
-  Escola(id: 'e7', nome: 'Creche Elsa Fumie Umebayashi Nacagami', tipo: TipoEscola.creche, bairro: 'Jardim Primavera', diretor: 'Tatiane Mendes', telefone: '(18) 3606-1186'),
-  Escola(id: 'e8', nome: 'Creche Eurides Amaral Marques de Oliveira', tipo: TipoEscola.creche, bairro: 'Vila Nova', diretor: 'Sônia Aparecida Reis', telefone: '(18) 3606-1197'),
-  Escola(id: 'e9', nome: 'Creche Dr. Joaquim Marques de Oliveira', tipo: TipoEscola.creche, bairro: 'Centro', diretor: 'Elaine Cristina Prado', telefone: '(18) 3606-1208'),
-  Escola(id: 'e10', nome: 'Creche Prof.ª Judith Niemeyer dos Santos', tipo: TipoEscola.creche, bairro: 'Jardim São Paulo', diretor: 'Fabiana Rocha', telefone: '(18) 3606-1219'),
+  Escola(id: 'e1', nome: 'EMEF Prof.ª Clara Carvalho Ferreira', tipo: TipoEscola.emeb, bairro: 'Centro', diretor: 'Márcia Regina Lopes', telefone: '(17) 3482-1120'),
+  Escola(id: 'e2', nome: 'EMEF Dona Conceição de Oliveira Moreira', tipo: TipoEscola.emeb, bairro: 'Bairro Bom Jesus', diretor: 'Luciana Ferraz', telefone: '(17) 3482-1131'),
+  Escola(id: 'e3', nome: 'EMEIF Prof.ª Marli Nilcea Molina Benetoli', tipo: TipoEscola.emeb, bairro: 'Jardim Paulista', diretor: 'Paulo Henrique Sato', telefone: '(17) 3482-1142'),
+  Escola(id: 'e4', nome: 'EMEB Prof. Miguel da Silva Campos', tipo: TipoEscola.emeb, bairro: 'Residencial João José de Paula', diretor: 'Adriana Moretti', telefone: '(17) 3482-1153'),
+  Escola(id: 'e5', nome: 'EMEI Prof.ª Maria Olívia Faga Truffa', tipo: TipoEscola.emei, bairro: 'Centro', diretor: 'Renata Okada', telefone: '(17) 3482-1164'),
+  Escola(id: 'e6', nome: 'EMEI Monteiro Lobato', tipo: TipoEscola.emei, bairro: 'Bairro Bom Jesus', diretor: 'Cláudia Bertoni', telefone: '(17) 3482-1175'),
+  Escola(id: 'e7', nome: 'Creche Municipal São Francisco', tipo: TipoEscola.creche, bairro: 'Jardim Paulista', diretor: 'Tatiane Mendes', telefone: '(17) 3482-1186'),
+  Escola(id: 'e8', nome: 'Creche Municipal Dona Maria José', tipo: TipoEscola.creche, bairro: 'Residencial João José de Paula', diretor: 'Sônia Aparecida Reis', telefone: '(17) 3482-1197'),
+  Escola(id: 'e9', nome: 'Creche Municipal Centro', tipo: TipoEscola.creche, bairro: 'Centro', diretor: 'Elaine Cristina Prado', telefone: '(17) 3482-1208'),
+  Escola(id: 'e10', nome: 'Creche Municipal Bom Jesus', tipo: TipoEscola.creche, bairro: 'Bairro Bom Jesus', diretor: 'Fabiana Rocha', telefone: '(17) 3482-1219'),
 ];
 
 const _ajusteFrequencia = {'e3': -.07, 'e8': -.11, 'e5': -.03, 'e2': .02, 'e10': .03, 'e4': -.015};
@@ -124,5 +124,5 @@ const _nomes = ['Miguel', 'Arthur', 'Helena', 'Alice', 'Laura', 'Heitor', 'Théo
 const _sobrenomes = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Lima', 'Pereira', 'Ferreira', 'Almeida', 'Costa', 'Rodrigues', 'Martins', 'Carvalho', 'Gomes', 'Ribeiro', 'Barbosa', 'Rocha', 'Moreira', 'Nascimento', 'Araújo', 'Cardoso'];
 const _responsaveis = ['Ana', 'Juliana', 'Fernanda', 'Patrícia', 'Camila', 'Aline', 'Carlos', 'Marcos', 'Renata', 'Vanessa', 'José', 'Daniela'];
 const _professoras = ['Profª Camila Rocha', 'Profª Maria Souza', 'Profª Daniela Pires', 'Prof. Rodrigo Alves', 'Profª Karina Lopes', 'Profª Bianca Teixeira', 'Profª Simone Duarte', 'Prof. André Mota'];
-const _ptis = ['Fono · UBS Centro', 'TO · Clínica Cinic', 'Psicologia · CAPS Infantil', 'Fono · Clínica Cinic', 'TO · APAE Guararapes'];
+const _ptis = ['Fono · UBS Centro', 'TO · Clínica Cinic', 'Psicologia · CAPS Infantil', 'Fono · Clínica Cinic', 'TO · APAE Auriflama'];
 const _prioridades = ['Mãe trabalhadora', 'Medida protetiva', 'Criança com deficiência', 'Família no CadÚnico'];

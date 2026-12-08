@@ -1,0 +1,61 @@
+import 'package:equipe/equipe.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nucleo/nucleo.dart';
+
+TelaModulo _tela(String caminho, Set<Cargo>? cargos) => TelaModulo(caminho: caminho, titulo: caminho, icone: const IconData(0), cargos: cargos, construir: (_) => const SizedBox());
+
+void main() {
+  final painel = _tela('/estoque', {Cargo.diretoria, Cargo.almoxarife});
+  final kits = _tela('/estoque/kits', {Cargo.diretoria});
+  final telas = [painel, kits];
+  const marcos = Profissional(codigo: '9', nome: 'Marcos Lima', cargo: Cargo.almoxarife, modulos: {ModuloId.almoxarifado});
+
+  test('a exceção da pessoa vale por cima do cargo', () {
+    expect(RegrasAcesso.pessoaVe(kits, marcos, const {}), isFalse);
+    final comKits = marcos.copyWith(telasExtras: {'/estoque/kits'}, telasOcultas: {'/estoque'});
+    expect(RegrasAcesso.pessoaVe(kits, comKits, const {}), isTrue);
+    expect(RegrasAcesso.pessoaVe(painel, comKits, const {}), isFalse);
+
+    final u = RegrasAcesso.usuarioDe(comKits, telas, const {});
+    expect(u.podeVer(kits), isTrue);
+    expect(u.podeVer(painel), isFalse);
+  });
+
+  test('mudar o padrão do cargo vale para todos do cargo', () {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    c.read(regrasCargoProvider.notifier).alternar(kits, Cargo.almoxarife);
+    final regras = c.read(regrasCargoProvider);
+    expect(RegrasAcesso.cargoVe(kits, Cargo.almoxarife, regras), isTrue);
+    expect(RegrasAcesso.cargoVe(kits, Cargo.diretoria, regras), isTrue, reason: 'quem já via continua vendo');
+    expect(RegrasAcesso.usuarioDe(marcos, telas, regras).podeVer(kits), isTrue);
+
+    c.read(regrasCargoProvider.notifier).restaurar('/estoque/kits');
+    expect(RegrasAcesso.usuarioDe(marcos, telas, c.read(regrasCargoProvider)).podeVer(kits), isFalse);
+  });
+
+  test('cadastro: Guilherme é o padrão; nome, CPF e módulos são conferidos', () {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final n = c.read(profissionaisProvider.notifier);
+    expect(c.read(profissionaisProvider).first.nome, 'Guilherme Cardassi');
+    expect(n.proximoCodigo(), '6');
+
+    expect(() => n.salvar(const Profissional(codigo: '6', nome: 'Al', cargo: Cargo.operacional, modulos: {ModuloId.almoxarifado})), throwsArgumentError);
+    expect(() => n.salvar(const Profissional(codigo: '6', nome: 'Ana Souza', cargo: Cargo.operacional, modulos: {ModuloId.almoxarifado}, cpf: '111.111.111-11')), throwsArgumentError);
+    expect(() => n.salvar(const Profissional(codigo: '6', nome: 'Ana Souza', cargo: Cargo.operacional, modulos: {})), throwsArgumentError);
+
+    n.salvar(const Profissional(codigo: '6', nome: ' Ana Souza ', cargo: Cargo.operacional, modulos: {ModuloId.almoxarifado}, cpf: '529.982.247-25'));
+    expect(c.read(profissionaisProvider).last.nome, 'Ana Souza');
+    expect(
+      () => n.salvar(const Profissional(codigo: '7', nome: 'Outra Pessoa', cargo: Cargo.operacional, modulos: {ModuloId.almoxarifado}, cpf: '52998224725')),
+      throwsArgumentError,
+      reason: 'CPF repetido',
+    );
+
+    n.alternar('6');
+    expect(c.read(profissionaisProvider).last.ativo, isFalse);
+  });
+}

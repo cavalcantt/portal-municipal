@@ -9,8 +9,16 @@ environment:
 workspace:
   - pacotes/nucleo
   - pacotes/nucleo_ui
+  - pacotes/cadastros
   - modulos/educacao
+  - modulos/estoque
+  - modulos/compras
+  - modulos/rh
+  - modulos/financeiro
+  - modulos/identificacao
+  - modulos/equipe
   - apps/portal_prefeitura
+  - apps/portal_empresas
 
 dev_dependencies:
   flutter_lints: ^6.0.0

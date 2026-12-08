@@ -15,12 +15,7 @@ Future<Periodo?> escolherPeriodo(BuildContext context, {required DateTime hoje, 
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final p in Periodo.atalhos(hoje)) ...[
-          OpcaoLista(
-            titulo: p.rotulo,
-            subtitulo: '${Formato.data(p.inicio)} a ${Formato.data(p.fim)}',
-            marcada: p.rotulo == atual?.rotulo,
-            onTap: () => Navigator.pop(context, p),
-          ),
+          OpcaoLista(titulo: p.rotulo, subtitulo: '${Formato.data(p.inicio)} a ${Formato.data(p.fim)}', marcada: p.rotulo == atual?.rotulo, onTap: () => Navigator.pop(context, p)),
           const SizedBox(height: Espaco.p),
         ],
         OpcaoLista(
@@ -73,19 +68,16 @@ class _CampoMultiSelecaoState extends State<CampoMultiSelecao> {
     final t = Theme.of(context).textTheme;
     final cor = Theme.of(context).colorScheme.primary;
     final b = _busca.toLowerCase();
-    final visiveis = [for (final o in widget.opcoes) if (b.isEmpty || o.toLowerCase().contains(b)) o];
+    final visiveis = [
+      for (final o in widget.opcoes)
+        if (b.isEmpty || o.toLowerCase().contains(b)) o,
+    ];
     return DecoratedBox(
       decoration: BoxDecoration(color: Cores.superficie, borderRadius: BorderRadius.circular(Raio.m), boxShadow: Sombras.leve),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CampoResumo(
-            rotulo: widget.rotulo,
-            valor: _resumo,
-            icone: _aberto ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-            semFundo: true,
-            onTap: () => setState(() => _aberto = !_aberto),
-          ),
+          CampoResumo(rotulo: widget.rotulo, valor: _resumo, icone: _aberto ? Icons.expand_less_rounded : Icons.expand_more_rounded, semFundo: true, onTap: () => setState(() => _aberto = !_aberto)),
           AnimatedSize(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
@@ -129,7 +121,11 @@ class _CampoMultiSelecaoState extends State<CampoMultiSelecao> {
                                     widget.aoMudar(s);
                                   },
                                 ),
-                              if (visiveis.isEmpty) Padding(padding: const EdgeInsets.all(Espaco.g), child: Text('Nada com esse nome.', style: t.bodySmall)),
+                              if (visiveis.isEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.all(Espaco.g),
+                                  child: Text('Nada com esse nome.', style: t.bodySmall),
+                                ),
                             ],
                           ),
                         ),
@@ -199,11 +195,7 @@ class OpcaoLista extends StatelessWidget {
     final cor = Theme.of(context).colorScheme.primary;
     final t = Theme.of(context).textTheme;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: marcada ? cor.withValues(alpha: .08) : Cores.superficie,
-        borderRadius: BorderRadius.circular(Raio.m),
-        boxShadow: marcada ? null : Sombras.leve,
-      ),
+      decoration: BoxDecoration(color: marcada ? cor.withValues(alpha: .08) : Cores.superficie, borderRadius: BorderRadius.circular(Raio.m), boxShadow: marcada ? null : Sombras.leve),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -233,4 +225,3 @@ class OpcaoLista extends StatelessWidget {
     );
   }
 }
-

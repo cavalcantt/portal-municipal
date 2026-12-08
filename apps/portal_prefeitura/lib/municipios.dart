@@ -24,6 +24,6 @@ const _municipios = {
   ),
 };
 
-const _escolhido = String.fromEnvironment('MUNICIPIO', defaultValue: 'guararapes');
+const _escolhido = String.fromEnvironment('MUNICIPIO', defaultValue: 'auriflama');
 
-final municipioAtual = _municipios[_escolhido] ?? _municipios['guararapes']!;
+final municipioAtual = _municipios[_escolhido] ?? _municipios['auriflama']!;
