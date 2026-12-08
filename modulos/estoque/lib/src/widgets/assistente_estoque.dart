@@ -17,30 +17,10 @@ typedef Resposta = ({String texto, List<({String titulo, String detalhe})> linha
 /// dados de agora (saldos, mínimos, validade e movimentos). Nada é inventado:
 /// cada resposta mostra as linhas que a sustentam.
 ///
-/// No celular abre como folha que sobe de baixo; no computador, como janela.
+/// No celular sobe de baixo; no computador abre como janela (`mostrarPainel`).
 /// Em ambos a conversa rola no meio e o campo fica sempre embaixo.
-Future<void> abrirAssistenteEstoque(BuildContext context, WidgetRef ref) {
-  if (MediaQuery.sizeOf(context).width < Quebra.celular) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (_) => const FractionallySizedBox(heightFactor: .88, child: _Assistente()),
-    );
-  }
-  return showDialog<void>(
-    context: context,
-    builder: (_) => Dialog(
-      backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.all(Espaco.xg),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      clipBehavior: Clip.antiAlias,
-      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560, maxHeight: 680), child: const _Assistente()),
-    ),
-  );
-}
+Future<void> abrirAssistenteEstoque(BuildContext context, WidgetRef ref) =>
+    mostrarPainel<void>(context, rotulo: 'Pergunte ao estoque', construir: (_) => const _Assistente());
 
 const _sugestoes = [AssuntoPergunta.falta, AssuntoPergunta.valor, AssuntoPergunta.validade, AssuntoPergunta.parado, AssuntoPergunta.hoje];
 

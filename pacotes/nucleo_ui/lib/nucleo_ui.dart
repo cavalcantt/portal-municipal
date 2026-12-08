@@ -31,6 +31,7 @@ export 'src/componentes/mapa_hud.dart';
 export 'src/componentes/marca.dart';
 export 'src/componentes/modal.dart';
 export 'src/componentes/movimento.dart';
+export 'src/componentes/painel_flutuante.dart';
 export 'src/componentes/pasta_3d.dart';
 export 'src/componentes/referencias_ui.dart';
 export 'src/componentes/selecao.dart';
