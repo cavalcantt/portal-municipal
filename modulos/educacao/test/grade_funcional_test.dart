@@ -102,8 +102,8 @@ void main() {
       await tester.pumpWidget(embrulho(const AlunosTela()));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Grid'));
-      await tester.tap(find.text('Grid'));
+      await tester.ensureVisible(find.byTooltip('Ver em grade (planilha)'));
+      await tester.tap(find.byTooltip('Ver em grade (planilha)'));
       await tester.pumpAndSettle();
 
       expect(find.byType(GradeFuncional<Aluno>), findsOneWidget);
@@ -145,8 +145,8 @@ void main() {
       await tester.pumpWidget(embrulho(const AlmoxarifadoTela()));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Grid'));
-      await tester.tap(find.text('Grid'));
+      await tester.ensureVisible(find.byTooltip('Ver em grade (planilha)'));
+      await tester.tap(find.byTooltip('Ver em grade (planilha)'));
       await tester.pumpAndSettle();
 
       expect(find.text('4 de 4 reg.'), findsOneWidget);
