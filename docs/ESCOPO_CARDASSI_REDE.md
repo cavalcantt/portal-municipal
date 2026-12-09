@@ -61,17 +61,52 @@ O motivo vem de uma **lista com parâmetros**, cadastrável:
 
 Cada motivo pode ter parâmetros (gravidade, se exige observação, se avisa o gestor).
 
-## 5. O que já existe no sistema
+## 5. Kits
+
+Dois tipos de kit, os dois montados no cadastro:
+
+| Tipo | Para que serve | O que acontece |
+|---|---|---|
+| **Kit de serviço** (despesa) | Velório, consulta médica, cremação… | Baixa do kit inteiro como **despesa do serviço** daquela empresa |
+| **Kit de transferência** (retirada rápida) | Mandar um conjunto pronto para outro lugar | Sai do almoxarifado como **transferência** para o destino (entra no fluxo da requisição: em caminho → entrada) |
+
+- Todo kit cadastrado gera um **QR Code do kit**, para imprimir e colar na caixa ou na prateleira do kit.
+- Lendo o QR do kit, a baixa ou a transferência abre já com todos os itens e quantidades.
+
+## 6. Controle de acesso ao almoxarifado (precisa de hardware)
+
+- Uma **trava eletrônica** na porta do almoxarifado, que o sistema comanda.
+- A pessoa abre lendo o **QR Code da trava** ou **encostando o celular (NFC)**, no app logado.
+- O sistema confere se a pessoa tem permissão e manda a trava abrir.
+- Fica registrado **quem pediu a abertura, data e hora** (e se foi negado).
+- Depende de escolher uma trava com integração (Wi-Fi / API, ou relé num controlador ligado à internet).
+
+## 7. Empresas: 7 pontos de apoio servem 23 CNPJs
+
+- As **7 filiais** (Araçatuba e mais 6 cidades) são os **pontos de apoio**: onde o estoque fica.
+- Elas atendem **23 CNPJs**, cada um de um ramo diferente: clínica de especialidades,
+  clínica odontológica, funerária, crematório, possivelmente frigorífico, entre outros.
+- Todo consumo tem que dizer **para qual empresa (CNPJ)** foi, para saber quanto cada empresa gastou.
+- Cadastro de **empresas (CNPJ)** com ramo e ponto de apoio que a atende.
+- Cadastro de **pessoas** com a empresa onde trabalham: na retirada, o QR do app logado já traz
+  a pessoa e a empresa dela.
+
+## 8. O que já existe no sistema
 
 - Locais (estoques) com corredores e níveis, movimento de **transferência** entre locais
   (hoje sai e entra no mesmo instante, sem "em caminho").
 - Saída com setor e motivo, placas e etiquetas QR, lote certo (FEFO).
 - Pedido de compra sai como requisição para o time de compras (é outra coisa: compra, não transferência).
+- **Kits por plano/serviço** com baixa do kit inteiro e "quantos dá para montar" (falta o kit de transferência e o QR do kit).
+- Equipe e acessos (quem vê o quê), mas sem empresa/CNPJ por pessoa.
 
-## 6. A decidir com a Cardassi
+## 9. A decidir com a Cardassi
 
 - Quem pode aprovar a requisição: o próprio almoxarifado de origem ou um gestor antes?
 - Prazo para "pegar de novo" sem motivo: por item (detergente 7 dias, luva 1 dia…) ou geral?
 - A filial pode pedir direto a outra filial ou sempre passa pelo central?
 - As distâncias entre as 7 cidades: tabela fixa cadastrada (mais simples) ou pelo mapa.
 - Nomes das 6 cidades.
+- A lista dos 23 CNPJs, com ramo e qual ponto de apoio atende cada um.
+- Quantas portas terão trava, se já existe alguma e se há internet no almoxarifado.
+- O kit de transferência tem quantidades fixas ou pode ser ajustado na hora?
