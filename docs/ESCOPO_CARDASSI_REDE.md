@@ -91,7 +91,42 @@ Dois tipos de kit, os dois montados no cadastro:
 - Cadastro de **pessoas** com a empresa onde trabalham: na retirada, o QR do app logado já traz
   a pessoa e a empresa dela.
 
-## 8. O que já existe no sistema
+## 8. Patrimônio
+
+- Cadastro do bem (a partir do material ou direto): descrição, empresa (CNPJ), ponto de apoio, local/sala, responsável, valor, data de aquisição, nota.
+- O cadastro **gera o código de patrimônio** (número de tombo), que vai para uma **plaquinha** (com QR) colada no bem.
+- Lendo a plaquinha: ver a ficha, transferir de lugar, mandar para manutenção, dar baixa.
+
+## 9. Manutenção predial
+
+- Histórico de manutenção por bem ou por local: ex. o ar-condicionado teve manutenção e trocou a peça X.
+- Cada manutenção registra: o que foi feito, peças trocadas (sai do estoque), custo, quem fez (interno ou prestador), data e próxima revisão.
+- Manutenção preventiva com aviso de vencimento (ex.: limpeza do ar a cada 6 meses).
+
+## 10. Ordem de serviço (OS)
+
+Pedido de trabalho para alguém fazer:
+- "Trocar uma lâmpada", "levar X ao almoxarifado Y", "consertar o ar".
+- Abre → atribuída a alguém (interno) ou precisa de **prestador externo** → em execução → concluída (com fotos, material usado, tempo).
+- Material usado na OS sai do estoque lançado para a OS e para a empresa (CNPJ).
+- Se precisa de prestador externo ou de peça que não tem, a OS **gera uma solicitação para o Compras**.
+
+## 11. Estoque ↔ Compras
+
+- Estoque zerou ou abaixo do mínimo → **solicitação de compra** para o Compras.
+- OS precisa de material ou de serviço externo → **solicitação de compra** ligada à OS.
+- O Compras vê a origem (o item que zerou ou **a OS que gerou**), faz a **cotação** (WhatsApp / e-mail do fornecedor), escolhe e gera o **pedido**.
+- Ao chegar, o pedido vira **entrada no estoque** (ou conclusão do serviço da OS).
+
+## 12. Frota (manutenção automotiva)
+
+- Cadastro do veículo: placa, modelo, ano, empresa (CNPJ), ponto de apoio, motorista responsável.
+- Abastecimentos e quilometragem → **consumo médio** (km/l) e alerta quando piora.
+- Manutenções (troca de óleo, pneus, revisão) com custo e próxima revisão por km ou data.
+- **Checklist rápido** no celular antes de sair (pneus, luzes, nível, limpeza, avarias com foto).
+- Um problema no checklist pode abrir uma OS.
+
+## 13. O que já existe no sistema
 
 - Locais (estoques) com corredores e níveis, movimento de **transferência** entre locais
   (hoje sai e entra no mesmo instante, sem "em caminho").
