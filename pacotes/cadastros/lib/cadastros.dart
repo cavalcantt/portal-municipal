@@ -8,8 +8,10 @@
 library;
 
 export 'src/dados/catalogo_demo.dart' show CatalogoDemo;
+export 'src/dados/empresas_demo.dart' show empresasGrupoProvider, EmpresasGrupoNotifier;
 export 'src/dados/providers.dart';
 export 'src/dominio/codigos.dart';
+export 'src/dominio/empresas.dart';
 export 'src/dominio/integracao.dart';
 export 'src/dominio/modelos.dart';
 export 'src/telas/categorias_tela.dart';

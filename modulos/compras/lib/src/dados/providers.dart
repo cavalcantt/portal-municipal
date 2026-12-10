@@ -22,6 +22,7 @@ class RequisicoesNotifier extends Notifier<List<Requisicao>> {
             itens: [for (final i in e.itens) (item: i.codigo, quantidade: i.quantidade)],
             urgente: e.urgente,
             justificativa: e.motivo,
+            origem: OrigemRequisicao.aplicativo,
           ),
     ];
     return [...doGalpao.reversed, ...requisicoesDemo(ref.read(hojeProvider))];
@@ -29,7 +30,7 @@ class RequisicoesNotifier extends Notifier<List<Requisicao>> {
 
   String _proximo() => 'RQ-${(318 + state.length).toString().padLeft(4, '0')}';
 
-  Requisicao criar({required String setor, required List<ItemPedido> itens, bool urgente = false, String? justificativa}) {
+  Requisicao criar({required String setor, required List<ItemPedido> itens, bool urgente = false, String? justificativa, String? empresa}) {
     final r = Requisicao(
       codigo: _proximo(),
       setor: setor,
@@ -38,6 +39,8 @@ class RequisicoesNotifier extends Notifier<List<Requisicao>> {
       itens: itens,
       urgente: urgente,
       justificativa: justificativa,
+      empresa: empresa,
+      origem: OrigemRequisicao.setor,
     );
     state = [r, ...state];
     return r;

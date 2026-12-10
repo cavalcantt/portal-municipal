@@ -14,11 +14,11 @@ void main() {
     final c = criar();
     final n = c.read(cadastrosProvider.notifier);
     final a = n.cadastrarItem(descricao: 'urna  teste 1 m', categoria: CatalogoDemo.urnas, unidade: 'un');
-    expect(a.codigo, '41');
-    expect(a.numero, 41);
+    expect(a.codigo, '43');
+    expect(a.numero, 43);
     expect(a.descricao, 'Urna teste 1m');
     final b = n.cadastrarItem(referencia: 'ABC-1', descricao: 'Outro item', categoria: CatalogoDemo.urnas, unidade: 'un');
-    expect(b.codigo, '42');
+    expect(b.codigo, '44');
     expect(() => n.cadastrarItem(referencia: 'ABC-1', descricao: 'Repetido', categoria: CatalogoDemo.urnas, unidade: 'un'), throwsArgumentError);
     expect(RegrasCadastro.corresponde(c.read(cadastrosProvider).item('4')!, '4'), isTrue);
     expect(RegrasCadastro.corresponde(c.read(cadastrosProvider).item('14')!, '4'), isFalse);

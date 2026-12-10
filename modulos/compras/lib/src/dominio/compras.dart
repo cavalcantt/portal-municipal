@@ -17,6 +17,17 @@ enum SituacaoRequisicao {
   final String rotulo;
 }
 
+/// De onde veio a solicitação de compra (o Compras vê a origem).
+enum OrigemRequisicao {
+  setor('Pedido do setor'),
+  aplicativo('Pedido pelo app'),
+  estoqueMinimo('Estoque abaixo do mínimo'),
+  ordemServico('Ordem de serviço');
+
+  const OrigemRequisicao(this.rotulo);
+  final String rotulo;
+}
+
 /// Pedido de material de um setor. Pode vir sozinho do estoque (abaixo do
 /// mínimo) ou ser feito por alguém.
 @immutable
@@ -31,7 +42,11 @@ class Requisicao {
     this.urgente = false,
     this.situacao = SituacaoRequisicao.aberta,
     this.justificativa,
-  });
+    this.empresa,
+    OrigemRequisicao? origem,
+    // parâmetro público (origem:) guardado em campo privado
+    // ignore: prefer_initializing_formals
+  }) : _origem = origem;
 
   final String codigo;
   final String setor;
@@ -45,8 +60,25 @@ class Requisicao {
   final SituacaoRequisicao situacao;
   final String? justificativa;
 
-  Requisicao comSituacao(SituacaoRequisicao s) =>
-      Requisicao(codigo: codigo, setor: setor, solicitante: solicitante, data: data, itens: itens, automatica: automatica, urgente: urgente, situacao: s, justificativa: justificativa);
+  /// Empresa (CNPJ) do grupo para quem é a compra (código do cadastro).
+  final String? empresa;
+  final OrigemRequisicao? _origem;
+
+  OrigemRequisicao get origem => _origem ?? (automatica ? OrigemRequisicao.estoqueMinimo : OrigemRequisicao.setor);
+
+  Requisicao comSituacao(SituacaoRequisicao s) => Requisicao(
+    codigo: codigo,
+    setor: setor,
+    solicitante: solicitante,
+    data: data,
+    itens: itens,
+    automatica: automatica,
+    urgente: urgente,
+    situacao: s,
+    justificativa: justificativa,
+    empresa: empresa,
+    origem: _origem,
+  );
 }
 
 /// Proposta de um fornecedor numa cotação: preço por item e prazo.
@@ -216,4 +248,46 @@ abstract final class RegrasCompra {
   static const exigeTresCotacoes = 1500.0;
 
   static bool precisaDiretoria(PedidoCompra p) => p.total > alcadaDiretoria;
+}
+
+/// Uma compra de um item: quando, de quem e por quanto.
+typedef CompraDoItem = ({DateTime data, String fornecedor, double preco, double quantidade, String pedido});
+
+/// Histórico de preço de um item, montado dos pedidos de compra.
+@immutable
+class HistoricoPreco {
+  const HistoricoPreco({required this.item, required this.compras});
+  final String item;
+
+  /// Da mais nova para a mais antiga.
+  final List<CompraDoItem> compras;
+
+  double get ultimo => compras.first.preco;
+  double get menor => compras.map((c) => c.preco).reduce((a, b) => a < b ? a : b);
+  double get maior => compras.map((c) => c.preco).reduce((a, b) => a > b ? a : b);
+
+  /// Variação do último preço contra a compra anterior (0,1 = subiu 10%).
+  double? get variacao => compras.length < 2 || compras[1].preco == 0 ? null : compras.first.preco / compras[1].preco - 1;
+
+  /// Menor preço pago a cada fornecedor.
+  Map<String, double> get melhorPorFornecedor {
+    final m = <String, double>{};
+    for (final c in compras) {
+      if (!m.containsKey(c.fornecedor) || c.preco < m[c.fornecedor]!) m[c.fornecedor] = c.preco;
+    }
+    return m;
+  }
+
+  /// Junta as linhas de todos os pedidos por item.
+  static List<HistoricoPreco> dosPedidos(Iterable<PedidoCompra> pedidos) {
+    final porItem = <String, List<CompraDoItem>>{};
+    for (final p in pedidos) {
+      for (final l in p.linhas) {
+        porItem.putIfAbsent(l.item, () => []).add((data: p.emissao, fornecedor: p.fornecedor, preco: l.preco, quantidade: l.quantidade, pedido: p.codigo));
+      }
+    }
+    return [
+      for (final e in porItem.entries) HistoricoPreco(item: e.key, compras: e.value..sort((a, b) => b.data.compareTo(a.data))),
+    ];
+  }
 }

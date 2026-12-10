@@ -134,6 +134,15 @@ Pedido de trabalho para alguém fazer:
 - Pedido de compra sai como requisição para o time de compras (é outra coisa: compra, não transferência).
 - **Kits por plano/serviço** com baixa do kit inteiro e "quantos dá para montar" (falta o kit de transferência e o QR do kit).
 - Equipe e acessos (quem vê o quê), mas sem empresa/CNPJ por pessoa.
+- **Empresas do grupo (CNPJ)** nos cadastros compartilhados, com ramo e ponto de apoio
+  (demonstração: Araçatuba + Filial 1 a 6, enquanto a lista real não chega).
+- **Patrimônio (10/12/2026):** bem com número PAT-000001 e plaqueta QR que abre a ficha
+  no celular; empresa, filial, sala e responsável; transferência, manutenção (ida e volta com
+  custo), baixa com motivo; valor de hoje pela vida útil; inventário filial por filial
+  (ler a plaqueta ou digitar o número, "não achei"). Item de categoria **patrimonial**
+  recebido pelo Compras vira uma pendência por unidade em Patrimônio › Plaquetas.
+- **Compras completo no menu (10/12/2026):** painel, solicitações de compra (com origem e
+  empresa/CNPJ), cotações, pedidos, histórico de preços por item e fornecedor.
 
 ## 9. A decidir com a Cardassi
 

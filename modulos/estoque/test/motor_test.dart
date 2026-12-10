@@ -123,7 +123,7 @@ void main() {
   });
 
   test('códigos e descrições do cadastro', () {
-    expect(RegrasCadastro.proximoCodigo(CatalogoDemo.itens), '41');
+    expect(RegrasCadastro.proximoCodigo(CatalogoDemo.itens), '43');
     expect(RegrasCadastro.padronizarDescricao('  fluido   arterial 1 l '), 'Fluido arterial 1L');
     expect(RegrasCadastro.parecidos('urna popular de pinus 1,80m', CatalogoDemo.itens).first.item.codigo, '2');
     expect(CatalogoDemo.fornecedores.every((f) => RegrasCadastro.cnpjValido(f.cnpj)), isTrue);

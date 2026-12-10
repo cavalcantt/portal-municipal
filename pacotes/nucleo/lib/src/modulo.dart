@@ -5,9 +5,11 @@ enum ModuloId {
   educacao('Educação', Icons.school_outlined, Icons.school_rounded, empresa: false),
   saude('Saúde', Icons.health_and_safety_outlined, Icons.health_and_safety_rounded, empresa: false),
   assistenciaSocial('Assistência Social', Icons.diversity_1_outlined, Icons.diversity_1_rounded, empresa: false),
-  compras('Compras e Licitações', Icons.request_quote_outlined, Icons.request_quote_rounded, nomeEmpresa: 'Cotações'),
+  compras('Compras e Licitações', Icons.request_quote_outlined, Icons.request_quote_rounded, nomeEmpresa: 'Compras'),
   almoxarifado('Estoque e Almoxarifado', Icons.inventory_2_outlined, Icons.inventory_2_rounded),
   identificacao('Placas NFC e QR', Icons.nfc_rounded, Icons.nfc_rounded),
+  // Patrimônio: por enquanto só no portal das empresas.
+  patrimonio('Patrimônio', Icons.chair_outlined, Icons.chair_rounded, prefeitura: false),
   // RH: fora da oferta para empresas por enquanto (o código fica em modulos/rh).
   rh('Pessoas e RH', Icons.badge_outlined, Icons.badge_rounded, empresa: false),
   // Financeiro: fora da oferta para empresas por enquanto (o código fica em modulos/financeiro).

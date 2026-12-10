@@ -87,6 +87,8 @@ DemoEstoque gerarDemoEstoque({required DateTime hoje, required Cadastros cadastr
   // Saldo inicial, 60 dias atrás.
   final inicio = dia0.subtract(const Duration(days: 60)).add(const Duration(hours: 8));
   for (final i in cadastros.itens) {
+    // bem durável (patrimônio) não fica no estoque
+    if (i.categoria.patrimonial || i.maximo <= 0) continue;
     final qtd = i.controle == ControleItem.serie ? i.maximo : (i.maximo * .85).roundToDouble();
     // O fluido arterial do saldo inicial vence logo: aparece o alerta de validade.
     comprar(inicio, i, qtd, validadeDias: i.codigo == '7' ? 78 : (i.codigo == '11' ? 70 : null));

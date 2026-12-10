@@ -23,7 +23,15 @@ abstract final class CatalogoDemo {
   );
   static const escritorio = CategoriaItem(prefixo: 'ESC', nome: 'Escritório', icone: Icons.edit_note_outlined, forma: FormaVolume.pacote);
 
-  static const categorias = [urnas, preparo, ornamentacao, cerimonia, alimenticia, cremacao, epi, limpeza, frota, escritorio];
+  static const equipamentos = CategoriaItem(
+    prefixo: 'EQP',
+    nome: 'Equipamentos e mobiliário',
+    icone: Icons.chair_outlined,
+    descricao: 'Bens duráveis: ao chegar, cada unidade ganha número de patrimônio e plaqueta',
+    patrimonial: true,
+  );
+
+  static const categorias = [urnas, preparo, ornamentacao, cerimonia, alimenticia, cremacao, epi, limpeza, frota, escritorio, equipamentos];
 
   static const _s = ControleItem.serie;
   static const _l = ControleItem.loteValidade;
@@ -193,6 +201,8 @@ abstract final class CatalogoDemo {
     ItemCadastro(codigo: '38', descricao: 'Pasta para documentos do atendimento', categoria: escritorio, unidade: 'un', custoReferencia: 4.5, minimo: 30, maximo: 100, fornecedores: ['F008']),
     ItemCadastro(codigo: '39', descricao: 'Bolacha maisena 200g', categoria: alimenticia, unidade: 'pct', controle: _l, custoReferencia: 4.9, minimo: 20, maximo: 60, fornecedores: ['F007']),
     ItemCadastro(codigo: '40', descricao: 'Pneu 205/55 R16', categoria: frota, unidade: 'un', custoReferencia: 420, minimo: 4, maximo: 8, fornecedores: ['F009']),
+    ItemCadastro(codigo: '41', descricao: 'Ar-condicionado split 12.000 BTUs', categoria: equipamentos, unidade: 'un', custoReferencia: 2390, fornecedores: ['F010']),
+    ItemCadastro(codigo: '42', descricao: 'Cadeira longarina 3 lugares para sala de velório', categoria: equipamentos, unidade: 'un', custoReferencia: 690, fornecedores: ['F010']),
   ];
 
   static const fornecedores = <Fornecedor>[
@@ -307,6 +317,18 @@ abstract final class CatalogoDemo {
       pontualidade: .93,
       telefone: '(18) 99009-1999',
       email: 'cotacao@autopecasrodovia.example',
+    ),
+    Fornecedor(
+      codigo: 'F010',
+      razaoSocial: 'Móveis e Climatização Noroeste Ltda',
+      nomeFantasia: 'Noroeste Móveis e Ar',
+      cnpj: '27.418.330/0001-58',
+      cidade: 'Araçatuba / SP',
+      categorias: {'EQP'},
+      prazoEntregaDias: 7,
+      pontualidade: .88,
+      telefone: '(18) 99010-2010',
+      email: 'vendas@noroestemoveis.example',
     ),
   ];
 

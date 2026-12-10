@@ -12,7 +12,7 @@ const _empresas = {
     tipo: TipoOrganizacao.empresa,
     corPrincipal: Color(0xFF002B6D),
     brasao: 'assets/marca/cardassi.png',
-    modulosContratados: {ModuloId.almoxarifado, ModuloId.identificacao, ModuloId.compras, ModuloId.equipe},
+    modulosContratados: {ModuloId.almoxarifado, ModuloId.identificacao, ModuloId.compras, ModuloId.patrimonio, ModuloId.equipe},
   ),
   'demonstracao': Organizacao(
     nome: 'Empresa Demonstração',

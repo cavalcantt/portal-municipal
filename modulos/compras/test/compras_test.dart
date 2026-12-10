@@ -91,6 +91,27 @@ void main() {
     expect(pedidos, isNotEmpty);
     expect(c.read(requisicoesProvider).firstWhere((x) => x.codigo == r.codigo).situacao, SituacaoRequisicao.atendida);
   });
+
+  test('solicitação guarda a empresa (CNPJ) e a origem, e não perde nada ao mudar de situação', () {
+    final c = criar();
+    final r = c.read(requisicoesProvider.notifier).criar(setor: 'CER', empresa: 'E03', itens: const [(item: '23', quantidade: 5)]);
+    expect(r.origem, OrigemRequisicao.setor);
+    c.read(requisicoesProvider.notifier).cotar(r.codigo);
+    final depois = c.read(requisicoesProvider).firstWhere((x) => x.codigo == r.codigo);
+    expect(depois.empresa, 'E03');
+    expect(depois.origem, OrigemRequisicao.setor);
+  });
+
+  test('histórico de preço: último, menor, maior e quanto subiu', () {
+    PedidoCompra p(String cod, String forn, DateTime d, double preco) =>
+        PedidoCompra(codigo: cod, fornecedor: forn, linhas: [(item: '23', quantidade: 10, preco: preco)], emissao: d, previsao: d);
+    final h = HistoricoPreco.dosPedidos([p('A', 'F001', DateTime(2026, 9), 10), p('B', 'F002', DateTime(2026, 11), 12), p('C', 'F001', DateTime(2026, 10), 9)]).single;
+    expect(h.ultimo, 12);
+    expect(h.menor, 9);
+    expect(h.maior, 12);
+    expect(h.variacao, closeTo(12 / 9 - 1, 1e-9));
+    expect(h.melhorPorFornecedor, {'F002': 12, 'F001': 9});
+  });
 }
 
 final _d = DateTime(2026, 11, 27);

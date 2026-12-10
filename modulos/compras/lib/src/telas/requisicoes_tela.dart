@@ -7,12 +7,16 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 import '../dados/providers.dart';
 import '../dominio/compras.dart';
 
-/// Requisições: o que os setores pedem e o que o estoque sugere comprar.
+/// Solicitações de compra: o que os setores pedem e o que o estoque sugere
+/// comprar. (A "requisição" entre almoxarifados é do Estoque, não daqui.)
 class RequisicoesTela extends ConsumerStatefulWidget {
   const RequisicoesTela({super.key});
 
   static const passos = [
-    PassoAjuda(titulo: 'Requisições', texto: 'Os pedidos de material dos setores. Daqui a requisição vai para cotação com os fornecedores.'),
+    PassoAjuda(
+      titulo: 'Solicitações de compra',
+      texto: 'O que precisa ser comprado, de onde veio o pedido (setor, app, estoque abaixo do mínimo) e para qual empresa (CNPJ). Daqui a solicitação vai para cotação.',
+    ),
     PassoAjuda(
       alvo: 'sugestao',
       titulo: 'Sugestão do estoque',
@@ -33,6 +37,7 @@ class _RequisicoesTelaState extends ConsumerState<RequisicoesTela> {
     final cad = ref.watch(cadastrosProvider);
     final todas = ref.watch(requisicoesProvider);
     final necessidades = ref.watch(necessidadesCompraProvider);
+    final grupo = ref.watch(empresasGrupoProvider);
     final lista = [
       for (final r in todas)
         if (switch (_rapido) {
@@ -45,7 +50,7 @@ class _RequisicoesTelaState extends ConsumerState<RequisicoesTela> {
     ];
 
     return TelaPadrao(
-      titulo: 'Requisições',
+      titulo: 'Solicitações de compra',
       subtitulo: 'Pedidos dos setores e sugestões do estoque',
       passos: RequisicoesTela.passos,
       filhos: [
@@ -63,7 +68,7 @@ class _RequisicoesTelaState extends ConsumerState<RequisicoesTela> {
                   );
                 },
                 icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                label: const Text('Gerar requisição'),
+                label: const Text('Gerar solicitação'),
               ),
               child: Wrap(
                 spacing: Espaco.p,
@@ -79,28 +84,29 @@ class _RequisicoesTelaState extends ConsumerState<RequisicoesTela> {
             ),
           ),
         BarraFiltros(
-          dica: 'Buscar requisição',
+          dica: 'Buscar solicitação',
           aoBuscar: (_) {},
           rapidos: const [FiltroRapido('Todas'), FiltroRapido('Abertas'), FiltroRapido('Em cotação'), FiltroRapido('Encerradas')],
           rapidoAtual: _rapido,
           aoMudarRapido: (v) => setState(() => _rapido = v),
         ),
         BarraAcoesLista(
-          acoes: [FilledButton.icon(onPressed: () => _nova(context), icon: const Icon(Icons.add_rounded, size: 18), label: const Text('Nova requisição'))],
+          acoes: [FilledButton.icon(onPressed: () => _nova(context), icon: const Icon(Icons.add_rounded, size: 18), label: const Text('Nova solicitação'))],
         ),
         AlvoAjuda(
           id: 'lista',
           child: ListaCartoes<Requisicao>(
             itens: lista,
-            vazio: const EstadoVazio(titulo: 'Nenhuma requisição', texto: 'Mude o filtro.'),
+            vazio: const EstadoVazio(titulo: 'Nenhuma solicitação', texto: 'Mude o filtro.'),
             cartao: (r) => CartaoItem(
               inicio: Icon(r.automatica ? Icons.auto_awesome_outlined : Icons.person_outline_rounded, color: Theme.of(context).colorScheme.primary),
-              titulo: '${r.codigo} · ${cad.setor(r.setor)?.nome ?? r.setor}',
+              titulo: '${r.codigo} · ${cad.setor(r.setor)?.nome ?? r.setor}${r.empresa == null ? '' : ' · ${grupo.empresa(r.empresa!)?.nome ?? r.empresa}'}',
               subtitulo: [for (final i in r.itens) '${Formato.quantidade(i.quantidade)} ${cad.item(i.item)?.unidade ?? ''} ${cad.item(i.item)?.rotulo ?? i.item}'].join(' · '),
               alerta: r.urgente && r.situacao == SituacaoRequisicao.aberta ? (texto: 'Urgente', cor: Cores.perigo) : null,
               explicacaoAlerta: r.justificativa,
               etiquetas: [
                 Etiqueta(r.situacao.rotulo, cor: r.situacao == SituacaoRequisicao.aberta ? Cores.info : Cores.textoSuave),
+                Etiqueta(r.origem.rotulo, cor: Cores.textoSuave),
                 Etiqueta('${r.solicitante} · ${Formato.dataHora(r.data)}', cor: Cores.textoSuave),
               ],
               direita: r.situacao != SituacaoRequisicao.aberta
@@ -113,7 +119,7 @@ class _RequisicoesTelaState extends ConsumerState<RequisicoesTela> {
                           onPressed: () {
                             final c = ref.read(requisicoesProvider.notifier).cotar(r.codigo);
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${c.codigo} aberta com ${Formato.plural(c.propostas.length, 'proposta')}.')));
-                            context.go('/compras/cotacoes');
+                            context.go('/compras');
                           },
                           child: const Text('Cotar'),
                         ),
@@ -129,13 +135,15 @@ class _RequisicoesTelaState extends ConsumerState<RequisicoesTela> {
   void _nova(BuildContext context) {
     final cad = ref.read(cadastrosProvider);
     String setor = cad.setores.first.codigo;
+    final grupo = ref.read(empresasGrupoProvider);
+    String empresa = grupo.ativas.first.codigo;
     ItemCadastro? item;
     final qtd = TextEditingController(text: '1');
     final just = TextEditingController();
     var urgente = false;
     mostrarModal<void>(
       context,
-      titulo: 'Nova requisição',
+      titulo: 'Nova solicitação de compra',
       subtitulo: 'O setor pede, Compras cota e compra',
       conteudo: (ctx) => StatefulBuilder(
         builder: (ctx, set) => Column(
@@ -147,6 +155,14 @@ class _RequisicoesTelaState extends ConsumerState<RequisicoesTela> {
               decoration: const InputDecoration(labelText: 'Setor'),
               items: [for (final s in cad.setores) DropdownMenuItem(value: s.codigo, child: Text(s.nome))],
               onChanged: (v) => set(() => setor = v ?? setor),
+            ),
+            const SizedBox(height: Espaco.g),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: empresa,
+              decoration: const InputDecoration(labelText: 'Para qual empresa (CNPJ)'),
+              items: [for (final e in grupo.ativas) DropdownMenuItem(value: e.codigo, child: Text('${e.nome} · ${e.cnpj}'))],
+              onChanged: (v) => set(() => empresa = v ?? empresa),
             ),
             const SizedBox(height: Espaco.g),
             Autocomplete<ItemCadastro>(
@@ -185,7 +201,7 @@ class _RequisicoesTelaState extends ConsumerState<RequisicoesTela> {
             }
             ref
                 .read(requisicoesProvider.notifier)
-                .criar(setor: setor, itens: [(item: item!.codigo, quantidade: q)], urgente: urgente, justificativa: just.text.trim().isEmpty ? null : just.text.trim());
+                .criar(setor: setor, empresa: empresa, itens: [(item: item!.codigo, quantidade: q)], urgente: urgente, justificativa: just.text.trim().isEmpty ? null : just.text.trim());
             Navigator.pop(ctx);
           },
           child: const Text('Enviar'),

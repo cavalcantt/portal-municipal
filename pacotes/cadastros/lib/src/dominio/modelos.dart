@@ -4,7 +4,7 @@ import 'package:nucleo_ui/nucleo_ui.dart' show FormaVolume;
 /// Grupo de itens. O [prefixo] forma o código (URN-001, TAN-014).
 @immutable
 class CategoriaItem {
-  const CategoriaItem({required this.prefixo, required this.nome, required this.icone, this.descricao, this.ativo = true, this.forma = FormaVolume.caixa});
+  const CategoriaItem({required this.prefixo, required this.nome, required this.icone, this.descricao, this.ativo = true, this.forma = FormaVolume.caixa, this.patrimonial = false});
 
   final String prefixo;
   final String nome;
@@ -16,6 +16,10 @@ class CategoriaItem {
 
   /// Como os itens aparecem nas prateleiras do mapa 3D.
   final FormaVolume forma;
+
+  /// Bem durável (cadeira, ar-condicionado, computador): quando o Compras
+  /// recebe, cada unidade vai para o Patrimônio esperar o número e a plaqueta.
+  final bool patrimonial;
 
   @override
   bool operator ==(Object other) => other is CategoriaItem && other.prefixo == prefixo;

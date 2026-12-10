@@ -1,5 +1,6 @@
 /// Módulo Compras: cadastro de itens com código e descrição, fornecedores,
-/// requisições, cotações com mapa comparativo e pedidos de compra.
+/// solicitações de compra, cotações com mapa comparativo, pedidos de compra
+/// e histórico de preços.
 library;
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:nucleo/nucleo.dart';
 
 import 'src/telas/cotacoes_tela.dart';
 import 'src/telas/fornecedores_tela.dart';
+import 'src/telas/historico_precos_tela.dart';
 import 'src/telas/itens_cadastro_tela.dart';
 import 'src/telas/painel_compras_tela.dart';
 import 'src/telas/pedidos_tela.dart';
@@ -18,13 +20,46 @@ export 'src/dominio/compras.dart';
 const _compras = {Cargo.diretoria, Cargo.gerente, Cargo.comprador, Cargo.analistaFinanceiro, Cargo.administrador, Cargo.prefeito, Cargo.secretario};
 const _cadastro = {..._compras, Cargo.almoxarife};
 
-/// Menu de hoje: cotações e fornecedores. Painel, cadastro de itens,
-/// requisições e pedidos ficam escondidos ([telasComprasOcultas]) até a
-/// empresa contratar o processo de compras completo.
+/// Menu completo: a tela de entrada continua sendo as cotações (os atalhos do
+/// Estoque abrem `/compras?itens=` com os itens já marcados).
 final moduloCompras = DefinicaoModulo(
   id: ModuloId.compras,
   inicio: TelaModulo(caminho: '/compras', titulo: 'Cotações', icone: Icons.request_quote_outlined, cargos: _cadastro, construir: (_) => const CotacoesTela()),
   grupos: [
+    GrupoTelas('Compras', [
+      TelaModulo(
+        caminho: '/compras/painel',
+        titulo: 'Painel de compras',
+        descricao: 'Gasto, atrasos e economia',
+        icone: Icons.space_dashboard_outlined,
+        cargos: _compras,
+        construir: (_) => const PainelComprasTela(),
+      ),
+      TelaModulo(
+        caminho: '/compras/requisicoes',
+        titulo: 'Solicitações de compra',
+        descricao: 'Do setor, do app e do estoque mínimo',
+        icone: Icons.playlist_add_rounded,
+        cargos: _cadastro,
+        construir: (_) => const RequisicoesTela(),
+      ),
+      TelaModulo(
+        caminho: '/compras/pedidos',
+        titulo: 'Pedidos de compra',
+        descricao: 'Aprovação, envio e recebimento',
+        icone: Icons.local_shipping_outlined,
+        cargos: _compras,
+        construir: (_) => const PedidosTela(),
+      ),
+      TelaModulo(
+        caminho: '/compras/precos',
+        titulo: 'Histórico de preços',
+        descricao: 'Por item e por fornecedor',
+        icone: Icons.show_chart_rounded,
+        cargos: _compras,
+        construir: (_) => const HistoricoPrecosTela(),
+      ),
+    ]),
     GrupoTelas('Cadastros', [
       TelaModulo(
         caminho: '/compras/fornecedores',
@@ -34,14 +69,7 @@ final moduloCompras = DefinicaoModulo(
         cargos: _cadastro,
         construir: (_) => const FornecedoresTela(),
       ),
+      TelaModulo(caminho: '/compras/itens', titulo: 'Cadastro de itens', icone: Icons.qr_code_2_rounded, cargos: _cadastro, construir: (_) => const ItensCadastroTela()),
     ]),
   ],
 );
-
-/// Telas prontas que não aparecem no menu por enquanto.
-final telasComprasOcultas = <TelaModulo>[
-  TelaModulo(caminho: '/compras/painel', titulo: 'Painel de compras', icone: Icons.space_dashboard_outlined, cargos: _compras, construir: (_) => const PainelComprasTela()),
-  TelaModulo(caminho: '/compras/itens', titulo: 'Cadastro de itens', icone: Icons.qr_code_2_rounded, cargos: _cadastro, construir: (_) => const ItensCadastroTela()),
-  TelaModulo(caminho: '/compras/requisicoes', titulo: 'Requisições', icone: Icons.playlist_add_rounded, cargos: _cadastro, construir: (_) => const RequisicoesTela()),
-  TelaModulo(caminho: '/compras/pedidos', titulo: 'Pedidos de compra', icone: Icons.local_shipping_outlined, cargos: _compras, construir: (_) => const PedidosTela()),
-];

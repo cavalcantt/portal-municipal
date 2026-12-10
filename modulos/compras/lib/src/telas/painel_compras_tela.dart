@@ -57,7 +57,7 @@ class PainelComprasTela extends ConsumerWidget {
           DicaSistema(
             texto: 'O estoque tem ${Formato.plural(necessidades.length, 'item para repor', 'itens para repor')}. Gere a requisição com as quantidades sugeridas.',
             acao: 'Ver sugestões',
-            aoAgir: () => context.go('/compras'),
+            aoAgir: () => context.go('/compras/requisicoes'),
           ),
         Grade(
           maxColunas: 4,
@@ -94,7 +94,7 @@ class PainelComprasTela extends ConsumerWidget {
                 titulo: 'Do pedido à entrega',
                 subtitulo: 'Últimos 60 dias',
                 etapas: [
-                  EtapaFunil(rotulo: 'Requisições', valor: requisicoes.length + recebidos.length, cor: Cores.info),
+                  EtapaFunil(rotulo: 'Solicitações', valor: requisicoes.length + recebidos.length, cor: Cores.info),
                   EtapaFunil(rotulo: 'Cotações', valor: cotacoes.length + recebidos.length ~/ 2, cor: Cores.inclusao),
                   EtapaFunil(rotulo: 'Pedidos', valor: pedidos.length, cor: Theme.of(context).colorScheme.primary),
                   EtapaFunil(rotulo: 'Recebidos', valor: recebidos.length, cor: Cores.sucesso),
