@@ -6,6 +6,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/compras.dart';
+import '../widgets/celular_compras.dart';
 import '../widgets/cotacao_acoes.dart';
 import '../widgets/cotacao_auto.dart';
 import '../widgets/cotacao_detalhe.dart';
@@ -51,6 +52,8 @@ class _CotacoesTelaState extends ConsumerState<CotacoesTela> {
 
   @override
   Widget build(BuildContext context) {
+    // celular: a versão no padrão do estoque (mesmas regras)
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) return const CotacoesCelular();
     final cotacoes = ref.watch(cotacoesProvider);
     final cad = ref.watch(cadastrosProvider);
     final pedindo = ref.watch(necessidadesCompraProvider);

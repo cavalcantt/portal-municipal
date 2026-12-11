@@ -7,6 +7,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/bem.dart';
+import '../widgets/celular_patrimonio.dart';
 
 /// Painel do patrimônio: quanto o grupo tem, onde está e o que pede atenção.
 class PainelPatrimonioTela extends ConsumerWidget {
@@ -20,6 +21,8 @@ class PainelPatrimonioTela extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // celular: a versão no padrão do estoque (mesmas regras)
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) return const PainelPatrimonioCelular();
     final bens = ref.watch(bensProvider);
     final aCadastrar = ref.watch(bensACadastrarProvider);
     final grupo = ref.watch(empresasGrupoProvider);

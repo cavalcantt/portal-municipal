@@ -11,7 +11,37 @@ import 'identidade_modulo.dart';
 
 /// Telas que abrem no celular. As outras (cadastros, configurações, kits,
 /// equipe e acessos, grades) ficam no computador; o link direto ainda abre.
-const telasNoCelular = {'/estoque', '/estoque/mapa', '/estoque/atendimentos', '/estoque/leitor', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade', '/estoque/inventario', '/estoque/relatorios', '/compras', '/patrimonio/inventario', '/estoque/requisicoes', '/estoque/balcao'};
+const telasNoCelular = {
+  '/estoque', '/estoque/mapa', '/estoque/atendimentos', '/estoque/leitor', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade', '/estoque/inventario', '/estoque/relatorios', '/estoque/requisicoes', '/estoque/balcao', //
+  '/compras/painel', '/compras', '/compras/pedidos', //
+  '/patrimonio', '/patrimonio/inventario', '/patrimonio/bens', //
+  '/placas',
+};
+
+/// Barra de baixo de cada módulo no celular (o estoque monta a dele pelo perfil).
+const _barras = <ModuloId, List<_Destino>>{
+  ModuloId.compras: [
+    _Destino('Início', Icons.home_outlined, Icons.home_rounded, caminho: '/compras/painel'),
+    _Destino('Cotações', Icons.request_quote_outlined, Icons.request_quote_rounded, caminho: '/compras'),
+    _Destino('Pedidos', Icons.local_shipping_outlined, Icons.local_shipping_rounded, caminho: '/compras/pedidos'),
+  ],
+  ModuloId.patrimonio: [
+    _Destino('Início', Icons.home_outlined, Icons.home_rounded, caminho: '/patrimonio'),
+    _Destino('Conferir', Icons.fact_check_outlined, Icons.fact_check_rounded, caminho: '/patrimonio/inventario'),
+    _Destino('Bens', Icons.chair_outlined, Icons.chair_rounded, caminho: '/patrimonio/bens'),
+  ],
+  ModuloId.identificacao: [
+    _Destino('Placas', Icons.nfc_outlined, Icons.nfc_rounded, caminho: '/placas'),
+  ],
+};
+
+/// A primeira tela de cada módulo no celular (o seletor de módulos leva para ela).
+const inicioNoCelular = <ModuloId, String>{
+  ModuloId.almoxarifado: '/estoque',
+  ModuloId.compras: '/compras/painel',
+  ModuloId.patrimonio: '/patrimonio',
+  ModuloId.identificacao: '/placas',
+};
 
 final _sombra = [BoxShadow(color: const Color(0xFF0F172A).withValues(alpha: .12), blurRadius: 28, offset: const Offset(0, 10))];
 
@@ -37,7 +67,19 @@ class CascaCelular extends ConsumerWidget {
     // quem opera o galpão tem a barra do dia a dia; quem acompanha tem o mapa
     // e os serviços
     final operacao = perfilDoCargo(u?.cargo) == PerfilCelular.operacao;
-    final destinos = <_Destino>[
+    // os módulos que esta pessoa abre e que têm tela no celular
+    final meus = [
+      for (final m in catalogoModulos.values)
+        if (org.contratou(m.id) && (u?.podeAbrir(m.id) ?? false) && inicioNoCelular.containsKey(m.id) && pode(inicioNoCelular[m.id]!)) m.id,
+    ];
+    final atualMod = moduloDoCaminho(caminho) ?? (meus.isEmpty ? ModuloId.almoxarifado : meus.first);
+    final destinos = atualMod != ModuloId.almoxarifado && _barras.containsKey(atualMod)
+        ? <_Destino>[
+            for (final d in _barras[atualMod]!)
+              if (pode(d.caminho!)) d,
+            const _Destino('Mais', Icons.grid_view_outlined, Icons.grid_view_rounded),
+          ]
+        : <_Destino>[
       if (pode('/estoque')) const _Destino('Início', Icons.home_outlined, Icons.home_rounded, caminho: '/estoque'),
       if (operacao) ...[
         if (pode('/estoque/itens')) const _Destino('Materiais', Icons.inventory_2_outlined, Icons.inventory_2_rounded, caminho: '/estoque/itens'),
@@ -71,7 +113,21 @@ class CascaCelular extends ConsumerWidget {
                         children: [
                           MarcaEmpresa(nome: org.nome, logo: org.logo, asset: org.brasao, altura: 38, largura: org.temMarca ? 70 : 38),
                           const Spacer(),
-                          if (moduloDoCaminho(caminho) case final mod?) ...[Flexible(flex: 3, child: FaixaModulo(mod, compacta: true)), const SizedBox(width: 8)],
+                          // quem abre mais de um módulo troca por aqui
+                          Flexible(
+                            flex: 3,
+                            child: GestureDetector(
+                              onTap: meus.length > 1 ? () => _trocarModulo(context, atualMod, meus) : null,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(child: FaixaModulo(atualMod, compacta: true)),
+                                  if (meus.length > 1) const Icon(Icons.unfold_more_rounded, size: 18, color: Cores.textoSuave),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
                           const _Redondo(child: SinoAvisos()),
                         ],
                       ),
@@ -103,7 +159,7 @@ class CascaCelular extends ConsumerWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: _Pilula(destinos: destinos, atual: atual, aoTocar: (d) => d.caminho == null ? _abrirMais(context, ref, telas, pode) : context.go(d.caminho!)),
+                      child: _Pilula(destinos: destinos, atual: atual, aoTocar: (d) => d.caminho == null ? _abrirMais(context, ref, telas, pode, atualMod, meus) : context.go(d.caminho!)),
                     ),
                     const SizedBox(width: 12),
                     Builder(builder: (ctx) => _BotaoIa(aoTocar: () => abrirAssistenteEstoque(ctx, ref))),
@@ -117,8 +173,47 @@ class CascaCelular extends ConsumerWidget {
     );
   }
 
-  /// "Mais": o pouco que não entra na barra, e quem está usando o app.
-  void _abrirMais(BuildContext context, WidgetRef ref, Map<String, TelaModulo> telas, bool Function(String) pode) {
+  /// Troca de módulo: os que a pessoa abre, cada um com a cor e o emblema dele.
+  void _trocarModulo(BuildContext context, ModuloId atual, List<ModuloId> meus) => mostrarModal<void>(
+    context,
+    titulo: 'Trocar de módulo',
+    subtitulo: 'Os módulos que você abre neste celular.',
+    conteudo: (ctx) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final m in meus)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: CartaoCelular(
+              cor: m == atual ? Color.lerp(Colors.white, m.cor, .08) : null,
+              aoTocar: () {
+                Navigator.pop(ctx);
+                context.go(inicioNoCelular[m]!);
+              },
+              child: Row(
+                children: [
+                  EmblemaModulo(m, tamanho: 40),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(m.nomePara(TipoOrganizacao.empresa), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                        Text(m.descricao, style: Theme.of(ctx).textTheme.bodySmall),
+                      ],
+                    ),
+                  ),
+                  if (m == atual) Icon(Icons.check_circle_rounded, color: m.cor) else const Icon(Icons.chevron_right_rounded, color: Cores.textoFraco),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  /// "Mais": o pouco que não entra na barra, os outros módulos e quem está usando o app.
+  void _abrirMais(BuildContext context, WidgetRef ref, Map<String, TelaModulo> telas, bool Function(String) pode, ModuloId atualMod, List<ModuloId> meus) {
     final u = ref.read(usuarioProvider);
     final operacao = perfilDoCargo(u?.cargo) == PerfilCelular.operacao;
     // o "Mais" de cada perfil: quem opera vê o que sobra do dia a dia; quem
@@ -128,8 +223,12 @@ class CascaCelular extends ConsumerWidget {
     const noMaisDaOperacao = ['/estoque/validade'];
     const noMaisDaGestao = ['/estoque/atendimentos', '/estoque/itens', '/estoque/movimentacoes'];
     final lista = [
-      for (final c in operacao ? noMaisDaOperacao : noMaisDaGestao)
-        if (pode(c)) telas[c]!,
+      if (atualMod == ModuloId.almoxarifado)
+        for (final c in operacao ? noMaisDaOperacao : noMaisDaGestao)
+          if (pode(c)) telas[c]!,
+      // os outros módulos da pessoa entram como atalho para o início deles
+      for (final m in meus)
+        if (m != atualMod) TelaModulo(caminho: inicioNoCelular[m]!, titulo: m.nomePara(TipoOrganizacao.empresa), descricao: m.descricao, icone: m.icone, construir: (_) => const SizedBox.shrink()),
     ];
     mostrarModal<void>(
       context,

@@ -7,6 +7,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/compras.dart';
+import '../widgets/celular_compras.dart';
 
 /// Painel de compras: quanto se comprou, o que está a caminho, o funil
 /// requisição → cotação → pedido → recebido e onde vai o gasto.
@@ -21,6 +22,8 @@ class PainelComprasTela extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // celular: a versão no padrão do estoque (mesmas regras)
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) return const PainelComprasCelular();
     final cad = ref.watch(cadastrosProvider);
     final pedidos = ref.watch(pedidosProvider);
     final requisicoes = ref.watch(requisicoesProvider);

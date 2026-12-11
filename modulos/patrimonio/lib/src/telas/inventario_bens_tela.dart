@@ -6,6 +6,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/bem.dart';
+import '../widgets/celular_patrimonio.dart';
 
 /// Inventário do patrimônio, filial por filial: ler a plaqueta (ou digitar o
 /// número) de cada bem que está lá. O que sobrar sem leitura é procurado.
@@ -54,6 +55,8 @@ class _InventarioBensTelaState extends ConsumerState<InventarioBensTela> {
 
   @override
   Widget build(BuildContext context) {
+    // celular: a versão no padrão do estoque (mesmas regras)
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) return const InventarioBensCelular();
     final grupo = ref.watch(empresasGrupoProvider);
     final filial = _filial ?? grupo.central;
     final daFilial = [for (final b in ref.watch(bensProvider)) if (b.ativo && b.lugar.filial == filial) b];

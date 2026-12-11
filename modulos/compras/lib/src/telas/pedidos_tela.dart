@@ -6,6 +6,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/compras.dart';
+import '../widgets/celular_compras.dart';
 import '../widgets/receber_pedido.dart';
 
 /// Pedidos de compra: emitido, aprovado, enviado e recebido. Receber o pedido
@@ -33,6 +34,8 @@ class _PedidosTelaState extends ConsumerState<PedidosTela> {
 
   @override
   Widget build(BuildContext context) {
+    // celular: a versão no padrão do estoque (mesmas regras)
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) return const PedidosCelular();
     final cad = ref.watch(cadastrosProvider);
     final pedidos = ref.watch(pedidosProvider);
     final hoje = ref.watch(hojeProvider);

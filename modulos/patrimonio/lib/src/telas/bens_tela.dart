@@ -7,6 +7,7 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
 import '../dominio/bem.dart';
+import '../widgets/celular_patrimonio.dart';
 import '../widgets/formularios_bem.dart';
 
 /// Etiqueta de alerta do bem: o que mais precisa de atenção primeiro.
@@ -48,6 +49,8 @@ class _BensTelaState extends ConsumerState<BensTela> {
 
   @override
   Widget build(BuildContext context) {
+    // celular: a versão no padrão do estoque (mesmas regras)
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) return const BensCelular();
     final bens = ref.watch(bensProvider);
     final grupo = ref.watch(empresasGrupoProvider);
     final hoje = ref.watch(hojeProvider);

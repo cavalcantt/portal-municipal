@@ -9,6 +9,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../dados/providers.dart';
 import '../dominio/placa.dart';
+import '../widgets/celular_placas.dart';
 import '../widgets/placa_widgets.dart';
 
 /// Placas NFC e QR: cada placa física guarda só um link (/i/EST-0001). O que
@@ -54,6 +55,8 @@ class _PlacasTelaState extends ConsumerState<PlacasTela> {
 
   @override
   Widget build(BuildContext context) {
+    // celular: a versão no padrão do estoque (mesmas regras)
+    if (MediaQuery.sizeOf(context).width < Quebra.celular) return const PlacasCelular();
     final placas = ref.watch(placasProvider);
     final acoes = ref.watch(acoesPlacaProvider);
     final cad = ref.watch(cadastrosProvider);
