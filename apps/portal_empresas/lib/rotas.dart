@@ -7,6 +7,7 @@ import 'package:nucleo/nucleo.dart';
 import 'casca.dart';
 import 'catalogo.dart';
 import 'entrar_tela.dart';
+import 'identidade_modulo.dart';
 
 /// Rotas do portal das empresas: a tela de entrada e, dentro da casca (menu),
 /// as telas dos módulos que a empresa contratou e a pessoa pode abrir.
@@ -42,6 +43,11 @@ final rotasProvider = Provider<GoRouter>((ref) {
         return _primeiraTela(usuario, municipio) ?? '/sem-acesso';
       }
       return null;
+    },
+    // caminho de um módulo fora do contrato (ex.: Compras) não tem rota: avisa
+    errorBuilder: (context, estado) {
+      final modulo = moduloDoCaminho(estado.uri.path);
+      return modulo != null && !municipio.contratou(modulo) ? const _ModuloNaoLiberado() : const _SemAcesso();
     },
     routes: [
       GoRoute(path: '/entrar', builder: (_, _) => const EntrarTela()),
@@ -96,6 +102,21 @@ String? _primeiraTela(Usuario u, Municipio m) {
     }
   }
   return null;
+}
+
+class _ModuloNaoLiberado extends StatelessWidget {
+  const _ModuloNaoLiberado();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(leading: BackButton(onPressed: () => context.go('/estoque'))),
+    body: const Center(
+      child: Padding(
+        padding: EdgeInsets.all(24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.lock_outline_rounded, size: 48), SizedBox(height: 12), Text(mensagemModuloNaoLiberado, textAlign: TextAlign.center)]),
+      ),
+    ),
+  );
 }
 
 class _SemAcesso extends StatelessWidget {

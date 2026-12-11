@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
+import 'identidade_modulo.dart';
+
 /// Sino com os avisos do time da pessoa (Compras vê "abaixo do mínimo",
 /// o Estoque vê "chegou o pedido").
 class SinoAvisos extends ConsumerWidget {
@@ -57,7 +59,14 @@ class SinoAvisos extends ConsumerWidget {
             onTap: () {
               ref.read(notificacoesProvider.notifier).marcarLida(n.id);
               Navigator.pop(ctx);
-              if (n.rota != null) context.go(n.rota!);
+              final rota = n.rota;
+              if (rota == null) return;
+              final modulo = moduloDoCaminho(Uri.parse(rota).path);
+              if (modulo != null && !ref.read(municipioProvider).contratou(modulo)) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(mensagemModuloNaoLiberado)));
+                return;
+              }
+              context.go(rota);
             },
           ),
         );

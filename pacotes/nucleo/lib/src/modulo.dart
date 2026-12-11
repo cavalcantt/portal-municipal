@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+/// O que aparece quando se tenta abrir um módulo fora do contrato.
+const mensagemModuloNaoLiberado = 'Módulo não liberado. Consulte a ArcSys para liberação.';
+
 /// Todos os módulos que a plataforma oferece. A ordem é a do menu.
 enum ModuloId {
   educacao('Educação', Icons.school_outlined, Icons.school_rounded, empresa: false, cor: Color(0xFF4F5BD5), descricao: 'Escolas, alunos e inclusão'),

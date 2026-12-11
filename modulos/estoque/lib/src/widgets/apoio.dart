@@ -118,7 +118,7 @@ void irParaModulo(BuildContext context, ModuloId modulo, String caminho) {
     context.go(caminho);
     return;
   }
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Módulo de ${modulo.nomePara(TipoOrganizacao.empresa).toLowerCase()} não liberado. Fale com a ArcSys para contratar.')));
+  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(mensagemModuloNaoLiberado)));
 }
 
 /// Botão que leva para outro módulo: opaco e com cadeado quando o módulo não foi contratado.
