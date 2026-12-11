@@ -120,7 +120,9 @@ class _InventarioBensTelaState extends ConsumerState<InventarioBensTela> {
                       alerta: b.naoEncontrado ? (texto: 'Não encontrado', cor: Cores.perigo) : null,
                       explicacaoAlerta: b.naoEncontrado ? 'Já marcado como não encontrado.' : null,
                       onTap: () => context.go('/patrimonio/bem?n=${b.numero}'),
-                      direita: Wrap(
+                      // os botões ficam embaixo: no celular não cabem ao lado do texto
+                      detalhe: Wrap(
+                        alignment: WrapAlignment.end,
                         spacing: Espaco.p,
                         children: [
                           TextButton(onPressed: () => ref.read(bensProvider.notifier).marcarNaoEncontrado(b.numero), child: const Text('Não achei')),

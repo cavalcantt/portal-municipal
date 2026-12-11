@@ -7,10 +7,11 @@ import 'package:nucleo_ui/nucleo_ui.dart';
 
 import 'avisos.dart';
 import 'catalogo.dart';
+import 'identidade_modulo.dart';
 
 /// Telas que abrem no celular. As outras (cadastros, configurações, kits,
 /// equipe e acessos, grades) ficam no computador; o link direto ainda abre.
-const telasNoCelular = {'/estoque', '/estoque/mapa', '/estoque/atendimentos', '/estoque/leitor', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade', '/estoque/inventario', '/estoque/relatorios', '/compras'};
+const telasNoCelular = {'/estoque', '/estoque/mapa', '/estoque/atendimentos', '/estoque/leitor', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade', '/estoque/inventario', '/estoque/relatorios', '/compras', '/patrimonio/inventario'};
 
 final _sombra = [BoxShadow(color: const Color(0xFF0F172A).withValues(alpha: .12), blurRadius: 28, offset: const Offset(0, 10))];
 
@@ -70,12 +71,13 @@ class CascaCelular extends ConsumerWidget {
                         children: [
                           MarcaEmpresa(nome: org.nome, logo: org.logo, asset: org.brasao, altura: 38, largura: org.temMarca ? 70 : 38),
                           const Spacer(),
+                          if (moduloDoCaminho(caminho) case final mod?) ...[Flexible(flex: 3, child: FaixaModulo(mod, compacta: true)), const SizedBox(width: 8)],
                           const _Redondo(child: SinoAvisos()),
                         ],
                       ),
                     ),
                     Expanded(
-                      child: Padding(padding: const EdgeInsets.only(bottom: 92), child: child),
+                      child: Padding(padding: const EdgeInsets.only(bottom: 92), child: comTemaDoModulo(moduloDoCaminho(caminho), child)),
                     ),
                   ],
                 ),

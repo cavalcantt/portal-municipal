@@ -2,23 +2,51 @@ import 'package:flutter/material.dart';
 
 /// Todos os módulos que a plataforma oferece. A ordem é a do menu.
 enum ModuloId {
-  educacao('Educação', Icons.school_outlined, Icons.school_rounded, empresa: false),
-  saude('Saúde', Icons.health_and_safety_outlined, Icons.health_and_safety_rounded, empresa: false),
-  assistenciaSocial('Assistência Social', Icons.diversity_1_outlined, Icons.diversity_1_rounded, empresa: false),
-  compras('Compras e Licitações', Icons.request_quote_outlined, Icons.request_quote_rounded, nomeEmpresa: 'Compras'),
-  almoxarifado('Estoque e Almoxarifado', Icons.inventory_2_outlined, Icons.inventory_2_rounded),
-  identificacao('Placas NFC e QR', Icons.nfc_rounded, Icons.nfc_rounded),
+  educacao('Educação', Icons.school_outlined, Icons.school_rounded, empresa: false, cor: Color(0xFF4F5BD5), descricao: 'Escolas, alunos e inclusão'),
+  saude('Saúde', Icons.health_and_safety_outlined, Icons.health_and_safety_rounded, empresa: false, cor: Color(0xFFD64545), descricao: 'Unidades e atendimentos'),
+  assistenciaSocial('Assistência Social', Icons.diversity_1_outlined, Icons.diversity_1_rounded, empresa: false, cor: Color(0xFFDB2777), descricao: 'Famílias e benefícios'),
+  compras(
+    'Compras e Licitações',
+    Icons.shopping_cart_outlined,
+    Icons.shopping_cart_rounded,
+    nomeEmpresa: 'Compras',
+    cor: Color(0xFF2563EB),
+    descricao: 'Solicitações, cotações e pedidos',
+  ),
+  almoxarifado(
+    'Estoque e Almoxarifado',
+    Icons.inventory_2_outlined,
+    Icons.inventory_2_rounded,
+    nomeEmpresa: 'Controle de estoque',
+    cor: Color(0xFF0F8A5F),
+    descricao: 'Saldos, entradas, saídas e requisições',
+  ),
+  identificacao('Placas NFC e QR', Icons.nfc_rounded, Icons.nfc_rounded, cor: Color(0xFFD97706), descricao: 'Placas que abrem o sistema no celular'),
   // Patrimônio: por enquanto só no portal das empresas.
-  patrimonio('Patrimônio', Icons.chair_outlined, Icons.chair_rounded, prefeitura: false),
+  patrimonio('Patrimônio', Icons.chair_outlined, Icons.chair_rounded, prefeitura: false, cor: Color(0xFF7C3AED), descricao: 'Bens, plaquetas e inventário'),
   // RH: fora da oferta para empresas por enquanto (o código fica em modulos/rh).
-  rh('Pessoas e RH', Icons.badge_outlined, Icons.badge_rounded, empresa: false),
+  rh('Pessoas e RH', Icons.badge_outlined, Icons.badge_rounded, empresa: false, cor: Color(0xFF0891B2), descricao: 'Servidores, folha e ponto'),
   // Financeiro: fora da oferta para empresas por enquanto (o código fica em modulos/financeiro).
-  financeiro('Financeiro', Icons.account_balance_wallet_outlined, Icons.account_balance_wallet_rounded, empresa: false),
-  protocolo('Protocolo e Documentos', Icons.description_outlined, Icons.description_rounded, empresa: false),
+  financeiro(
+    'Financeiro',
+    Icons.account_balance_wallet_outlined,
+    Icons.account_balance_wallet_rounded,
+    empresa: false,
+    cor: Color(0xFF0D9488),
+    descricao: 'Contas a pagar e a receber',
+  ),
+  protocolo('Protocolo e Documentos', Icons.description_outlined, Icons.description_rounded, empresa: false, cor: Color(0xFF64748B), descricao: 'Processos e documentos'),
   // Cadastro de profissionais e quem vê o quê (por enquanto só no portal das empresas).
-  equipe('Equipe e acessos', Icons.groups_outlined, Icons.groups_rounded, prefeitura: false);
+  equipe('Equipe e acessos', Icons.groups_outlined, Icons.groups_rounded, prefeitura: false, cor: Color(0xFF475569), descricao: 'Pessoas, cargos e quem vê o quê');
 
-  const ModuloId(this.nome, this.icone, this.iconeAtivo, {this.empresa = true, this.prefeitura = true, this.nomeEmpresa});
+  const ModuloId(this.nome, this.icone, this.iconeAtivo, {this.empresa = true, this.prefeitura = true, this.nomeEmpresa, required this.cor, required this.descricao});
+
+  /// Cor do módulo: o menu, a faixa do topo e os botões das telas dele usam
+  /// esta cor, para a pessoa saber em que módulo está.
+  final Color cor;
+
+  /// O que o módulo faz, em uma linha (aparece embaixo do nome).
+  final String descricao;
 
   final String nome;
   final IconData icone;

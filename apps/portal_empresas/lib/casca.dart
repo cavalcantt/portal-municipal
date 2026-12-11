@@ -9,6 +9,7 @@ import 'avisos.dart';
 import 'casca_celular.dart';
 import 'catalogo.dart';
 import 'entrar_tela.dart';
+import 'identidade_modulo.dart';
 
 /// Moldura do portal das empresas: menu lateral (ou gaveta no celular) com os módulos.
 /// Módulos não contratados aparecem com cadeado, como vitrine.
@@ -40,7 +41,19 @@ class Casca extends ConsumerWidget {
           children: [
             SizedBox(width: 276, child: menu),
             const VerticalDivider(width: 1),
-            Expanded(child: child),
+            Expanded(
+              child: Builder(
+                builder: (context) {
+                  final mod = moduloDoCaminho(caminho);
+                  return Column(
+                    children: [
+                      if (mod != null) FaixaModulo(mod),
+                      Expanded(child: comTemaDoModulo(mod, child)),
+                    ],
+                  );
+                },
+              ),
+            ),
           ],
         ),
       );
@@ -179,7 +192,7 @@ class _MenuState extends ConsumerState<_Menu> {
                   for (final mod in abertos) ...[
                     if (q.isEmpty) _TituloModulo(mod.id),
                     if ((u?.podeVer(mod.inicio) ?? false) && (q.isEmpty || mod.inicio.titulo.toLowerCase().contains(q)))
-                      _ItemMenu(tela: mod.inicio, ativo: widget.caminho == mod.inicio.caminho, aoTocar: () => ir(mod.inicio.caminho)),
+                      _ItemMenu(tela: mod.inicio, cor: mod.id.cor, ativo: widget.caminho == mod.inicio.caminho, aoTocar: () => ir(mod.inicio.caminho)),
                     for (final g in mod.grupos) ...[
                       Builder(
                         builder: (_) {
@@ -203,7 +216,7 @@ class _MenuState extends ConsumerState<_Menu> {
                                     style: t.bodySmall?.copyWith(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .8, color: Cores.textoFraco),
                                   ),
                                 ),
-                              for (final tela in visiveis) _ItemMenu(tela: tela, ativo: widget.caminho.startsWith(tela.caminho), aoTocar: () => ir(tela.caminho)),
+                              for (final tela in visiveis) _ItemMenu(tela: tela, cor: mod.id.cor, ativo: widget.caminho.startsWith(tela.caminho), aoTocar: () => ir(tela.caminho)),
                             ],
                           );
                         },
@@ -292,7 +305,7 @@ class _MenuState extends ConsumerState<_Menu> {
     conteudo: (context) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(id.iconeAtivo, size: 56, color: Theme.of(context).colorScheme.primary),
+        EmblemaModulo(id, tamanho: 64),
         const SizedBox(height: Espaco.g),
         Text(descricaoModulos[id] ?? '', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: Espaco.m),
@@ -312,17 +325,28 @@ class _TituloModulo extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(Espaco.m, Espaco.p, Espaco.m, Espaco.p),
     child: Row(
       children: [
-        Emblema3D(assetNome: 'modulo_${id.name}.png', iconeFallback: id.iconeAtivo, tamanho: 26, flutuar: false),
+        EmblemaModulo(id, tamanho: 30),
         const SizedBox(width: Espaco.p),
-        Expanded(child: Text(id.nomePara(TipoOrganizacao.empresa), style: Theme.of(context).textTheme.titleMedium)),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(id.nomePara(TipoOrganizacao.empresa), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Color.lerp(id.cor, Colors.black, .3))),
+              Text(id.descricao, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5)),
+            ],
+          ),
+        ),
       ],
     ),
   );
 }
 
 class _ItemMenu extends StatefulWidget {
-  const _ItemMenu({required this.tela, required this.ativo, required this.aoTocar});
+  const _ItemMenu({required this.tela, required this.cor, required this.ativo, required this.aoTocar});
   final TelaModulo tela;
+
+  /// Cor do módulo da tela.
+  final Color cor;
   final bool ativo;
   final VoidCallback aoTocar;
 
@@ -335,7 +359,7 @@ class _ItemMenuState extends State<_ItemMenu> {
 
   @override
   Widget build(BuildContext context) {
-    final cor = Theme.of(context).colorScheme.primary;
+    final cor = widget.cor;
     final corFundo = widget.ativo ? cor.withValues(alpha: .10) : (_hover ? Cores.fundo : Colors.transparent);
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
