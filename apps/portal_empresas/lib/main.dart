@@ -12,8 +12,10 @@ import 'integracoes.dart';
 import 'organizacoes.dart';
 import 'rotas.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // no app Android: pergunta uma vez se o aparelho tem NFC ligado
+  await prepararNfc();
   // endereços sem # (/i/EST-0001), para o link gravado nas placas
   usePathUrlStrategy();
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();

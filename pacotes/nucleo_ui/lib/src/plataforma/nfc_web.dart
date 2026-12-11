@@ -5,6 +5,9 @@ import 'dart:js_interop_unsafe';
 /// Chrome no Android expõe `NDEFReader`.
 bool get nfcDisponivel => globalContext.has('NDEFReader');
 
+/// No navegador não há nada a preparar.
+Future<void> prepararNfc() async {}
+
 JSObject _leitor() => (globalContext['NDEFReader'] as JSFunction).callAsConstructor<JSObject>();
 
 /// Grava o link (registro do tipo URL) na tag que a pessoa aproximar.

@@ -12,7 +12,7 @@ final acoesPlacaProvider = Provider<List<AcaoPlaca>>((ref) => const []);
 /// No navegador, é o próprio endereço aberto; no build dá para fixar com
 /// `--dart-define=URL_PLACAS=https://...`.
 const _urlFixa = String.fromEnvironment('URL_PLACAS');
-final urlBasePlacasProvider = Provider<String>((ref) => _urlFixa.isNotEmpty ? _urlFixa : (kIsWeb ? Uri.base.origin : 'https://app.exemplo.com.br'));
+final urlBasePlacasProvider = Provider<String>((ref) => _urlFixa.isNotEmpty ? _urlFixa : (kIsWeb ? Uri.base.origin : 'https://portal-gestao-cardassi.web.app'));
 
 final placasProvider = NotifierProvider<PlacasNotifier, List<Placa>>(PlacasNotifier.new);
 

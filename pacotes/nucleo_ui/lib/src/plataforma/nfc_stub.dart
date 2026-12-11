@@ -1,5 +1,8 @@
-/// Sem Web NFC (celular sem Chrome Android, computador ou testes).
+/// Sem NFC (computador ou testes).
 bool get nfcDisponivel => false;
+
+/// Nada a preparar fora do app e do navegador.
+Future<void> prepararNfc() async {}
 
 Future<void> gravarLinkNfc(String url) => Future.error(UnsupportedError('Este aparelho não grava NFC pelo navegador. Use o Chrome no Android ou um aplicativo como o NFC Tools.'));
 
