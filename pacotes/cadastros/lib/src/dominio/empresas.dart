@@ -35,14 +35,62 @@ class EmpresaGrupo {
       EmpresaGrupo(codigo: codigo, nome: nome ?? this.nome, cnpj: cnpj ?? this.cnpj, ramo: ramo ?? this.ramo, pontoApoio: pontoApoio ?? this.pontoApoio, ativo: ativo ?? this.ativo);
 }
 
-/// Pontos de apoio (filiais) e empresas do grupo.
+/// Pessoa que retira material no almoxarifado (não precisa ter login).
+/// Ela se identifica no balcão pelo crachá com QR ([qr]) ou procurando o
+/// nome na lista; a empresa (CNPJ) vem do cadastro dela.
+@immutable
+class PessoaGrupo {
+  const PessoaGrupo({required this.codigo, required this.nome, required this.empresa, this.setor, this.funcao, this.ativo = true});
+
+  /// P001, P002...
+  final String codigo;
+  final String nome;
+
+  /// Código da empresa (CNPJ) onde trabalha.
+  final String empresa;
+
+  /// Setor ou centro de custo para onde vai o consumo (código do cadastro).
+  final String? setor;
+  final String? funcao;
+  final bool ativo;
+
+  /// O que vai no QR do crachá e do app.
+  String get qr => 'PES:$codigo';
+
+  /// Acha o código da pessoa no que foi lido: "PES:P001", "p001" ou "1".
+  static String? codigoDoTexto(String texto) {
+    final t = texto.trim().toUpperCase();
+    final m = RegExp(r'^(?:PES[:\s-]*)?P?0*(\d+)$').firstMatch(t);
+    if (m == null) return null;
+    final n = int.parse(m.group(1)!);
+    return n == 0 ? null : 'P${n.toString().padLeft(3, '0')}';
+  }
+
+  PessoaGrupo copyWith({String? nome, String? empresa, String? setor, String? funcao, bool? ativo}) =>
+      PessoaGrupo(codigo: codigo, nome: nome ?? this.nome, empresa: empresa ?? this.empresa, setor: setor ?? this.setor, funcao: funcao ?? this.funcao, ativo: ativo ?? this.ativo);
+}
+
+/// Pontos de apoio (filiais), empresas e pessoas do grupo.
 @immutable
 class GrupoEmpresas {
-  const GrupoEmpresas({required this.pontosApoio, required this.empresas});
+  const GrupoEmpresas({required this.pontosApoio, required this.empresas, this.pessoas = const []});
 
   /// Nomes das filiais; a primeira é a central.
   final List<String> pontosApoio;
   final List<EmpresaGrupo> empresas;
+  final List<PessoaGrupo> pessoas;
+
+  PessoaGrupo? pessoa(String codigo) {
+    for (final p in pessoas) {
+      if (p.codigo == codigo) return p;
+    }
+    return null;
+  }
+
+  List<PessoaGrupo> get pessoasAtivas => [for (final p in pessoas) if (p.ativo) p];
+
+  GrupoEmpresas copyWith({List<EmpresaGrupo>? empresas, List<PessoaGrupo>? pessoas}) =>
+      GrupoEmpresas(pontosApoio: pontosApoio, empresas: empresas ?? this.empresas, pessoas: pessoas ?? this.pessoas);
 
   String get central => pontosApoio.first;
 

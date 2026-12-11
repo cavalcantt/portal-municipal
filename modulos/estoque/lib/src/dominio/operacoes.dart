@@ -76,7 +76,16 @@ class OperacoesEstoque {
   }
 
   /// Saída para um setor ou para um serviço. Escolhe os lotes sozinho.
-  List<Movimento> saida({required String item, required String local, required double quantidade, String? setor, String? documento, String? motivo, TipoMovimento tipo = TipoMovimento.saida}) {
+  List<Movimento> saida({
+    required String item,
+    required String local,
+    required double quantidade,
+    String? setor,
+    String? documento,
+    String? motivo,
+    String? empresa,
+    TipoMovimento tipo = TipoMovimento.saida,
+  }) {
     _item(item);
     if (quantidade <= 0) throw ArgumentError('A quantidade precisa ser maior que zero');
     final retiradas = motor.escolherLotes(item, local, quantidade, hoje: agora);
@@ -95,6 +104,7 @@ class OperacoesEstoque {
           setor: setor,
           documento: documento,
           motivo: motivo,
+          empresa: empresa,
         ),
     ];
   }

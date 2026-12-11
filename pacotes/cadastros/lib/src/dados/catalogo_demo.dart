@@ -347,6 +347,13 @@ abstract final class CatalogoDemo {
     LocalEstoque(codigo: 'CRE', nome: 'Crematório', tipo: TipoLocal.consumo),
     LocalEstoque(codigo: 'GAR', nome: 'Garagem da frota', tipo: TipoLocal.deposito, corredores: ['P'], niveis: 3, categorias: {'FRO'}),
     LocalEstoque(codigo: 'DEP', nome: 'Depósito anexo', tipo: TipoLocal.deposito, corredores: ['E', 'F'], niveis: 3, categorias: {'URN', 'CRE', 'ORN'}),
+    // almoxarifados das filiais: pedem ao central (Araçatuba) por requisição
+    LocalEstoque(codigo: 'FL1', nome: 'Almoxarifado Filial 1', tipo: TipoLocal.unidade),
+    LocalEstoque(codigo: 'FL2', nome: 'Almoxarifado Filial 2', tipo: TipoLocal.unidade),
+    LocalEstoque(codigo: 'FL3', nome: 'Almoxarifado Filial 3', tipo: TipoLocal.unidade),
+    LocalEstoque(codigo: 'FL4', nome: 'Almoxarifado Filial 4', tipo: TipoLocal.unidade),
+    LocalEstoque(codigo: 'FL5', nome: 'Almoxarifado Filial 5', tipo: TipoLocal.unidade),
+    LocalEstoque(codigo: 'FL6', nome: 'Almoxarifado Filial 6', tipo: TipoLocal.unidade),
   ];
 
   static const unidades = <UnidadeMedida>[

@@ -21,11 +21,24 @@ const _empresas = [
   EmpresaGrupo(codigo: 'E12', nome: 'Funerária Filial 6', cnpj: '00.000.012/0001-12', ramo: RamoEmpresa.funeraria, pontoApoio: 'Filial 6'),
 ];
 
+const _pessoas = [
+  PessoaGrupo(codigo: 'P001', nome: 'Carlos Henrique', empresa: 'E01', setor: 'OPE', funcao: 'Agente funerário'),
+  PessoaGrupo(codigo: 'P002', nome: 'Juliana Prado', empresa: 'E01', setor: 'PRP', funcao: 'Tanatopraxista'),
+  PessoaGrupo(codigo: 'P003', nome: 'Marta Ribeiro', empresa: 'E01', setor: 'CER', funcao: 'Cerimonialista'),
+  PessoaGrupo(codigo: 'P004', nome: 'Rogério Lima', empresa: 'E02', setor: 'CRM', funcao: 'Operador do crematório'),
+  PessoaGrupo(codigo: 'P005', nome: 'Antônio Faria', empresa: 'E01', setor: 'FRT', funcao: 'Motorista'),
+  PessoaGrupo(codigo: 'P006', nome: 'Dra. Camila Souza', empresa: 'E04', setor: 'ADM', funcao: 'Dentista'),
+  PessoaGrupo(codigo: 'P007', nome: 'Dr. Paulo Mendes', empresa: 'E03', setor: 'ADM', funcao: 'Médico'),
+  PessoaGrupo(codigo: 'P008', nome: 'Fernanda Alves', empresa: 'E05', setor: 'COM', funcao: 'Vendas de planos'),
+  PessoaGrupo(codigo: 'P009', nome: 'Luana Teixeira', empresa: 'E03', setor: 'ADM', funcao: 'Recepção da clínica'),
+  PessoaGrupo(codigo: 'P010', nome: 'Diego Martins', empresa: 'E06', setor: 'OPE', funcao: 'Agente funerário · Filial 1'),
+];
+
 final empresasGrupoProvider = NotifierProvider<EmpresasGrupoNotifier, GrupoEmpresas>(EmpresasGrupoNotifier.new);
 
 class EmpresasGrupoNotifier extends Notifier<GrupoEmpresas> {
   @override
-  GrupoEmpresas build() => const GrupoEmpresas(pontosApoio: _pontos, empresas: _empresas);
+  GrupoEmpresas build() => const GrupoEmpresas(pontosApoio: _pontos, empresas: _empresas, pessoas: _pessoas);
 
   /// Nova ou alterada. Nome e CNPJ obrigatórios; CNPJ sem repetir.
   void salvar(EmpresaGrupo e) {
@@ -34,10 +47,26 @@ class EmpresasGrupoNotifier extends Notifier<GrupoEmpresas> {
     if (cnpj.length != 14) throw ArgumentError('O CNPJ tem 14 números.');
     if (state.empresas.any((o) => o.codigo != e.codigo && o.cnpj.replaceAll(RegExp(r'\D'), '') == cnpj)) throw ArgumentError('Já existe uma empresa com esse CNPJ.');
     final existe = state.empresas.any((o) => o.codigo == e.codigo);
-    state = GrupoEmpresas(
-      pontosApoio: state.pontosApoio,
-      empresas: existe ? [for (final o in state.empresas) o.codigo == e.codigo ? e : o] : [...state.empresas, e],
-    );
+    state = state.copyWith(empresas: existe ? [for (final o in state.empresas) o.codigo == e.codigo ? e : o] : [...state.empresas, e]);
+  }
+
+  /// Nova ou alterada. Nome completo e empresa obrigatórios.
+  PessoaGrupo salvarPessoa(PessoaGrupo p) {
+    if (p.nome.trim().length < 5 || !p.nome.trim().contains(' ')) throw ArgumentError('Informe nome e sobrenome.');
+    if (state.empresa(p.empresa) == null) throw ArgumentError('Escolha a empresa (CNPJ).');
+    final limpa = p.copyWith(nome: p.nome.trim());
+    final existe = state.pessoas.any((o) => o.codigo == p.codigo);
+    state = state.copyWith(pessoas: existe ? [for (final o in state.pessoas) o.codigo == p.codigo ? limpa : o] : [...state.pessoas, limpa]);
+    return limpa;
+  }
+
+  String proximaPessoa() {
+    var maior = 0;
+    for (final p in state.pessoas) {
+      final n = int.tryParse(p.codigo.substring(1)) ?? 0;
+      if (n > maior) maior = n;
+    }
+    return 'P${(maior + 1).toString().padLeft(3, '0')}';
   }
 
   String proximoCodigo() => 'E${(state.empresas.length + 1).toString().padLeft(2, '0')}';

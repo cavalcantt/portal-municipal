@@ -141,6 +141,14 @@ Pedido de trabalho para alguém fazer:
   custo), baixa com motivo; valor de hoje pela vida útil; inventário filial por filial
   (ler a plaqueta ou digitar o número, "não achei"). Item de categoria **patrimonial**
   recebido pelo Compras vira uma pendência por unidade em Patrimônio › Plaquetas.
+- **Requisição do estoque (10/12/2026):** Estoque › Requisições, Balcão (tablet) e Pessoas e crachás.
+  Retirada: a pessoa encosta o crachá NFC (ou QR, ou toca no nome), escolhe categoria, material e
+  quantidade em cartões grandes; o pedido cai para o almoxarife, que dá a baixa e entrega. As
+  categorias que a pessoa mais pega vêm primeiro (histórico; sem histórico, pelo setor). Pegar de
+  novo o mesmo item em 24 h pede motivo. Transferência: filial pede ao central; a baixa põe em
+  "em caminho" (local de trânsito, fora dos dois estoques); a filial dá a entrada conferindo e o que
+  faltar vira divergência. Contingência: "Retirada pelo almoxarife" (pessoa da lista ou nome digitado).
+  Filiais FL1 a FL6 entram como almoxarifados.
 - **Compras completo no menu (10/12/2026):** painel, solicitações de compra (com origem e
   empresa/CNPJ), cotações, pedidos, histórico de preços por item e fornecedor.
 

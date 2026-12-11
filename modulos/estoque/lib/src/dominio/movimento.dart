@@ -35,6 +35,7 @@ class Movimento {
     this.documento,
     this.motivo,
     this.setor,
+    this.empresa,
   });
 
   final String id;
@@ -65,4 +66,7 @@ class Movimento {
   final String? documento;
   final String? motivo;
   final String? setor;
+
+  /// Empresa (CNPJ) do grupo que consumiu (código do cadastro).
+  final String? empresa;
 }

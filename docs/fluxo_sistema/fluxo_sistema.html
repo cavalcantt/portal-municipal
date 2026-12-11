@@ -137,7 +137,7 @@ td.c{text-align:center}
 <section class="page">
   <div class="top"><span>03 · Fluxo de 09/12/2026</span><span class="pill m-est">Controle de estoque</span></div>
   <h1>Almoxarifado central e filiais: <em>nada sai sem requisição</em></h1>
-  <p class="sub">É o fluxo combinado na reunião. <b style="color:var(--ink)">Ainda não está pronto no sistema:</b> hoje a transferência entre locais sai e entra na hora, sem requisição e sem "em caminho". É o próximo desenvolvimento do estoque.</p>
+  <p class="sub">O fluxo combinado na reunião, <b style="color:var(--ink)">já no sistema</b> (Estoque › Requisições, Balcão e Crachás). Em caminho, o material fica fora dos dois estoques até a filial dar a entrada.</p>
   <div class="grid" style="grid-template-columns:96mm 1fr;margin-top:4mm;gap:5mm;align-items:start">
     <div class="card" style="padding:3.5mm">
       <svg viewBox="0 0 400 250" style="width:100%">
@@ -175,12 +175,12 @@ td.c{text-align:center}
       <div style="margin-top:2.5mm;font-size:8.4pt;color:var(--soft);line-height:1.4"><b style="color:var(--ink)">Já existe para apoiar:</b> empresas do grupo (CNPJ) e filiais no cadastro, locais de estoque, placas QR, kits por serviço, saída com setor e motivo.</div>
     </div>
     <div style="display:grid;gap:2mm;align-content:start">
-      <div class="passo"><div><span class="pill m-est">1 · Requisição</span><b>A filial pede</b></div><p>Itens e quantidades, para o central ou para a filial mais perto que tem o material. Registra <strong>quem pediu</strong>, data e hora. <span class="pill fal">A desenvolver</span></p></div>
-      <div class="passo"><div><span class="pill m-est">2 · Baixa</span><b>A origem separa</b></div><p>Lê o QR da requisição e dá a saída pelo lote certo. Registra <strong>quem liberou</strong>. Não existe saída para outra unidade sem requisição. <span class="pill fal">A desenvolver</span></p></div>
-      <div class="passo" style="background:var(--navy)"><div><span class="pill" style="background:#BFEFDF;color:#0E2238">3 · Em caminho</span><b style="color:#fff">Em trânsito</b></div><p style="color:#C9D5E3">O material não está em nenhum dos dois estoques. Quem pediu acompanha. Registra <strong style="color:#fff">quem levou</strong> e a hora. <span class="pill fal">A desenvolver</span></p></div>
-      <div class="passo"><div><span class="pill m-est">4 · Entrada</span><b>A filial confere</b></div><p>Lê o QR da entrega e confere as quantidades. Registra <strong>quem recebeu</strong> e a diferença, se houver. <span class="pill fal">A desenvolver</span></p></div>
-      <div class="passo"><div><span class="pill m-est">5 · Retirada</span><b>Uso pela equipe</b></div><p>A pessoa mostra o QR do app ou do crachá. Registra <strong>nome, empresa (CNPJ) e quantidade</strong>, e pede o motivo quando o mesmo item é retirado de novo antes do prazo. Plantão: retirada de emergência regularizada em até 24 h. <span class="pill fal">A desenvolver</span></p></div>
-      <div class="leg" style="margin-top:1mm"><span>Status:</span><span class="pill m-com">Aberta</span>→<span class="pill m-com">Em separação</span>→<span class="pill" style="background:var(--navy);color:#BFEFDF">Em caminho</span>→<span class="pill ok">Recebida</span>ou<span class="pill fal">Com divergência</span></div>
+      <div class="passo"><div><span class="pill m-est">1 · Requisição</span><b>A filial pede</b></div><p>Itens e quantidades, para o central ou para a filial mais perto que tem o material. Registra <strong>quem pediu</strong>, data e hora. <span class="pill ok">Pronto</span></p></div>
+      <div class="passo"><div><span class="pill m-est">2 · Baixa</span><b>A origem separa</b></div><p>Toca em "Dar baixa": a saída sai pelo lote certo (o sistema diz qual pegar). Registra <strong>quem liberou</strong>. Não existe saída para outra unidade sem requisição. <span class="pill ok">Pronto</span></p></div>
+      <div class="passo" style="background:var(--navy)"><div><span class="pill" style="background:#BFEFDF;color:#0E2238">3 · Em caminho</span><b style="color:#fff">Em trânsito</b></div><p style="color:#C9D5E3">O material não está em nenhum dos dois estoques. Quem pediu acompanha. Registra <strong style="color:#fff">quem levou</strong> e a hora. <span class="pill ok">Pronto</span></p></div>
+      <div class="passo"><div><span class="pill m-est">4 · Entrada</span><b>A filial confere</b></div><p>Toca em "Receber" e confere item por item. Registra <strong>quem recebeu</strong> e a diferença, se houver. <span class="pill ok">Pronto</span></p></div>
+      <div class="passo"><div><span class="pill m-est">5 · Retirada</span><b>Uso pela equipe</b></div><p>No tablet do balcão: encosta o crachá (NFC), mostra o QR ou toca no nome. Registra <strong>nome, empresa (CNPJ) e quantidade</strong>, e pede o motivo quando o mesmo item é retirado de novo antes do prazo. Sem crachá ou sem nome na lista: o almoxarife registra e entrega na hora (contingência). <span class="pill ok">Pronto</span></p></div>
+      <div class="leg" style="margin-top:1mm"><span>Status:</span><span class="pill m-com">Aberta</span>→<span class="pill" style="background:var(--navy);color:#BFEFDF">Em caminho</span>→<span class="pill ok">Recebida</span>ou<span class="pill fal">Com divergência</span><span style="margin-left:3mm">Retirada:</span><span class="pill m-com">Aberta</span>→<span class="pill ok">Entregue</span></div>
     </div>
   </div>
   <div class="foot"><span>Como o sistema funciona · Grupo Cardassi</span><span>4/8</span></div>
@@ -265,8 +265,8 @@ td.c{text-align:center}
   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:5mm;gap:4mm">
     <div class="card"><div class="k">Para a implantação em Araçatuba</div>
       <table>
-        <tr><td style="width:7mm"><b>1</b></td><td><b>Rede de almoxarifados:</b> filiais como estoques, requisição obrigatória, baixa, "em caminho", entrada com conferência</td><td><span class="pill m-est">Estoque</span></td></tr>
-        <tr><td><b>2</b></td><td><b>Retirada com QR da pessoa</b> (nome e CNPJ do login), motivo ao retirar de novo, emergência no plantão</td><td><span class="pill m-est">Estoque</span></td></tr>
+        <tr><td style="width:7mm"><b>1</b></td><td><b>Rede de almoxarifados:</b> filiais como estoques, requisição obrigatória, baixa, "em caminho", entrada com conferência</td><td><span class="pill ok">Pronto</span></td></tr>
+        <tr><td><b>2</b></td><td><b>Balcão no tablet</b> com crachá NFC/QR ou nome, motivo ao retirar de novo, contingência pelo almoxarife</td><td><span class="pill ok">Pronto</span></td></tr>
         <tr><td><b>3</b></td><td><b>Kit de transferência</b> com QR do kit (entra no fluxo da requisição)</td><td><span class="pill m-est">Estoque</span></td></tr>
         <tr><td><b>4</b></td><td><b>Banco de dados de verdade</b> (hoje tudo é demonstração em memória) e login real</td><td><span class="pill m-equ">Todos</span></td></tr>
         <tr><td><b>5</b></td><td><b>Cadastros reais:</b> 23 CNPJs, 6 cidades, pessoas, itens, saldos e fornecedores</td><td><span class="pill m-equ">Cadastros</span></td></tr>

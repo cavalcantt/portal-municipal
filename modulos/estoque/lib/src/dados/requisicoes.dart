@@ -1,0 +1,275 @@
+import 'package:cadastros/cadastros.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nucleo/nucleo.dart';
+
+import '../dominio/movimento.dart';
+import '../dominio/requisicao.dart';
+import 'providers.dart';
+
+final requisicoesEstoqueProvider = NotifierProvider<RequisicoesEstoqueNotifier, List<RequisicaoEstoque>>(RequisicoesEstoqueNotifier.new);
+
+/// O fluxo da requisição: pedir → baixa → (em caminho → entrada) ou entregue.
+/// Quem pede nunca mexe no saldo: só o almoxarife dá a baixa.
+class RequisicoesEstoqueNotifier extends Notifier<List<RequisicaoEstoque>> {
+  @override
+  List<RequisicaoEstoque> build() {
+    final hoje = ref.read(hojeProvider);
+    return [
+      RequisicaoEstoque(
+        codigo: RegrasRequisicao.numero(2),
+        tipo: TipoRequisicao.transferencia,
+        origem: 'ALM',
+        destino: 'FL1',
+        itens: const [(item: '28', quantidade: 4), (item: '33', quantidade: 2), (item: '34', quantidade: 3)],
+        solicitante: 'Diego Martins',
+        criadaEm: hoje.subtract(const Duration(hours: 3)),
+        canal: CanalPedido.portal,
+        etapas: [(rotulo: 'Pedido', quem: 'Diego Martins', quando: hoje.subtract(const Duration(hours: 3)), texto: 'Almoxarifado Filial 1 pede ao central')],
+      ),
+      RequisicaoEstoque(
+        codigo: RegrasRequisicao.numero(1),
+        tipo: TipoRequisicao.retirada,
+        origem: 'ALM',
+        itens: const [(item: '28', quantidade: 1), (item: '29', quantidade: 5)],
+        solicitante: 'Juliana Prado',
+        pessoa: 'P002',
+        empresa: 'E01',
+        setor: 'PRP',
+        criadaEm: hoje.subtract(const Duration(minutes: 20)),
+        canal: CanalPedido.balcao,
+        etapas: [(rotulo: 'Pedido', quem: 'Juliana Prado', quando: hoje.subtract(const Duration(minutes: 20)), texto: CanalPedido.balcao.rotulo)],
+      ),
+    ];
+  }
+
+  String get _quem => ref.read(usuarioProvider)?.nome ?? 'Almoxarifado';
+
+  String _proximo() {
+    var maior = 0;
+    for (final r in state) {
+      final n = int.tryParse(r.codigo.replaceAll(RegExp(r'\D'), '')) ?? 0;
+      if (n > maior) maior = n;
+    }
+    return RegrasRequisicao.numero(maior + 1);
+  }
+
+  RequisicaoEstoque _achar(String codigo) => state.firstWhere((r) => r.codigo == codigo, orElse: () => throw StateError('Requisição $codigo não encontrada'));
+
+  void _trocar(RequisicaoEstoque r) => state = [for (final x in state) x.codigo == r.codigo ? r : x];
+
+  static List<ItemRequisicao> _limpar(List<ItemRequisicao> itens) {
+    final soma = <String, double>{};
+    for (final i in itens) {
+      if (i.quantidade > 0) soma[i.item] = (soma[i.item] ?? 0) + i.quantidade;
+    }
+    if (soma.isEmpty) throw ArgumentError('Escolha pelo menos um material.');
+    return [for (final e in soma.entries) (item: e.key, quantidade: e.value)];
+  }
+
+  /// Itens que a pessoa já pegou dentro do prazo (pede o motivo).
+  Set<String> repetidos(String pessoa, Iterable<String> itens) => RegrasRequisicao.repetidos(historico: state, pessoa: pessoa, itens: itens, agora: DateTime.now());
+
+  /// A pessoa pede no balcão (tablet) ou pelo app. Não mexe no saldo.
+  RequisicaoEstoque pedirRetirada({required String local, required String pessoa, required List<ItemRequisicao> itens, CanalPedido canal = CanalPedido.balcao, MotivoRepeticao? motivo}) {
+    final grupo = ref.read(empresasGrupoProvider);
+    final p = grupo.pessoa(pessoa);
+    if (p == null || !p.ativo) throw StateError('Pessoa não cadastrada.');
+    final lista = _limpar(itens);
+    final motor = ref.read(motorProvider);
+    final cad = ref.read(cadastrosProvider);
+    for (final i in lista) {
+      final tem = motor.disponivel(i.item, local, hoje: DateTime.now());
+      if (i.quantidade > tem + 1e-9) throw StateError('Só tem ${tem.toStringAsFixed(0)} de ${cad.item(i.item)?.descricao ?? i.item}.');
+    }
+    if (motivo == null && repetidos(pessoa, lista.map((i) => i.item)).isNotEmpty) throw StateError('Você já pegou este material hoje. Diga o motivo.');
+    final agora = DateTime.now();
+    final r = RequisicaoEstoque(
+      codigo: _proximo(),
+      tipo: TipoRequisicao.retirada,
+      origem: local,
+      itens: lista,
+      solicitante: p.nome,
+      pessoa: p.codigo,
+      empresa: p.empresa,
+      setor: p.setor,
+      criadaEm: agora,
+      canal: canal,
+      motivo: motivo,
+      etapas: [(rotulo: 'Pedido', quem: p.nome, quando: agora, texto: [canal.rotulo, ?motivo?.rotulo].join(' · '))],
+    );
+    state = [r, ...state];
+    return r;
+  }
+
+  /// Contingência: o crachá não leu, a pessoa não está no cadastro ou o tablet
+  /// parou. O almoxarife registra a retirada (pessoa da lista ou nome digitado)
+  /// e já dá a baixa. Ninguém fica sem material.
+  RequisicaoEstoque retiradaPeloAlmoxarife({
+    required String local,
+    required List<ItemRequisicao> itens,
+    required String empresa,
+    String? pessoa,
+    String? nome,
+    MotivoRepeticao? motivo,
+  }) {
+    final grupo = ref.read(empresasGrupoProvider);
+    final p = pessoa == null ? null : grupo.pessoa(pessoa);
+    final quem = p?.nome ?? (nome ?? '').trim();
+    if (quem.length < 3) throw ArgumentError('Escolha a pessoa ou digite o nome dela.');
+    if (grupo.empresa(empresa) == null) throw ArgumentError('Escolha a empresa (CNPJ).');
+    final lista = _limpar(itens);
+    final motor = ref.read(motorProvider);
+    for (final i in lista) {
+      final tem = motor.disponivel(i.item, local, hoje: DateTime.now());
+      if (i.quantidade > tem + 1e-9) throw StateError('Só tem ${tem.toStringAsFixed(0)} de ${ref.read(cadastrosProvider).item(i.item)?.descricao ?? i.item} aqui.');
+    }
+    final agora = DateTime.now();
+    final r = RequisicaoEstoque(
+      codigo: _proximo(),
+      tipo: TipoRequisicao.retirada,
+      origem: local,
+      itens: lista,
+      solicitante: quem,
+      pessoa: p?.codigo,
+      empresa: empresa,
+      setor: p?.setor,
+      criadaEm: agora,
+      canal: CanalPedido.portal,
+      motivo: motivo,
+      etapas: [(rotulo: 'Pedido', quem: _quem, quando: agora, texto: 'Registrado pelo almoxarife para $quem${p == null ? ' (sem cadastro)' : ''}')],
+    );
+    state = [r, ...state];
+    return atender(r.codigo);
+  }
+
+  /// Um almoxarifado pede a outro (filial ao central, ou à filial mais perto).
+  RequisicaoEstoque pedirTransferencia({required String origem, required String destino, required List<ItemRequisicao> itens, String? observacao}) {
+    if (origem == destino) throw ArgumentError('Origem e destino são o mesmo almoxarifado.');
+    final lista = _limpar(itens);
+    final agora = DateTime.now();
+    final cad = ref.read(cadastrosProvider);
+    final r = RequisicaoEstoque(
+      codigo: _proximo(),
+      tipo: TipoRequisicao.transferencia,
+      origem: origem,
+      destino: destino,
+      itens: lista,
+      solicitante: _quem,
+      criadaEm: agora,
+      canal: CanalPedido.portal,
+      observacao: observacao,
+      etapas: [(rotulo: 'Pedido', quem: _quem, quando: agora, texto: '${cad.local(destino)?.nome ?? destino} pede a ${cad.local(origem)?.nome ?? origem}')],
+    );
+    state = [r, ...state];
+    return r;
+  }
+
+  /// O almoxarife separa e dá a baixa. Retirada: entrega na hora. Transferência:
+  /// o material vai para "em caminho" (fora dos dois estoques) até a entrada.
+  /// [quantidades] permite atender menos que o pedido (o que tem).
+  RequisicaoEstoque atender(String codigo, {Map<String, double>? quantidades, String? levadoPor}) {
+    final r = _achar(codigo);
+    if (r.situacao != SituacaoRequisicao.aberta) throw StateError('${r.codigo} não está aberta.');
+    final q = {for (final i in r.itens) i.item: quantidades?[i.item] ?? i.quantidade};
+    for (final e in q.entries) {
+      if (e.value < 0 || e.value > r.pedido(e.key) + 1e-9) throw ArgumentError('Quantidade fora do pedido.');
+    }
+    if (q.values.every((v) => v <= 0)) throw ArgumentError('Nada para entregar: use "Recusar".');
+    final acoes = ref.read(acoesEstoqueProvider);
+    final op = acoes.operacoes();
+    final agora = DateTime.now();
+    final ms = <Movimento>[];
+    if (r.tipo == TipoRequisicao.retirada) {
+      for (final e in q.entries) {
+        if (e.value > 0) ms.addAll(op.saida(item: e.key, local: r.origem, quantidade: e.value, setor: r.setor, documento: r.codigo, motivo: 'Retirada · ${r.solicitante}', empresa: r.empresa));
+      }
+      acoes.lancar(ms);
+      final atualizada = r.copyWith(
+        situacao: SituacaoRequisicao.entregue,
+        atendidos: q,
+        etapa: (rotulo: 'Baixa e entrega', quem: _quem, quando: agora, texto: 'Entregue para ${r.solicitante}'),
+      );
+      _trocar(atualizada);
+      return atualizada;
+    }
+    if ((levadoPor ?? '').trim().isEmpty) throw ArgumentError('Diga quem vai levar o material.');
+    for (final e in q.entries) {
+      if (e.value > 0) ms.addAll(op.transferencia(item: e.key, origem: r.origem, destino: RegrasRequisicao.localTransito, quantidade: e.value, motivo: '${r.codigo} em caminho'));
+    }
+    acoes.lancar(ms);
+    final atualizada = r
+        .copyWith(
+          atendidos: q,
+          enviados: [for (final m in ms) (item: m.item, lote: m.lote, validade: m.validade, quantidade: m.quantidade)],
+          etapa: (rotulo: 'Baixa', quem: _quem, quando: agora, texto: null),
+        )
+        .copyWith(
+          situacao: SituacaoRequisicao.emCaminho,
+          etapa: (rotulo: 'Em caminho', quem: levadoPor!.trim(), quando: agora, texto: 'Levado por ${levadoPor.trim()}'),
+        );
+    _trocar(atualizada);
+    return atualizada;
+  }
+
+  /// Chegou no destino: quem recebe confere e dá a entrada. O que faltou fica
+  /// registrado como divergência (sai do "em caminho" com justificativa).
+  RequisicaoEstoque receber(String codigo, {Map<String, double>? recebidos}) {
+    final r = _achar(codigo);
+    if (r.situacao != SituacaoRequisicao.emCaminho) throw StateError('${r.codigo} não está em caminho.');
+    final rec = {for (final e in r.atendidos.entries) e.key: recebidos?[e.key] ?? e.value};
+    for (final e in rec.entries) {
+      if (e.value < 0 || e.value > (r.atendidos[e.key] ?? 0) + 1e-9) throw ArgumentError('Recebido não pode passar do que foi enviado.');
+    }
+    final acoes = ref.read(acoesEstoqueProvider);
+    final op = acoes.operacoes();
+    final agora = DateTime.now();
+    final ms = <Movimento>[];
+    for (final p in RegrasRequisicao.repartir(r.enviados, rec)) {
+      if (p.entra > 0) {
+        ms.add(
+          Movimento(
+            id: acoes.novoId(),
+            tipo: TipoMovimento.transferencia,
+            item: p.lote.item,
+            quantidade: p.entra,
+            quando: agora,
+            quem: _quem,
+            origem: RegrasRequisicao.localTransito,
+            destino: r.destino,
+            lote: p.lote.lote,
+            validade: p.lote.validade,
+            documento: r.codigo,
+            motivo: '${r.codigo} recebida',
+          ),
+        );
+      }
+      if (p.falta > 1e-9) {
+        ms.add(op.ajuste(item: p.lote.item, local: RegrasRequisicao.localTransito, diferenca: -p.falta, justificativa: 'Divergência na ${r.codigo}: não chegou', lote: p.lote.lote));
+      }
+    }
+    acoes.lancar(ms);
+    final faltou = rec.entries.any((e) => e.value < (r.atendidos[e.key] ?? 0) - 1e-9);
+    final cad = ref.read(cadastrosProvider);
+    final atualizada = r.copyWith(
+      situacao: faltou ? SituacaoRequisicao.comDivergencia : SituacaoRequisicao.recebida,
+      recebidos: rec,
+      etapa: (
+        rotulo: 'Entrada',
+        quem: _quem,
+        quando: agora,
+        texto: faltou
+            ? 'Faltou: ${[for (final e in rec.entries) if (e.value < (r.atendidos[e.key] ?? 0)) '${((r.atendidos[e.key] ?? 0) - e.value).toStringAsFixed(0)} ${cad.item(e.key)?.descricao ?? e.key}'].join(', ')}'
+            : 'Tudo conferido',
+      ),
+    );
+    _trocar(atualizada);
+    return atualizada;
+  }
+
+  void recusar(String codigo, {required String motivo}) {
+    final r = _achar(codigo);
+    if (r.situacao != SituacaoRequisicao.aberta) throw StateError('Só dá para recusar uma requisição aberta.');
+    if (motivo.trim().length < 3) throw ArgumentError('Diga o motivo da recusa.');
+    _trocar(r.copyWith(situacao: SituacaoRequisicao.recusada, etapa: (rotulo: 'Recusada', quem: _quem, quando: DateTime.now(), texto: motivo.trim())));
+  }
+}

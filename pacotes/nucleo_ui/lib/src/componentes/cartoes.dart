@@ -235,9 +235,12 @@ class Etiqueta extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icone != null) ...[Icon(icone, size: 14, color: c), const SizedBox(width: 4)],
-          Text(
-            texto,
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c),
+          // texto longo quebra a linha (nunca estoura nem corta)
+          Flexible(
+            child: Text(
+              texto,
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c),
+            ),
           ),
         ],
       ),

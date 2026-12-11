@@ -11,7 +11,7 @@ import 'identidade_modulo.dart';
 
 /// Telas que abrem no celular. As outras (cadastros, configurações, kits,
 /// equipe e acessos, grades) ficam no computador; o link direto ainda abre.
-const telasNoCelular = {'/estoque', '/estoque/mapa', '/estoque/atendimentos', '/estoque/leitor', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade', '/estoque/inventario', '/estoque/relatorios', '/compras', '/patrimonio/inventario'};
+const telasNoCelular = {'/estoque', '/estoque/mapa', '/estoque/atendimentos', '/estoque/leitor', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade', '/estoque/inventario', '/estoque/relatorios', '/compras', '/patrimonio/inventario', '/estoque/requisicoes', '/estoque/balcao'};
 
 final _sombra = [BoxShadow(color: const Color(0xFF0F172A).withValues(alpha: .12), blurRadius: 28, offset: const Offset(0, 10))];
 

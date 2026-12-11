@@ -80,6 +80,12 @@ class EstoqueAcoes {
     }
   }
 
+  /// Para a requisição: as operações com as regras e o lançamento dos
+  /// movimentos já montados (com o aviso ao Compras).
+  OperacoesEstoque operacoes() => _op();
+  String novoId() => _novoId();
+  List<Movimento> lancar(List<Movimento> ms) => _somar(ms);
+
   List<Movimento> entrada({required String item, required String local, required double quantidade, required double custoUnitario, String? lote, DateTime? validade, String? documento}) =>
       _somar(_op().entrada(item: item, local: local, quantidade: quantidade, custoUnitario: custoUnitario, lote: lote, validade: validade, documento: documento));
 

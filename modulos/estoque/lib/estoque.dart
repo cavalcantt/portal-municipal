@@ -8,7 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:nucleo/nucleo.dart';
 
 import 'src/telas/atendimentos_tela.dart';
+import 'src/telas/balcao_tela.dart';
 import 'src/telas/configuracoes_tela.dart';
+import 'src/telas/crachas_tela.dart';
 import 'src/telas/estrutura_tela.dart';
 import 'src/telas/etiquetas_tela.dart';
 import 'src/telas/inventario_tela.dart';
@@ -20,16 +22,19 @@ import 'src/telas/movimentacoes_tela.dart';
 import 'src/telas/operacao_tela.dart';
 import 'src/telas/painel_tela.dart';
 import 'src/telas/relatorios_tela.dart';
+import 'src/telas/requisicoes_estoque_tela.dart';
 import 'src/telas/validade_tela.dart';
 
 export 'src/dados/consulta_produto.dart' show ConsultaProduto, consultaProdutoProvider, FalhaLeitura;
 export 'src/dados/providers.dart'
     show motorProvider, alertasProvider, atendimentosProvider, kitsProvider, lancamentosProvider, acoesEstoqueProvider, EstoqueAcoes, configuracaoProvider, enderecosProvider;
+export 'src/dados/requisicoes.dart' show requisicoesEstoqueProvider, RequisicoesEstoqueNotifier;
 export 'src/dominio/configuracao.dart';
 export 'src/dominio/enderecos.dart';
 export 'src/dominio/leitura.dart';
 export 'src/dominio/motor.dart' show MotorEstoque, AlertaEstoque, TipoAlerta, Saldo, SaldoInsuficiente;
 export 'src/dominio/perfil.dart';
+export 'src/dominio/requisicao.dart';
 export 'src/dominio/servicos.dart' show KitServico, Atendimento, EtapaAtendimento;
 export 'src/telas/operacao_tela.dart' show OperacaoTela, TipoOperacao;
 export 'src/telas/painel_tela.dart' show PainelEstoqueTela;
@@ -104,6 +109,11 @@ final moduloEstoque = DefinicaoModulo(
       _t('/estoque/estrutura', 'Estrutura do estoque', 'Estoque, categorias e itens', Icons.account_tree_rounded, _operacao, () => const EstruturaTela()),
       _t('/estoque/movimentacoes', 'Movimentações', 'Entradas, saídas, transferências e ajustes', Icons.swap_vert_rounded, _operacao, () => const MovimentacoesTela()),
       _t('/estoque/mapa', 'Mapa do estoque', 'Prateleiras por local', Icons.grid_view_rounded, _gestao, () => const MapaEstoqueTela()),
+    ]),
+    GrupoTelas('Requisições', [
+      _t('/estoque/requisicoes', 'Requisições', 'Balcão e filiais: baixa, em caminho e entrada', Icons.assignment_outlined, _operacao, () => const RequisicoesEstoqueTela()),
+      _t('/estoque/balcao', 'Balcão (tablet)', 'A pessoa pede o material sozinha', Icons.tablet_android_rounded, _operacao, () => const BalcaoTela()),
+      _t('/estoque/crachas', 'Pessoas e crachás', 'Quem retira e o crachá NFC e QR', Icons.badge_outlined, _gestao, () => const CrachasTela()),
     ]),
     GrupoTelas('Serviços', [
       _t('/estoque/atendimentos', 'Baixa por serviço', 'Kit inteiro de uma vez e o custo', Icons.assignment_turned_in_outlined, _operacao, () => const AtendimentosTela()),
