@@ -51,10 +51,7 @@ Future<void> abrirPedidoDeCompra(BuildContext context, WidgetRef ref, {String? i
               ),
               if (escolhido != null) ...[
                 const SizedBox(height: Espaco.p),
-                Text(
-                  'Tem ${Formato.quantidade(motor.saldoItem(escolhido!.codigo))} ${escolhido!.unidade} · mínimo ${Formato.quantidade(escolhido!.minimo)}',
-                  style: t.bodySmall,
-                ),
+                Text('Tem ${Formato.quantidade(motor.saldoItem(escolhido!.codigo))} ${escolhido!.unidade} · mínimo ${Formato.quantidade(escolhido!.minimo)}', style: t.bodySmall),
               ],
               const SizedBox(height: Espaco.m),
               TextField(
@@ -71,12 +68,7 @@ Future<void> abrirPedidoDeCompra(BuildContext context, WidgetRef ref, {String? i
                 decoration: const InputDecoration(labelText: 'Motivo', hintText: 'Para que precisa e para quando'),
               ),
               const SizedBox(height: Espaco.p),
-              LinhaInterruptor(
-                titulo: 'É urgente',
-                subtitulo: 'Compras vê este pedido primeiro',
-                valor: urgente,
-                aoMudar: (v) => atualizar(() => urgente = v),
-              ),
+              LinhaInterruptor(titulo: 'É urgente', subtitulo: 'Compras vê este pedido primeiro', valor: urgente, aoMudar: (v) => atualizar(() => urgente = v)),
             ],
           ),
           principal: 'Enviar para compras',
@@ -103,11 +95,7 @@ Future<void> abrirPedidoDeCompra(BuildContext context, WidgetRef ref, {String? i
         ),
       );
   if (!context.mounted) return;
-  await mostrarSucessoCaixa(
-    context,
-    titulo: 'Pedido enviado!',
-    texto: '${Formato.quantidade(qtd)} ${escolhido!.unidade} de ${escolhido!.rotulo} foi para o time de compras.',
-  );
+  await mostrarSucessoCaixa(context, titulo: 'Pedido enviado!', texto: '${Formato.quantidade(qtd)} ${escolhido!.unidade} de ${escolhido!.rotulo} foi para o time de compras.');
 }
 
 /// Quanto sugerir: o que falta para o mínimo, ou uma unidade.

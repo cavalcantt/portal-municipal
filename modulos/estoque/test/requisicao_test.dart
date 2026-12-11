@@ -33,8 +33,19 @@ void main() {
     final n = c.read(requisicoesEstoqueProvider.notifier);
     n.pedirRetirada(local: 'ALM', pessoa: 'P001', itens: const [(item: '28', quantidade: 1)]);
     expect(() => n.pedirRetirada(local: 'ALM', pessoa: 'P001', itens: const [(item: '28', quantidade: 1)]), throwsStateError);
-    final r = n.pedirRetirada(local: 'ALM', pessoa: 'P001', itens: const [(item: '28', quantidade: 1)], motivo: MotivoRepeticao.emergencia);
-    expect(r.motivo, MotivoRepeticao.emergencia);
+    final r = n.pedirRetirada(local: 'ALM', pessoa: 'P001', itens: const [(item: '28', quantidade: 1)], motivo: 'Crítico ou emergência');
+    expect(r.motivo, 'Crítico ou emergência');
+  });
+
+  test('item crítico espera o gestor; aprovar devolve para a fila do almoxarifado', () {
+    final c = criar();
+    final n = c.read(requisicoesEstoqueProvider.notifier);
+    c.read(configuracaoProvider.notifier).salvar(c.read(configuracaoProvider).copyWith(itensCriticos: ['29']));
+    final r = n.pedirRetirada(local: 'ALM', pessoa: 'P003', itens: const [(item: '29', quantidade: 1)]);
+    expect(r.situacao, SituacaoRequisicao.aguardandoAprovacao);
+    expect(() => n.atender(r.codigo), throwsStateError);
+    expect(n.aprovar(r.codigo).situacao, SituacaoRequisicao.aberta);
+    expect(n.atender(r.codigo, recebidoPor: 'Marta Ribeiro').recebidoPor, 'Marta Ribeiro');
   });
 
   test('não deixa pedir mais do que tem no almoxarifado', () {
@@ -54,7 +65,10 @@ void main() {
     expect(saldo(c, '34', 'FL1'), 0);
     expect(saldo(c, '34', RegrasRequisicao.localTransito), closeTo(3, 1e-9));
 
-    final recebida = n.receber(r.codigo, recebidos: const {'34': 2});
+    // chegou menos: sem o motivo da divergência a entrada não é aceita
+    expect(() => n.receber(r.codigo, recebidos: const {'34': 2}), throwsArgumentError);
+    final recebida = n.receber(r.codigo, recebidos: const {'34': 2}, divergencia: (motivo: 'Faltou na caixa', observacao: null));
+    expect(recebida.divergencia?.motivo, 'Faltou na caixa');
     expect(recebida.situacao, SituacaoRequisicao.comDivergencia);
     expect(recebida.faltas, {'34': 1.0});
     expect(saldo(c, '34', 'FL1'), closeTo(2, 1e-9));

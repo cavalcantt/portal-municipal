@@ -153,7 +153,13 @@ class _ItensSaldosTelaState extends ConsumerState<ItensSaldosTela> {
               ColunaGrade(chave: 'descricao', titulo: 'Descrição', texto: (i) => i.descricao, largura: 300),
               ColunaGrade(chave: 'categoria', titulo: 'Categoria', texto: (i) => i.categoria.nome, largura: 180, agrupavel: true),
               ColunaGrade(chave: 'unidade', titulo: 'Un.', texto: (i) => i.unidade, largura: 60),
-              ColunaGrade(chave: 'saldo', titulo: 'Disponível', texto: (_) => '', numero: (i) => motor.disponivelItem(i.codigo, hoje: hoje), largura: 100),
+              ColunaGrade(
+                chave: 'saldo',
+                titulo: 'Disponível',
+                texto: (_) => '',
+                numero: (i) => motor.disponivelItem(i.codigo, hoje: hoje),
+                largura: 100,
+              ),
               ColunaGrade(
                 chave: 'vencido',
                 titulo: 'Vencido',
@@ -236,12 +242,7 @@ class _CartaoMaterial extends ConsumerWidget {
                     const SizedBox(height: 2),
                     // só onde está e o código: o resto abre no detalhe
                     Text(
-                      [
-                        'Nº ${item.codigo}',
-                        if (porLocal.isNotEmpty) nomeLocal(cad, porLocal.keys.first),
-                        if (porLocal.length > 1) '+${porLocal.length - 1}',
-                        if (!item.ativo) 'inativo',
-                      ].join(' · '),
+                      ['Nº ${item.codigo}', if (porLocal.isNotEmpty) nomeLocal(cad, porLocal.keys.first), if (porLocal.length > 1) '+${porLocal.length - 1}', if (!item.ativo) 'inativo'].join(' · '),
                       style: t.bodySmall,
                     ),
                   ],

@@ -105,11 +105,16 @@ class _ModalPadrao extends StatelessWidget {
                           alignment: WrapAlignment.end,
                           spacing: Espaco.m,
                           runSpacing: Espaco.p,
-                          children: [for (final b in botoes) if (b is! Spacer) b],
+                          children: [
+                            for (final b in botoes)
+                              if (b is! Spacer) b,
+                          ],
                         )
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.end,
-                          children: [for (final (i, b) in botoes.indexed) ...[if (i > 0 && b is! Spacer && botoes[i - 1] is! Spacer) const SizedBox(width: Espaco.m), b]],
+                          children: [
+                            for (final (i, b) in botoes.indexed) ...[if (i > 0 && b is! Spacer && botoes[i - 1] is! Spacer) const SizedBox(width: Espaco.m), b],
+                          ],
                         ),
                 ),
               ],

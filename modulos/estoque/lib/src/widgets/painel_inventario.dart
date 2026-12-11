@@ -41,12 +41,7 @@ class _PainelInventarioState extends ConsumerState<PainelInventario> {
         const SizedBox(height: Espaco.g),
 
         if (aberta == null)
-          _Abrir(
-            locais: locais,
-            local: _local,
-            aoMudarLocal: (v) => setState(() => _local = v),
-            aoAbrir: () => ref.read(inventariosProvider.notifier).abrir(_local),
-          )
+          _Abrir(locais: locais, local: _local, aoMudarLocal: (v) => setState(() => _local = v), aoAbrir: () => ref.read(inventariosProvider.notifier).abrir(_local))
         else
           _Andamento(contagem: aberta, motor: motor, aoFechar: () => _fechar(context, aberta)),
 
@@ -61,11 +56,7 @@ class _PainelInventarioState extends ConsumerState<PainelInventario> {
             children: [
               ChoiceChip(label: const Text('Todos'), selected: !_soFaltando, onSelected: (_) => setState(() => _soFaltando = false)),
               const SizedBox(width: Espaco.p),
-              ChoiceChip(
-                label: Text('Falta contar ${aberta.itens.length - aberta.contados.length}'),
-                selected: _soFaltando,
-                onSelected: (_) => setState(() => _soFaltando = true),
-              ),
+              ChoiceChip(label: Text('Falta contar ${aberta.itens.length - aberta.contados.length}'), selected: _soFaltando, onSelected: (_) => setState(() => _soFaltando = true)),
             ],
           ),
           const SizedBox(height: Espaco.m),
@@ -172,16 +163,16 @@ class _PainelInventarioState extends ConsumerState<PainelInventario> {
                   child: Row(
                     children: [
                       Expanded(child: Text(cad.item(d.item)?.rotulo ?? d.item, style: t.bodySmall)),
-                      Text(
-                        'sistema ${Formato.quantidade(d.sistema)} · contado ${Formato.quantidade(d.contado)}',
-                        style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-                      ),
+                      Text('sistema ${Formato.quantidade(d.sistema)} · contado ${Formato.quantidade(d.contado)}', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
               if (difs.isNotEmpty) ...[
                 const SizedBox(height: Espaco.m),
-                TextField(controller: motivo, decoration: const InputDecoration(labelText: 'Motivo dos ajustes')),
+                TextField(
+                  controller: motivo,
+                  decoration: const InputDecoration(labelText: 'Motivo dos ajustes'),
+                ),
               ],
             ],
           ),
@@ -303,13 +294,11 @@ class _LinhaContagem extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                feito ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                size: 20,
-                color: feito ? (bate ? Cores.sucesso : Cores.alerta) : Cores.textoFraco,
-              ),
+              Icon(feito ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: feito ? (bate ? Cores.sucesso : Cores.alerta) : Cores.textoFraco),
               const SizedBox(width: Espaco.p),
-              Expanded(child: Text(nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
+              Expanded(
+                child: Text(nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+              ),
             ],
           ),
           const SizedBox(height: Espaco.p),
@@ -317,20 +306,12 @@ class _LinhaContagem extends StatelessWidget {
             children: [
               Text('sistema ${Formato.quantidade(sistema)} $unidade', style: t.bodySmall),
               const Spacer(),
-              IconButton.filledTonal(
-                tooltip: 'Menos um',
-                onPressed: () => aoContar((contado ?? 0) - 1),
-                icon: const Icon(Icons.remove_rounded),
-              ),
+              IconButton.filledTonal(tooltip: 'Menos um', onPressed: () => aoContar((contado ?? 0) - 1), icon: const Icon(Icons.remove_rounded)),
               SizedBox(
                 width: 62,
                 child: Text(feito ? Formato.quantidade(contado!) : '—', textAlign: TextAlign.center, style: t.titleMedium),
               ),
-              IconButton.filledTonal(
-                tooltip: 'Mais um',
-                onPressed: () => aoContar((contado ?? 0) + 1),
-                icon: const Icon(Icons.add_rounded),
-              ),
+              IconButton.filledTonal(tooltip: 'Mais um', onPressed: () => aoContar((contado ?? 0) + 1), icon: const Icon(Icons.add_rounded)),
             ],
           ),
         ],

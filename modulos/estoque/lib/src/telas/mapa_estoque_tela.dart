@@ -146,8 +146,7 @@ class _MapaEstoqueTelaState extends ConsumerState<MapaEstoqueTela> {
                         valorSelecionado: local.codigo,
                         proporcional: true,
                         itens: [
-                          for (final l in comPrateleira)
-                            ItemCapsula(valor: l.codigo, rotulo: l.nome, icone: l.tipo.icone, badge: '${enderecos.ocupadosEm(l.codigo).length}/${l.enderecos.length}'),
+                          for (final l in comPrateleira) ItemCapsula(valor: l.codigo, rotulo: l.nome, icone: l.tipo.icone, badge: '${enderecos.ocupadosEm(l.codigo).length}/${l.enderecos.length}'),
                         ],
                         aoMudar: (v) => setState(() => _local = v),
                       )

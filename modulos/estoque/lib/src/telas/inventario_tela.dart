@@ -94,35 +94,35 @@ class _InventarioTelaState extends ConsumerState<InventarioTela> {
             ),
           )
         else
-        BarraAcoesLista(
-          acoes: [
-            if (aberta == null)
-              AlvoAjuda(
-                id: 'nova',
-                child: Wrap(
-                  spacing: Espaco.p,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 240,
-                      child: DropdownButtonFormField<String>(
-                        isExpanded: true,
-                        initialValue: _local,
-                        decoration: const InputDecoration(labelText: 'Local', isDense: true),
-                        items: [for (final l in cad.locais) DropdownMenuItem(value: l.codigo, child: Text(l.nome))],
-                        onChanged: (v) => setState(() => _local = v ?? _local),
+          BarraAcoesLista(
+            acoes: [
+              if (aberta == null)
+                AlvoAjuda(
+                  id: 'nova',
+                  child: Wrap(
+                    spacing: Espaco.p,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 240,
+                        child: DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: _local,
+                          decoration: const InputDecoration(labelText: 'Local', isDense: true),
+                          items: [for (final l in cad.locais) DropdownMenuItem(value: l.codigo, child: Text(l.nome))],
+                          onChanged: (v) => setState(() => _local = v ?? _local),
+                        ),
                       ),
-                    ),
-                    FilledButton.icon(
-                      onPressed: () => ref.read(inventariosProvider.notifier).abrir(_local),
-                      icon: const Icon(Icons.fact_check_outlined, size: 18),
-                      label: const Text('Abrir contagem'),
-                    ),
-                  ],
+                      FilledButton.icon(
+                        onPressed: () => ref.read(inventariosProvider.notifier).abrir(_local),
+                        icon: const Icon(Icons.fact_check_outlined, size: 18),
+                        label: const Text('Abrir contagem'),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         if (aberta == null && fechadas.isEmpty)
           const EstadoVazio(
             titulo: 'Nenhuma contagem ainda',

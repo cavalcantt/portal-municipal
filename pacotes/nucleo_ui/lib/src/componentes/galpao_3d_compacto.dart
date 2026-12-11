@@ -79,7 +79,10 @@ class Galpao3DCompacto extends StatelessWidget {
                 right: Espaco.m,
                 child: IgnorePointer(
                   child: Center(
-                    child: FittedBox(fit: BoxFit.scaleDown, child: FaixaTour(titulo: faixaTour!.titulo, texto: faixaTour!.texto, passo: 0, total: 0)),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: FaixaTour(titulo: faixaTour!.titulo, texto: faixaTour!.texto, passo: 0, total: 0),
+                    ),
                   ),
                 ),
               ),
@@ -89,11 +92,7 @@ class Galpao3DCompacto extends StatelessWidget {
               Positioned(
                 right: Espaco.m,
                 bottom: Espaco.m,
-                child: _BotaoPainel(
-                  atencao: atencao,
-                  emTour: emTour,
-                  aoTocar: () => _abrirPainel(context),
-                ),
+                child: _BotaoPainel(atencao: atencao, emTour: emTour, aoTocar: () => _abrirPainel(context)),
               ),
 
             if (sel != null)
@@ -101,7 +100,9 @@ class Galpao3DCompacto extends StatelessWidget {
                 left: Espaco.p,
                 right: Espaco.p,
                 bottom: Espaco.p,
-                child: Center(child: CartaoPosicao(celula: sel, aoFechar: aoFecharSelecionada)),
+                child: Center(
+                  child: CartaoPosicao(celula: sel, aoFechar: aoFecharSelecionada),
+                ),
               ),
           ],
         ),

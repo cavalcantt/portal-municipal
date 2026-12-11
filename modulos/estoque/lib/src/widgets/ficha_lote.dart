@@ -104,7 +104,11 @@ class _Linha extends StatelessWidget {
           Expanded(flex: 2, child: Text(rotulo, style: t.bodySmall)),
           Expanded(
             flex: 3,
-            child: Text(valor, textAlign: TextAlign.right, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+            child: Text(
+              valor,
+              textAlign: TextAlign.right,
+              style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),

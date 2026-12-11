@@ -72,13 +72,7 @@ class _PainelValidadeState extends ConsumerState<PainelValidade> {
           child: Row(
             children: [
               Expanded(
-                child: _Numero(
-                  icone: Icons.block_rounded,
-                  cor: Cores.perigo,
-                  rotulo: 'Vencido',
-                  valor: Formato.moedaCurta(valor(const [1])),
-                  detalhe: Formato.plural(na(const [1]).length, 'lote'),
-                ),
+                child: _Numero(icone: Icons.block_rounded, cor: Cores.perigo, rotulo: 'Vencido', valor: Formato.moedaCurta(valor(const [1])), detalhe: Formato.plural(na(const [1]).length, 'lote')),
               ),
               const SizedBox(width: Espaco.m),
               Expanded(

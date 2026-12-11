@@ -9,6 +9,7 @@ import '../dados/providers.dart';
 import '../dominio/assistente.dart';
 import '../dominio/motor.dart';
 import '../dominio/movimento.dart';
+import 'apoio.dart';
 
 /// A resposta pronta para a tela.
 typedef Resposta = ({String texto, List<({String titulo, String detalhe})> linhas, String? caminho, String? rotuloCaminho});
@@ -74,7 +75,10 @@ class _AssistenteState extends ConsumerState<_Assistente> {
 
   /// Toque numa sugestão: a pergunta vai para o campo, pronta para enviar.
   void _sugerir(String pergunta) {
-    _campo.value = TextEditingValue(text: pergunta, selection: TextSelection.collapsed(offset: pergunta.length));
+    _campo.value = TextEditingValue(
+      text: pergunta,
+      selection: TextSelection.collapsed(offset: pergunta.length),
+    );
     _foco.requestFocus();
   }
 
@@ -91,13 +95,7 @@ class _AssistenteState extends ConsumerState<_Assistente> {
       _pensando = true;
     });
     _descer();
-    final r = responder(
-      pergunta,
-      cadastros: ref.read(cadastrosProvider),
-      motor: ref.read(motorProvider),
-      alertas: ref.read(alertasProvider),
-      hoje: ref.read(hojeProvider),
-    );
+    final r = responder(pergunta, cadastros: ref.read(cadastrosProvider), motor: ref.read(motorProvider), alertas: ref.read(alertasProvider), hoje: ref.read(hojeProvider));
     // um respiro para a resposta não pular na tela (sem animações, responde direto)
     if (!MediaQuery.disableAnimationsOf(context)) await Future<void>.delayed(const Duration(milliseconds: 450));
     if (!mounted) return;
@@ -154,10 +152,7 @@ class _AssistenteState extends ConsumerState<_Assistente> {
                     const SizedBox(height: 4),
                     Text('Toque numa pergunta para usar, ou escreva do seu jeito embaixo.', style: t.bodyMedium?.copyWith(color: Cores.textoSuave)),
                     const SizedBox(height: Espaco.g),
-                    for (final a in _sugestoes) ...[
-                      _Sugestao(texto: a.texto, aoTocar: () => _sugerir(a.texto)),
-                      const SizedBox(height: Espaco.p),
-                    ],
+                    for (final a in _sugestoes) ...[_Sugestao(texto: a.texto, aoTocar: () => _sugerir(a.texto)), const SizedBox(height: Espaco.p)],
                   ],
                 )
               : ListView(
@@ -171,7 +166,10 @@ class _AssistenteState extends ConsumerState<_Assistente> {
                           child: Container(
                             margin: const EdgeInsets.only(bottom: Espaco.m, left: Espaco.xg),
                             padding: const EdgeInsets.symmetric(horizontal: Espaco.g, vertical: Espaco.m - 2),
-                            decoration: BoxDecoration(color: cor, borderRadius: const BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(18), bottomLeft: Radius.circular(18), bottomRight: Radius.circular(6))),
+                            decoration: BoxDecoration(
+                              color: cor,
+                              borderRadius: const BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(18), bottomLeft: Radius.circular(18), bottomRight: Radius.circular(6)),
+                            ),
                             child: Text(fala.texto, style: t.bodyMedium?.copyWith(color: Colors.white)),
                           ),
                         )
@@ -200,7 +198,9 @@ class _AssistenteState extends ConsumerState<_Assistente> {
               padding: const EdgeInsets.symmetric(horizontal: Espaco.g),
               itemCount: _sugestoes.length,
               separatorBuilder: (_, _) => const SizedBox(width: Espaco.p),
-              itemBuilder: (_, i) => Center(child: ActionChip(label: Text(_sugestoes[i].texto), onPressed: () => _sugerir(_sugestoes[i].texto))),
+              itemBuilder: (_, i) => Center(
+                child: ActionChip(label: Text(_sugestoes[i].texto), onPressed: () => _sugerir(_sugestoes[i].texto)),
+              ),
             ),
           ),
 
@@ -224,7 +224,10 @@ class _AssistenteState extends ConsumerState<_Assistente> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: BorderSide.none),
                     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: BorderSide.none),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: BorderSide(color: cor.withValues(alpha: .4))),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(26),
+                      borderSide: BorderSide(color: cor.withValues(alpha: .4)),
+                    ),
                   ),
                 ),
               ),
@@ -259,7 +262,9 @@ class _Sugestao extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: Espaco.g, vertical: 14),
         child: Row(
           children: [
-            Expanded(child: Text(texto, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
+            Expanded(
+              child: Text(texto, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+            ),
             const Icon(Icons.north_west_rounded, size: 18, color: Cores.textoFraco),
           ],
         ),
@@ -293,7 +298,10 @@ class _Resposta extends StatelessWidget {
                   children: [
                     Expanded(child: Text(l.titulo, style: t.bodySmall)),
                     const SizedBox(width: Espaco.p),
-                    Text(l.detalhe, style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Cores.texto)),
+                    Text(
+                      l.detalhe,
+                      style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: Cores.texto),
+                    ),
                   ],
                 ),
               ),
@@ -302,6 +310,8 @@ class _Resposta extends StatelessWidget {
             const SizedBox(height: Espaco.p),
             TextButton.icon(
               onPressed: () {
+                // a resposta pode apontar para o Compras, que pode não estar no contrato
+                if (resposta.caminho!.startsWith('/compras')) return irParaModulo(context, ModuloId.compras, resposta.caminho!);
                 Navigator.of(context).maybePop();
                 context.go(resposta.caminho!);
               },
@@ -316,13 +326,7 @@ class _Resposta extends StatelessWidget {
 }
 
 /// Monta a resposta: interpreta a pergunta e busca os números de agora.
-Resposta responder(
-  String pergunta, {
-  required Cadastros cadastros,
-  required MotorEstoque motor,
-  required List<AlertaEstoque> alertas,
-  required DateTime hoje,
-}) {
+Resposta responder(String pergunta, {required Cadastros cadastros, required MotorEstoque motor, required List<AlertaEstoque> alertas, required DateTime hoje}) {
   final lida = interpretarPergunta(pergunta, cadastros);
   switch (lida.assunto) {
     case AssuntoPergunta.valor:
@@ -347,15 +351,10 @@ Resposta responder(
       if (faltando.isEmpty) return (texto: 'Nada abaixo do mínimo. O estoque está completo.', linhas: const [], caminho: null, rotuloCaminho: null);
       final sem = faltando.where((a) => a.tipo == TipoAlerta.semSaldo).length;
       return (
-        texto: sem > 0
-            ? '${Formato.plural(faltando.length, 'item', 'itens')} para repor, $sem já sem nenhum.'
-            : '${Formato.plural(faltando.length, 'item', 'itens')} abaixo do mínimo.',
+        texto: sem > 0 ? '${Formato.plural(faltando.length, 'item', 'itens')} para repor, $sem já sem nenhum.' : '${Formato.plural(faltando.length, 'item', 'itens')} abaixo do mínimo.',
         linhas: [
           for (final a in faltando.take(8))
-            (
-              titulo: cadastros.item(a.item)?.rotulo ?? a.item,
-              detalhe: '${Formato.quantidade(motor.saldoItem(a.item))} de ${Formato.quantidade(cadastros.item(a.item)?.minimo ?? 0)}',
-            ),
+            (titulo: cadastros.item(a.item)?.rotulo ?? a.item, detalhe: '${Formato.quantidade(motor.saldoItem(a.item))} de ${Formato.quantidade(cadastros.item(a.item)?.minimo ?? 0)}'),
         ],
         caminho: '/compras',
         rotuloCaminho: 'Cotar o que falta',
@@ -405,9 +404,7 @@ Resposta responder(
       final saidas = doDia.where((m) => m.tipo == TipoMovimento.saida).length;
       return (
         texto: '${Formato.plural(doDia.length, 'lançamento')} hoje: $entradas de entrada e $saidas de saída.',
-        linhas: [
-          for (final m in doDia.reversed.take(8)) (titulo: cadastros.item(m.item)?.rotulo ?? m.item, detalhe: '${m.tipo.rotulo} · ${Formato.quantidade(m.quantidade)}'),
-        ],
+        linhas: [for (final m in doDia.reversed.take(8)) (titulo: cadastros.item(m.item)?.rotulo ?? m.item, detalhe: '${m.tipo.rotulo} · ${Formato.quantidade(m.quantidade)}')],
         caminho: '/estoque/movimentacoes',
         rotuloCaminho: 'Ver as movimentações',
       );

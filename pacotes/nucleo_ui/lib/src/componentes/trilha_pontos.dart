@@ -55,17 +55,17 @@ class TrilhaPontos extends StatelessWidget {
             // nome da etapa atual, em cima do ponto dela
             Align(
               alignment: Alignment(posicao * 2 - 1, 0),
-              child: Text(rotulo, style: t.bodySmall?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, color: c)),
+              child: Text(
+                rotulo,
+                style: t.bodySmall?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, color: c),
+              ),
             ),
             const SizedBox(height: Espaco.xs),
             SizedBox(
               height: 26,
               child: Row(
                 children: [
-                  for (var i = 0; i < etapas.length; i++) ...[
-                    if (i > 0) Expanded(child: _Pontilhado(cor: feita(i) || (!concluida && i == atual) ? c : Cores.bordaForte)),
-                    ponto(i),
-                  ],
+                  for (var i = 0; i < etapas.length; i++) ...[if (i > 0) Expanded(child: _Pontilhado(cor: feita(i) || (!concluida && i == atual) ? c : Cores.bordaForte)), ponto(i)],
                 ],
               ),
             ),

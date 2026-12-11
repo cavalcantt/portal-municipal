@@ -137,8 +137,24 @@ class _PintorCaixas extends CustomPainter {
     final pDir = face([pt(x1, y0, z1), pt(x1, y1, z1), pt(x1, y1, z0), pt(x1, y0, z0)]);
 
     final r = Offset.zero & const Size(1, 1);
-    canvas.drawPath(pEsq, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [esquerda, Color.lerp(esquerda, Colors.black, .05)!]).createShader(pEsq.getBounds().isEmpty ? r : pEsq.getBounds()));
-    canvas.drawPath(pDir, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [direita, Color.lerp(direita, Colors.black, .08)!]).createShader(pDir.getBounds().isEmpty ? r : pDir.getBounds()));
+    canvas.drawPath(
+      pEsq,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [esquerda, Color.lerp(esquerda, Colors.black, .05)!],
+        ).createShader(pEsq.getBounds().isEmpty ? r : pEsq.getBounds()),
+    );
+    canvas.drawPath(
+      pDir,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [direita, Color.lerp(direita, Colors.black, .08)!],
+        ).createShader(pDir.getBounds().isEmpty ? r : pDir.getBounds()),
+    );
     canvas.drawPath(pTopo, Paint()..color = topo);
 
     // arestas suaves (luz batendo na quina)

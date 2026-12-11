@@ -6,10 +6,13 @@ import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dados/providers.dart';
+import '../dados/requisicoes.dart';
 import '../dominio/motor.dart';
 import '../dominio/movimento.dart';
+import '../dominio/requisicao.dart';
 import 'apoio.dart';
 import 'ficha_item.dart';
+import 'requisicao_acoes.dart';
 
 const _dias = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
 const _meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -48,6 +51,10 @@ class PainelCelular extends ConsumerWidget {
     final doDia = semana.last;
     final saldo7 = semana.fold(0.0, (s, d) => s + d.entradas - d.saidas);
     final nome = (u?.nome ?? '').split(' ').first;
+    final esperando = [
+      for (final r in ref.watch(requisicoesEstoqueProvider))
+        if (r.situacao == SituacaoRequisicao.aguardandoAprovacao) r,
+    ];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -123,17 +130,63 @@ class PainelCelular extends ConsumerWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _Mini(
-                  icone: Icons.north_east_rounded,
-                  cor: cor,
-                  valor: Formato.moedaCurta(doDia.saidas),
-                  rotulo: 'Saiu hoje',
-                  aoTocar: () => context.go('/estoque/movimentacoes'),
-                ),
+                child: _Mini(icone: Icons.north_east_rounded, cor: cor, valor: Formato.moedaCurta(doDia.saidas), rotulo: 'Saiu hoje', aoTocar: () => context.go('/estoque/movimentacoes')),
               ),
             ],
           ),
         ),
+        // o que espera o gestor: pedidos com item crítico, aprova num toque
+        if (esperando.isNotEmpty) ...[
+          const SizedBox(height: 28),
+          _Cabeca(titulo: 'Esperando a sua aprovação', contagem: esperando.length),
+          const SizedBox(height: 12),
+          for (final r in esperando)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _Cartao(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const _Chip(texto: 'Item crítico', cor: Cores.alerta),
+                        if (r.motivo != null) ...[
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: _Chip(texto: r.motivo!, cor: Cores.alerta),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      r.tipo == TipoRequisicao.transferencia
+                          ? '${r.codigo} · ${cad.local(r.origem)?.nome ?? r.origem} → ${cad.local(r.destino ?? '')?.nome ?? r.destino}'
+                          : '${r.codigo} · ${r.solicitante}',
+                      style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    Text(resumoItens(cad, r.itens), style: t.bodySmall),
+                    const SizedBox(height: 12),
+                    if (ref.read(requisicoesEstoqueProvider.notifier).podeAprovar)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(onPressed: () => abrirRecusaRequisicao(context, ref, r), child: const Text('Recusar')),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: FilledButton.icon(onPressed: () => aprovarRequisicao(context, ref, r), icon: const Icon(Icons.verified_outlined, size: 18), label: const Text('Aprovar')),
+                          ),
+                        ],
+                      )
+                    else
+                      Text('O gestor aprova antes de sair.', style: t.bodySmall),
+                  ],
+                ),
+              ),
+            ),
+        ],
         const SizedBox(height: 28),
         _Cabeca(titulo: 'Precisa de atenção', contagem: urgentes.length),
         const SizedBox(height: 12),
@@ -286,10 +339,7 @@ class _Cabeca extends StatelessWidget {
           child: Row(
             children: [
               Flexible(
-                child: Text(
-                  titulo,
-                  style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 18),
-                ),
+                child: Text(titulo, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 18)),
               ),
               if (contagem != null && contagem! > 0) ...[const SizedBox(width: 8), _Chip(texto: '$contagem', cor: Cores.perigo)],
             ],
@@ -322,10 +372,7 @@ class _CartaoAlerta extends StatelessWidget {
         children: [
           _Chip(texto: alerta.tipo.rotulo, cor: cor),
           const SizedBox(height: 12),
-          Text(
-            nome,
-            style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
+          Text(nome, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(alerta.explicacao, style: t.bodySmall),
         ],
@@ -371,10 +418,7 @@ class _LinhaMovimento extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  nome,
-                  style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
-                ),
+                Text(nome, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 1),
                 Text('${m.tipo.rotulo} · ${_quando(m.quando, agora)}', style: t.bodySmall),
               ],

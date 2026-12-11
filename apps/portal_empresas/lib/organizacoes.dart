@@ -12,7 +12,9 @@ const _empresas = {
     tipo: TipoOrganizacao.empresa,
     corPrincipal: Color(0xFF002B6D),
     brasao: 'assets/marca/cardassi.png',
-    modulosContratados: {ModuloId.almoxarifado, ModuloId.identificacao, ModuloId.compras, ModuloId.patrimonio, ModuloId.equipe},
+    // 11/12/2026: por enquanto a Cardassi contratou só o Controle de estoque
+    // (os outros módulos ficam prontos, escondidos)
+    modulosContratados: {ModuloId.almoxarifado},
   ),
   'demonstracao': Organizacao(
     nome: 'Empresa Demonstração',

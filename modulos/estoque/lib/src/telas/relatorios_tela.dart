@@ -63,13 +63,7 @@ class _RelatoriosTelaState extends ConsumerState<RelatoriosTela> {
                 for (final tipo in TipoRelatorio.values)
                   Padding(
                     padding: const EdgeInsets.only(bottom: Espaco.p),
-                    child: OpcaoLista(
-                      titulo: tipo.rotulo,
-                      subtitulo: tipo.explicacao,
-                      marcada: tipo == _tipo,
-                      icone: _icone(tipo),
-                      onTap: () => setState(() => _tipo = tipo),
-                    ),
+                    child: OpcaoLista(titulo: tipo.rotulo, subtitulo: tipo.explicacao, marcada: tipo == _tipo, icone: _icone(tipo), onTap: () => setState(() => _tipo = tipo)),
                   ),
               ],
             ),
@@ -86,7 +80,9 @@ class _RelatoriosTelaState extends ConsumerState<RelatoriosTela> {
             grupos: [
               GrupoFiltro('Setor', [for (final s in cad.setores) s.nome]),
             ],
-            selecionados: {'Setor': _setor == null ? <String>{} : {_setor!}},
+            selecionados: {
+              'Setor': _setor == null ? <String>{} : {_setor!},
+            },
             aoMudarSelecionados: (m) => setState(() => _setor = m['Setor']?.firstOrNull),
           ),
         ),
@@ -95,11 +91,7 @@ class _RelatoriosTelaState extends ConsumerState<RelatoriosTela> {
           child: Secao(
             titulo: 'Prévia · ${_tipo.rotulo}',
             subtitulo: relatorio.resumo,
-            acao: FilledButton.icon(
-              onPressed: relatorio.linhas.isEmpty ? null : () => _exportar(relatorio),
-              icon: const Icon(Icons.ios_share_rounded, size: 18),
-              label: const Text('Exportar'),
-            ),
+            acao: FilledButton.icon(onPressed: relatorio.linhas.isEmpty ? null : () => _exportar(relatorio), icon: const Icon(Icons.ios_share_rounded, size: 18), label: const Text('Exportar')),
             child: relatorio.linhas.isEmpty
                 ? const EstadoVazio(titulo: 'Nada no período', texto: 'Mude o período ou o filtro para ver outros registros.', icone: Icons.summarize_outlined)
                 : Column(

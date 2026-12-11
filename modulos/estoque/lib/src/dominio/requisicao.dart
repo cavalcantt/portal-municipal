@@ -12,6 +12,7 @@ enum TipoRequisicao {
 }
 
 enum SituacaoRequisicao {
+  aguardandoAprovacao('Esperando o gestor'),
   aberta('Aberta'),
   emCaminho('Em caminho'),
   entregue('Entregue'),
@@ -32,17 +33,6 @@ enum CanalPedido {
   portal('Portal');
 
   const CanalPedido(this.rotulo);
-  final String rotulo;
-}
-
-/// Motivo pedido quando a pessoa retira de novo o mesmo item dentro do prazo.
-enum MotivoRepeticao {
-  emergencia('Crítico ou emergência'),
-  acabou('Acabou antes do previsto'),
-  perda('Perda ou quebra'),
-  outro('Outro');
-
-  const MotivoRepeticao(this.rotulo);
   final String rotulo;
 }
 
@@ -77,6 +67,9 @@ class RequisicaoEstoque {
     this.enviados = const [],
     this.recebidos = const {},
     this.etapas = const [],
+    this.divergencia,
+    this.recebidoPor,
+    this.kit,
   });
 
   final String codigo;
@@ -101,8 +94,9 @@ class RequisicaoEstoque {
   final DateTime criadaEm;
   final CanalPedido canal;
 
-  /// Preenchido quando a pessoa retira de novo o mesmo item dentro do prazo.
-  final MotivoRepeticao? motivo;
+  /// Preenchido quando a pessoa retira de novo o mesmo item dentro do prazo
+  /// (um dos motivos dos parâmetros; aparece como etiqueta).
+  final String? motivo;
   final String? observacao;
   final SituacaoRequisicao situacao;
 
@@ -114,6 +108,15 @@ class RequisicaoEstoque {
   final Map<String, double> recebidos;
   final List<EtapaRequisicao> etapas;
 
+  /// Quando chegou diferente do enviado: o motivo apontado por quem recebeu.
+  final ({String motivo, String? observacao})? divergencia;
+
+  /// Quem confirmou o recebimento na entrega (crachá encostado de novo).
+  final String? recebidoPor;
+
+  /// O kit que montou o pedido (quando foi por kit).
+  final String? kit;
+
   double pedido(String item) => itens.where((i) => i.item == item).fold(0.0, (s, i) => s + i.quantidade);
 
   /// Itens em que o recebido não bate com o enviado (faltou).
@@ -122,7 +125,15 @@ class RequisicaoEstoque {
       if ((recebidos[e.key] ?? e.value) < e.value - 1e-9) e.key: e.value - (recebidos[e.key] ?? e.value),
   };
 
-  RequisicaoEstoque copyWith({SituacaoRequisicao? situacao, Map<String, double>? atendidos, List<LoteEnviado>? enviados, Map<String, double>? recebidos, EtapaRequisicao? etapa}) => RequisicaoEstoque(
+  RequisicaoEstoque copyWith({
+    SituacaoRequisicao? situacao,
+    Map<String, double>? atendidos,
+    List<LoteEnviado>? enviados,
+    Map<String, double>? recebidos,
+    EtapaRequisicao? etapa,
+    ({String motivo, String? observacao})? divergencia,
+    String? recebidoPor,
+  }) => RequisicaoEstoque(
     codigo: codigo,
     tipo: tipo,
     origem: origem,
@@ -141,6 +152,9 @@ class RequisicaoEstoque {
     enviados: enviados ?? this.enviados,
     recebidos: recebidos ?? this.recebidos,
     etapas: [...etapas, ?etapa],
+    divergencia: divergencia ?? this.divergencia,
+    recebidoPor: recebidoPor ?? this.recebidoPor,
+    kit: kit,
   );
 }
 
@@ -148,19 +162,25 @@ abstract final class RegrasRequisicao {
   /// Local que guarda o material em viagem: não é de nenhum dos dois almoxarifados.
   static const localTransito = 'TRANSITO';
 
-  /// Retirar de novo o mesmo item dentro deste prazo pede um motivo.
-  /// (A decidir com a Cardassi: prazo geral ou por item.)
-  static const prazoRepeticao = Duration(hours: 24);
+  /// Prazo da retirada repetida, a partir dos dias dos parâmetros.
+  static Duration prazoRepeticao(int dias) => Duration(days: dias);
 
   static String numero(int n) => 'RQ-${n.toString().padLeft(4, '0')}';
 
   /// Itens que a pessoa já retirou dentro do prazo (o motivo passa a ser obrigatório).
-  static Set<String> repetidos({required Iterable<RequisicaoEstoque> historico, required String pessoa, required Iterable<String> itens, required DateTime agora}) => {
-    for (final r in historico)
-      if (r.pessoa == pessoa && r.tipo == TipoRequisicao.retirada && r.situacao != SituacaoRequisicao.recusada && agora.difference(r.criadaEm) < prazoRepeticao)
-        for (final i in r.itens)
-          if (itens.contains(i.item)) i.item,
+  static Set<String> repetidos({required Iterable<RequisicaoEstoque> historico, required String pessoa, required Iterable<String> itens, required DateTime agora, int dias = 1}) => {
+    if (dias > 0)
+      for (final r in historico)
+        if (r.pessoa == pessoa && r.tipo == TipoRequisicao.retirada && r.situacao != SituacaoRequisicao.recusada && agora.difference(r.criadaEm) < prazoRepeticao(dias))
+          for (final i in r.itens)
+            if (itens.contains(i.item)) i.item,
   };
+
+  /// Itens críticos do pedido (ele espera o gestor aprovar).
+  static List<String> criticos(List<ItemRequisicao> itens, List<String> criticos) => [
+    for (final i in itens)
+      if (criticos.contains(i.item)) i.item,
+  ];
 
   /// Reparte o que chegou pelos lotes enviados, na ordem em que saíram.
   /// Devolve, por lote, quanto entra no destino e quanto faltou.

@@ -1,5 +1,8 @@
 import 'package:cadastros/cadastros.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 
 import '../dominio/motor.dart';
@@ -106,4 +109,33 @@ class ImagemCategoria extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Emblema3D(assetNome: 'cat_${categoria.prefixo.toLowerCase()}.png', iconeFallback: categoria.icone, tamanho: tamanho, flutuar: false);
+}
+
+/// Vai para outro módulo (ex.: Compras). Se ele não estiver no contrato,
+/// avisa que não foi liberado: a empresa vê que o recurso existe.
+void irParaModulo(BuildContext context, ModuloId modulo, String caminho) {
+  if (ProviderScope.containerOf(context, listen: false).read(organizacaoProvider).contratou(modulo)) {
+    context.go(caminho);
+    return;
+  }
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Módulo de ${modulo.nomePara(TipoOrganizacao.empresa).toLowerCase()} não liberado. Fale com a ArcSys para contratar.')));
+}
+
+/// Botão que leva para outro módulo: opaco e com cadeado quando o módulo não foi contratado.
+class BotaoOutroModulo extends ConsumerWidget {
+  const BotaoOutroModulo({super.key, required this.modulo, required this.caminho, required this.rotulo});
+  final ModuloId modulo;
+  final String caminho;
+  final String rotulo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final liberado = ref.watch(organizacaoProvider).contratou(modulo);
+    final botao = FilledButton.tonalIcon(
+      onPressed: () => irParaModulo(context, modulo, caminho),
+      icon: Icon(liberado ? Icons.request_quote_outlined : Icons.lock_outline_rounded, size: 18),
+      label: Text(rotulo),
+    );
+    return liberado ? botao : Opacity(opacity: .45, child: botao);
+  }
 }

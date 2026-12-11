@@ -14,7 +14,10 @@ Future<void> abrirCorredores(BuildContext context, WidgetRef ref, LocalEstoque l
   const formas = [FormaCaixa3D.esteira, FormaCaixa3D.pilha, FormaCaixa3D.palete, FormaCaixa3D.caixa];
   final cad = ref.read(cadastrosProvider);
   final porEndereco = ref.read(enderecosProvider).porEndereco(local.codigo);
-  int ocupadasNo(int c) => [for (var n = 0; n < local.niveis; n++) if (!celula(n, c).vazia) n].length;
+  int ocupadasNo(int c) => [
+    for (var n = 0; n < local.niveis; n++)
+      if (!celula(n, c).vazia) n,
+  ].length;
 
   final corredor = await mostrarCartaoAcao<int>(
     context,
@@ -75,7 +78,10 @@ Future<void> abrirPosicoesDoCorredor(BuildContext context, LocalEstoque local, i
                         height: 32,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(color: Cores.superficie, borderRadius: BorderRadius.circular(Raio.p)),
-                        child: Text('$sigla-${n + 1}', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w800, color: Cores.texto)),
+                        child: Text(
+                          '$sigla-${n + 1}',
+                          style: t.bodySmall?.copyWith(fontWeight: FontWeight.w800, color: Cores.texto),
+                        ),
                       ),
                       title: Text(
                         cel.vazia ? 'Livre' : cel.titulo ?? cel.sigla ?? '',
@@ -132,7 +138,10 @@ class _CartaoCorredor extends StatelessWidget {
                     height: 30,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: cor.withValues(alpha: .10), shape: BoxShape.circle),
-                    child: Text(sigla, style: TextStyle(fontWeight: FontWeight.w800, color: cor)),
+                    child: Text(
+                      sigla,
+                      style: TextStyle(fontWeight: FontWeight.w800, color: cor),
+                    ),
                   ),
                   const Spacer(),
                   Caixa3D(forma: forma, tamanho: 56, cor: cor, sombra: false),

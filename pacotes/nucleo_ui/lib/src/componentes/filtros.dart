@@ -235,7 +235,11 @@ class _BarraFiltrosState extends State<BarraFiltros> {
     Widget fileira(List<Widget> filhos) => SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
-      child: Row(children: [for (final (i, f) in filhos.indexed) ...[if (i > 0) const SizedBox(width: Espaco.p), f]]),
+      child: Row(
+        children: [
+          for (final (i, f) in filhos.indexed) ...[if (i > 0) const SizedBox(width: Espaco.p), f],
+        ],
+      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -258,7 +262,10 @@ class _BarraFiltrosState extends State<BarraFiltros> {
                   fillColor: Cores.superficie,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(Raio.total), borderSide: BorderSide.none),
                   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Raio.total), borderSide: BorderSide.none),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Raio.total), borderSide: BorderSide(color: cor, width: 1.4)),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(Raio.total),
+                    borderSide: BorderSide(color: cor, width: 1.4),
+                  ),
                   suffixIcon: _texto.text.isEmpty
                       ? null
                       : IconButton(

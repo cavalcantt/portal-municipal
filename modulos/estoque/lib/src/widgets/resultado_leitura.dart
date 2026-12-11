@@ -113,6 +113,10 @@ Future<void> _naoAchou(BuildContext context, WidgetRef ref, String texto, Result
     ),
   );
   if (cadastrar == true && novo != null && context.mounted) {
-    await abrirCadastroMaterial(context, ref, lido: ProdutoLido(descricao: '', gtin: novo.gtin, fonte: 'Código de barras lido'));
+    await abrirCadastroMaterial(
+      context,
+      ref,
+      lido: ProdutoLido(descricao: '', gtin: novo.gtin, fonte: 'Código de barras lido'),
+    );
   }
 }

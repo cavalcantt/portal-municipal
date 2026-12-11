@@ -15,7 +15,12 @@ ModuloId? moduloDoCaminho(String caminho) {
 }
 
 /// Tema das telas do módulo: botões, ícones e destaques na cor dele.
-Widget comTemaDoModulo(ModuloId? id, Widget child) => id == null ? child : Theme(data: temaPlataforma(primaria: id.cor), child: child);
+Widget comTemaDoModulo(ModuloId? id, Widget child) => id == null
+    ? child
+    : Theme(
+        data: temaPlataforma(primaria: id.cor),
+        child: child,
+      );
 
 /// Emblema 3D do módulo: a ilustração quando existe (`assets/3d/modulo_<id>.png`),
 /// senão o cubo 3D desenhado na cor do módulo com o ícone dele.
@@ -50,7 +55,12 @@ class FaixaModulo extends StatelessWidget {
           children: [
             EmblemaModulo(id, tamanho: 22),
             const SizedBox(width: 6),
-            Flexible(child: Text(nome, style: t.labelLarge?.copyWith(color: Color.lerp(id.cor, Colors.black, .25), fontWeight: FontWeight.w700))),
+            Flexible(
+              child: Text(
+                nome,
+                style: t.labelLarge?.copyWith(color: Color.lerp(id.cor, Colors.black, .25), fontWeight: FontWeight.w700),
+              ),
+            ),
           ],
         ),
       );
@@ -69,7 +79,10 @@ class FaixaModulo extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(nome, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: Color.lerp(id.cor, Colors.black, .3))),
+                Text(
+                  nome,
+                  style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: Color.lerp(id.cor, Colors.black, .3)),
+                ),
                 Text(id.descricao, style: t.bodySmall?.copyWith(color: Cores.textoSuave)),
               ],
             ),
@@ -77,7 +90,10 @@ class FaixaModulo extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: id.cor.withValues(alpha: .12), borderRadius: BorderRadius.circular(Raio.total)),
-            child: Text('Módulo $nome', style: t.labelMedium?.copyWith(color: Color.lerp(id.cor, Colors.black, .2), fontWeight: FontWeight.w700)),
+            child: Text(
+              'Módulo $nome',
+              style: t.labelMedium?.copyWith(color: Color.lerp(id.cor, Colors.black, .2), fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),

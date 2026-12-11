@@ -77,10 +77,4 @@ ItemCadastro? acharItemNaPergunta(String pergunta, Cadastros cadastros) {
 bool _tem(String texto, List<String> palavras) => palavras.any(texto.contains);
 
 /// Tira os acentos para comparar o que a pessoa digitou.
-String semAcento(String s) => s
-    .replaceAll(RegExp('[áàãâ]'), 'a')
-    .replaceAll(RegExp('[éê]'), 'e')
-    .replaceAll('í', 'i')
-    .replaceAll(RegExp('[óôõ]'), 'o')
-    .replaceAll('ú', 'u')
-    .replaceAll('ç', 'c');
+String semAcento(String s) => s.replaceAll(RegExp('[áàãâ]'), 'a').replaceAll(RegExp('[éê]'), 'e').replaceAll('í', 'i').replaceAll(RegExp('[óôõ]'), 'o').replaceAll('ú', 'u').replaceAll('ç', 'c');

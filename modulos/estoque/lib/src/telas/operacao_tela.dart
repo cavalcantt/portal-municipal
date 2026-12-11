@@ -154,7 +154,8 @@ class _OperacaoTelaState extends ConsumerState<OperacaoTela> {
           context,
           forma: operacao.entrada ? FormaCaixa3D.pilha : FormaCaixa3D.caixa,
           titulo: operacao.entrada ? 'Entrada registrada!' : 'Saída registrada!',
-          texto: '${Formato.quantidade(operacao.quantidade)} ${i?.unidade ?? ''} de ${i?.descricao.toLowerCase() ?? operacao.item} ${_verbo(operacao.entrada, operacao.quantidade)}$onde. O saldo e o mapa já foram atualizados.',
+          texto:
+              '${Formato.quantidade(operacao.quantidade)} ${i?.unidade ?? ''} de ${i?.descricao.toLowerCase() ?? operacao.item} ${_verbo(operacao.entrada, operacao.quantidade)}$onde. O saldo e o mapa já foram atualizados.',
           principal: 'Outro item',
           aoPrincipal: () {
             _novo();

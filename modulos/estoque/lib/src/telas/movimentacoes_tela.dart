@@ -194,7 +194,11 @@ class _PilulasTipo extends StatelessWidget {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
-        child: Row(children: [for (final (i, p) in pilulas.indexed) ...[if (i > 0) const SizedBox(width: Espaco.p), p]]),
+        child: Row(
+          children: [
+            for (final (i, p) in pilulas.indexed) ...[if (i > 0) const SizedBox(width: Espaco.p), p],
+          ],
+        ),
       );
     }
     return Wrap(spacing: Espaco.p, runSpacing: Espaco.p, children: pilulas);

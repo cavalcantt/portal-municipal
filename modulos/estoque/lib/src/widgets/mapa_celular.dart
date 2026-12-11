@@ -28,7 +28,10 @@ class _MapaCelularState extends ConsumerState<MapaCelular> {
     final celula = celulasDoLocal(context, ref, local);
 
     final total = local.corredores.length * local.niveis;
-    int ocupadasNo(int c) => [for (var n = 0; n < local.niveis; n++) if (!celula(n, c).vazia) n].length;
+    int ocupadasNo(int c) => [
+      for (var n = 0; n < local.niveis; n++)
+        if (!celula(n, c).vazia) n,
+    ].length;
     final ocupadas = [for (var c = 0; c < local.corredores.length; c++) ocupadasNo(c)].fold(0, (s, v) => s + v);
     final agora = DateTime.now();
     final doDia = motor.movimentos.where((m) => m.quando.year == agora.year && m.quando.month == agora.month && m.quando.day == agora.day).length;
@@ -89,9 +92,13 @@ class _ExtrasDoPainel extends StatelessWidget {
         const SizedBox(height: Espaco.p),
         Row(
           children: [
-            Expanded(child: _Numero(icone: Icons.view_in_ar_rounded, valor: Formato.porcento(ocupacao, casas: 0), detalhe: 'ocupado · $ocupadas de $total')),
+            Expanded(
+              child: _Numero(icone: Icons.view_in_ar_rounded, valor: Formato.porcento(ocupacao, casas: 0), detalhe: 'ocupado · $ocupadas de $total'),
+            ),
             const SizedBox(width: Espaco.m),
-            Expanded(child: _Numero(icone: Icons.inventory_2_outlined, valor: Formato.inteiro(lancamentos), detalhe: 'lançamentos hoje')),
+            Expanded(
+              child: _Numero(icone: Icons.inventory_2_outlined, valor: Formato.inteiro(lancamentos), detalhe: 'lançamentos hoje'),
+            ),
           ],
         ),
         const SizedBox(height: Espaco.g),

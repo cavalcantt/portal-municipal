@@ -71,7 +71,11 @@ class BarraAcoesLista extends StatelessWidget {
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 reverse: true,
-                child: Row(children: [for (final (i, a) in acoes.indexed) ...[if (i > 0) const SizedBox(width: Espaco.p), a]]),
+                child: Row(
+                  children: [
+                    for (final (i, a) in acoes.indexed) ...[if (i > 0) const SizedBox(width: Espaco.p), a],
+                  ],
+                ),
               ),
             ),
           ),

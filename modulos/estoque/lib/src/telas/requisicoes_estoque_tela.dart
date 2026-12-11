@@ -23,8 +23,7 @@ class RequisicoesEstoqueTela extends ConsumerStatefulWidget {
     PassoAjuda(
       alvo: 'lista',
       titulo: 'Dar baixa e receber',
-      texto:
-          'Aberta: "Dar baixa" tira do estoque pelo lote certo. Retirada fica Entregue; transferência fica Em caminho (fora dos dois estoques). Quando chega, a filial toca em "Receber" e confere: o que faltar fica como divergência.',
+      texto: 'Aberta: "Dar baixa" tira do estoque pelo lote certo. Retirada fica Entregue; transferência fica Em caminho (fora dos dois estoques). Quando chega, a filial toca em "Receber" e confere: o que faltar fica como divergência.',
     ),
   ];
 
@@ -37,6 +36,7 @@ class _RequisicoesEstoqueTelaState extends ConsumerState<RequisicoesEstoqueTela>
   String _busca = '';
 
   Color _cor(SituacaoRequisicao s) => switch (s) {
+    SituacaoRequisicao.aguardandoAprovacao => Cores.alerta,
     SituacaoRequisicao.aberta => Cores.info,
     SituacaoRequisicao.emCaminho => Cores.inclusao,
     SituacaoRequisicao.entregue || SituacaoRequisicao.recebida => Cores.sucesso,
@@ -53,7 +53,7 @@ class _RequisicoesEstoqueTelaState extends ConsumerState<RequisicoesEstoqueTela>
     final lista = [
       for (final r in todas)
         if (switch (_rapido) {
-              0 => r.situacao == SituacaoRequisicao.aberta,
+              0 => r.situacao == SituacaoRequisicao.aberta || r.situacao == SituacaoRequisicao.aguardandoAprovacao,
               1 => r.situacao == SituacaoRequisicao.emCaminho,
               2 => r.situacao.encerrada,
               _ => true,
@@ -73,7 +73,7 @@ class _RequisicoesEstoqueTelaState extends ConsumerState<RequisicoesEstoqueTela>
           dica: 'Buscar por número, pessoa ou material',
           aoBuscar: (v) => setState(() => _busca = v),
           rapidos: [
-            FiltroRapido('Abertas', contagem: todas.where((r) => r.situacao == SituacaoRequisicao.aberta).length),
+            FiltroRapido('Abertas', contagem: todas.where((r) => r.situacao == SituacaoRequisicao.aberta || r.situacao == SituacaoRequisicao.aguardandoAprovacao).length),
             FiltroRapido('Em caminho', contagem: todas.where((r) => r.situacao == SituacaoRequisicao.emCaminho).length),
             const FiltroRapido('Encerradas'),
             const FiltroRapido('Todas'),
@@ -98,7 +98,9 @@ class _RequisicoesEstoqueTelaState extends ConsumerState<RequisicoesEstoqueTela>
             vazio: const EstadoVazio(titulo: 'Nenhuma requisição aqui', texto: 'Mude o filtro.'),
             cartao: (r) {
               final empresa = r.empresa == null ? null : grupo.empresa(r.empresa!)?.nome;
-              final rota = r.tipo == TipoRequisicao.transferencia ? '${cad.local(r.origem)?.nome ?? r.origem} → ${cad.local(r.destino ?? '')?.nome ?? r.destino}' : cad.local(r.origem)?.nome ?? r.origem;
+              final rota = r.tipo == TipoRequisicao.transferencia
+                  ? '${cad.local(r.origem)?.nome ?? r.origem} → ${cad.local(r.destino ?? '')?.nome ?? r.destino}'
+                  : cad.local(r.origem)?.nome ?? r.origem;
               return CartaoItem(
                 inicio: Icon(r.tipo.icone, color: Theme.of(context).colorScheme.primary),
                 titulo: '${r.codigo} · ${r.tipo.rotulo} · ${r.solicitante}',
@@ -106,11 +108,29 @@ class _RequisicoesEstoqueTelaState extends ConsumerState<RequisicoesEstoqueTela>
                 alerta: r.situacao == SituacaoRequisicao.comDivergencia
                     ? (texto: 'Divergência', cor: Cores.alerta)
                     : (r.motivo != null && !r.situacao.encerrada ? (texto: 'Pegou de novo', cor: Cores.alerta) : null),
-                explicacaoAlerta: r.situacao == SituacaoRequisicao.comDivergencia ? r.etapas.last.texto : 'Já retirou este material hoje. Motivo: ${r.motivo?.rotulo}',
-                etiquetas: [Etiqueta(r.situacao.rotulo, cor: _cor(r.situacao)), Etiqueta('${r.canal.rotulo} · ${Formato.dataHora(r.criadaEm)}', cor: Cores.textoSuave)],
+                explicacaoAlerta: r.situacao == SituacaoRequisicao.comDivergencia ? r.etapas.last.texto : 'Já tinha retirado este material. Motivo: ${r.motivo ?? ''}',
+                etiquetas: [
+                  Etiqueta(r.situacao.rotulo, cor: _cor(r.situacao)),
+                  if (r.motivo != null) Etiqueta(r.motivo!, icone: Icons.replay_rounded, cor: Cores.alerta),
+                  if (r.divergencia != null) Etiqueta(r.divergencia!.motivo, icone: Icons.report_outlined, cor: Cores.perigo),
+                  if (r.recebidoPor != null) const Etiqueta('Crachá conferido', icone: Icons.verified_outlined, cor: Cores.sucesso),
+                  if (r.kit != null) Etiqueta('Kit ${r.kit}', icone: Icons.widgets_outlined, cor: Cores.inclusao),
+                  Etiqueta('${r.canal.rotulo} · ${Formato.dataHora(r.criadaEm)}', cor: Cores.textoSuave),
+                ],
                 onTap: () => _detalhe(context, cad, r),
                 // os botões ficam embaixo: no celular não cabem ao lado do texto
                 detalhe: switch (r.situacao) {
+                  SituacaoRequisicao.aguardandoAprovacao =>
+                    ref.read(requisicoesEstoqueProvider.notifier).podeAprovar
+                        ? Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: Espaco.p,
+                            children: [
+                              TextButton(onPressed: () => abrirRecusaRequisicao(context, ref, r), child: const Text('Recusar')),
+                              FilledButton.icon(onPressed: () => aprovarRequisicao(context, ref, r), icon: const Icon(Icons.verified_outlined, size: 18), label: const Text('Aprovar')),
+                            ],
+                          )
+                        : Text('Item crítico: espera o gestor aprovar.', style: Theme.of(context).textTheme.bodySmall),
                   SituacaoRequisicao.aberta => Wrap(
                     alignment: WrapAlignment.end,
                     spacing: Espaco.p,
@@ -164,10 +184,7 @@ class _RequisicoesEstoqueTelaState extends ConsumerState<RequisicoesEstoqueTela>
         Text('Registro', style: Theme.of(ctx).textTheme.titleSmall),
         const SizedBox(height: Espaco.p),
         for (final e in r.etapas)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Text('${Formato.dataHora(e.quando)} · ${e.rotulo} · ${e.quem}${e.texto == null ? '' : ' · ${e.texto}'}'),
-          ),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text('${Formato.dataHora(e.quando)} · ${e.rotulo} · ${e.quem}${e.texto == null ? '' : ' · ${e.texto}'}')),
       ],
     ),
     acoes: (ctx) => [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fechar'))],

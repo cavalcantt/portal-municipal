@@ -49,7 +49,8 @@ class PegueLotes extends ConsumerWidget {
     if (compacto) {
       final p = pegar.firstOrNull;
       final partes = [
-        if (p != null) 'Pegue o lote ${p.lote}${p.validade == null ? '' : ' (vence ${Formato.data(p.validade!)})'}${pegar.length > 1 ? ' e depois ${pegar.length - 1 == 1 ? 'o lote ${pegar[1].lote}' : 'mais ${pegar.length - 1} lotes'}' : ''}',
+        if (p != null)
+          'Pegue o lote ${p.lote}${p.validade == null ? '' : ' (vence ${Formato.data(p.validade!)})'}${pegar.length > 1 ? ' e depois ${pegar.length - 1 == 1 ? 'o lote ${pegar[1].lote}' : 'mais ${pegar.length - 1} lotes'}' : ''}',
         if (vencidos.isNotEmpty) 'não use o lote ${vencidos.map((v) => v.lote ?? '-').join(', ')} (vencido)',
       ];
       return Padding(
@@ -60,7 +61,10 @@ class PegueLotes extends ConsumerWidget {
             Icon(vencidos.isNotEmpty && p == null ? Icons.block_rounded : Icons.inventory_2_outlined, size: 16, color: vencidos.isNotEmpty ? Cores.perigo : cor),
             const SizedBox(width: 6),
             Expanded(
-              child: Text('${partes.join('; ')}.', style: t.bodySmall?.copyWith(color: Cores.texto, fontWeight: FontWeight.w600)),
+              child: Text(
+                '${partes.join('; ')}.',
+                style: t.bodySmall?.copyWith(color: Cores.texto, fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ),
@@ -78,7 +82,10 @@ class PegueLotes extends ConsumerWidget {
             child: Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: texto, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(
+                    text: texto,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   TextSpan(text: ' · $detalhe'),
                 ],
               ),
@@ -97,22 +104,14 @@ class PegueLotes extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (pegar.isNotEmpty) ...[
-            Text(pegar.length == 1 ? 'Pegue a caixa deste lote' : 'Pegue as caixas destes lotes, nesta ordem', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: cor)),
-            for (final r in pegar)
-              linha(
-                Icons.inventory_2_outlined,
-                cor,
-                'Lote ${r.lote}',
-                '${r.validade == null ? 'sem validade' : 'vence ${Formato.data(r.validade!)}'} · ${Formato.quantidade(r.quantidade)} $unidade',
-              ),
-          ],
-          for (final v in vencidos)
-            linha(
-              Icons.block_rounded,
-              Cores.perigo,
-              'Lote ${v.lote ?? '-'} vencido',
-              'não use; separe ${Formato.quantidade(v.quantidade)} $unidade para descarte',
+            Text(
+              pegar.length == 1 ? 'Pegue a caixa deste lote' : 'Pegue as caixas destes lotes, nesta ordem',
+              style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: cor),
             ),
+            for (final r in pegar)
+              linha(Icons.inventory_2_outlined, cor, 'Lote ${r.lote}', '${r.validade == null ? 'sem validade' : 'vence ${Formato.data(r.validade!)}'} · ${Formato.quantidade(r.quantidade)} $unidade'),
+          ],
+          for (final v in vencidos) linha(Icons.block_rounded, Cores.perigo, 'Lote ${v.lote ?? '-'} vencido', 'não use; separe ${Formato.quantidade(v.quantidade)} $unidade para descarte'),
         ],
       ),
     );

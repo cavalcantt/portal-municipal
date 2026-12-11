@@ -9,6 +9,7 @@ import '../dados/providers.dart';
 import '../dominio/motor.dart';
 import '../dominio/movimento.dart';
 import 'apoio.dart';
+import 'fila_estoquista.dart';
 import 'formularios.dart';
 
 /// Início de quem opera o galpão: o que está crítico e as transferências.
@@ -42,13 +43,13 @@ class PainelOperacao extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(Espaco.g, Espaco.p, Espaco.g, Espaco.gg),
       children: [
         Text('${Formato.saudacao(hoje)},', style: t.bodyMedium),
-        Text(
-          usuario?.primeiroNome ?? 'tudo certo',
-          style: t.headlineSmall?.copyWith(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.6),
-        ),
+        Text(usuario?.primeiroNome ?? 'tudo certo', style: t.headlineSmall?.copyWith(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.6)),
         const SizedBox(height: Espaco.g),
 
         _Destaque(criticos: criticos.length),
+        const SizedBox(height: Espaco.g),
+        // o que fazer agora: entregar, enviar, receber, contar (as regras da web)
+        const FilaEstoquista(),
         const SizedBox(height: Espaco.g),
 
         // transferir é a operação que mais tira gente do lugar: fica aqui
@@ -136,10 +137,7 @@ class _Destaque extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            tudoCerto ? 'Nada crítico' : 'Avisos críticos',
-            style: t.bodyMedium?.copyWith(color: Colors.white70),
-          ),
+          Text(tudoCerto ? 'Nada crítico' : 'Avisos críticos', style: t.bodyMedium?.copyWith(color: Colors.white70)),
           const SizedBox(height: Espaco.xs),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -182,7 +180,10 @@ class _Aviso extends StatelessWidget {
       explicacaoAlerta: alerta.explicacao,
       direita: vencimento
           ? OutlinedButton(onPressed: () => context.go('/estoque/validade'), child: const Text('Ver lotes'))
-          : FilledButton.tonal(onPressed: () => abrirEntrada(context, ref, item: alerta.item), child: const Text('Entrada')),
+          : FilledButton.tonal(
+              onPressed: () => abrirEntrada(context, ref, item: alerta.item),
+              child: const Text('Entrada'),
+            ),
     );
   }
 }
@@ -199,10 +200,7 @@ class _Titulo extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            contagem == null || contagem == 0 ? texto : '$texto · $contagem',
-            style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-          ),
+          child: Text(contagem == null || contagem == 0 ? texto : '$texto · $contagem', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
         ),
         if (aoVer != null) TextButton(onPressed: aoVer, child: const Text('Ver todos')),
       ],

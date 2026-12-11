@@ -72,71 +72,71 @@ class MapaGalpao extends ConsumerWidget {
 /// situação, os volumes, o cartão e as operações. O 3D, a grade e o galpão
 /// isométrico do celular usam a mesma.
 CelulaMapa Function(int nivel, int corredor) celulasDoLocal(BuildContext context, WidgetRef ref, LocalEstoque local, {bool grade = false}) {
-    final cad = ref.watch(cadastrosProvider);
-    final motor = ref.watch(motorProvider);
-    final enderecos = ref.watch(enderecosProvider);
-    final alertas = ref.watch(alertasProvider);
-    final hoje = ref.watch(hojeProvider);
-    final regra = ref.watch(configuracaoProvider).regraVolumes;
-    final porEndereco = enderecos.porEndereco(local.codigo);
-    final validade = {
-      for (final a in alertas)
-        if (a.tipo == TipoAlerta.vencendo || a.tipo == TipoAlerta.vencido) a.item: a,
-    };
-    final normal = grade ? Color.lerp(Cores.superficie, Theme.of(context).colorScheme.primary, .35)! : Cores.sucesso;
+  final cad = ref.watch(cadastrosProvider);
+  final motor = ref.watch(motorProvider);
+  final enderecos = ref.watch(enderecosProvider);
+  final alertas = ref.watch(alertasProvider);
+  final hoje = ref.watch(hojeProvider);
+  final regra = ref.watch(configuracaoProvider).regraVolumes;
+  final porEndereco = enderecos.porEndereco(local.codigo);
+  final validade = {
+    for (final a in alertas)
+      if (a.tipo == TipoAlerta.vencendo || a.tipo == TipoAlerta.vencido) a.item: a,
+  };
+  final normal = grade ? Color.lerp(Cores.superficie, Theme.of(context).colorScheme.primary, .35)! : Cores.sucesso;
 
-    return (int nivel, int corredor) {
-      final end = '${local.corredores[corredor]}-${nivel + 1}';
-      final codigo = porEndereco[end];
-      if (codigo == null) {
-        return CelulaMapa(cor: Cores.fundo, sigla: grade ? end : null, vazia: true, dica: '$end livre · toque para guardar um item', aoTocar: () => guardarNaPosicao(context, ref, local, end));
-      }
-      final i = cad.item(codigo);
-      final saldo = motor.saldoItem(codigo, local: local.codigo);
-      if (i == null) {
-        return CelulaMapa(cor: Cores.textoFraco, sigla: codigo, chave: codigo, dica: '$end · $codigo fora do cadastro');
-      }
-      final sit = SituacaoPosicao.de(saldo, i, regra);
-      final venc = validade[codigo];
-      return CelulaMapa(
-        cor: sit.cor == Cores.sucesso ? normal : sit.cor,
-        sigla: codigo,
-        titulo: i.descricao,
-        alerta: venc != null,
-        forma: i.formaNoMapa,
-        icone: i.categoria.icone,
-        chave: codigo,
-        volumes: sit.volumes,
-        selo: venc?.tipo == TipoAlerta.vencido
-            ? Icons.schedule_rounded
-            : sit.volumes <= 1
-            ? Icons.priority_high_rounded
-            : sit == SituacaoPosicao.atencao
-            ? Icons.trending_down_rounded
-            : venc != null
-            ? Icons.schedule_rounded
-            : null,
-        cartao: DicaPosicao(
-          item: i,
-          endereco: end,
-          saldo: saldo,
-          situacao: sit,
-          embutido: !grade,
-          regra: regra,
-          dias: motor.coberturaDias(codigo, hoje: hoje),
-          vencimento: venc == null ? null : '${venc.tipo.rotulo}: ${venc.explicacao}',
-        ),
-        dica: '$end · ${i.rotulo}\n${Formato.quantidade(saldo)} ${i.unidade} · ${sit.rotulo.toLowerCase()}',
-        acoes: [
-          (rotulo: 'Entrada', icone: Icons.south_west_rounded, principal: false, aoTocar: () => abrirEntrada(context, ref, item: codigo)),
-          (rotulo: 'Baixa', icone: Icons.north_east_rounded, principal: true, aoTocar: () => abrirSaida(context, ref, item: codigo)),
-          (rotulo: 'Contagem', icone: Icons.fact_check_outlined, principal: false, aoTocar: () => contarPosicao(context, ref, local, end, i)),
-          (rotulo: 'Transferir', icone: Icons.swap_horiz_rounded, principal: false, aoTocar: () => abrirTransferencia(context, ref, item: codigo)),
-          (rotulo: 'Mais', icone: Icons.more_horiz_rounded, principal: false, aoTocar: () => abrirPosicao(context, ref, local, end, codigo, venc != null)),
-        ],
-        aoTocar: () => abrirPosicao(context, ref, local, end, codigo, venc != null),
-      );
-    };
+  return (int nivel, int corredor) {
+    final end = '${local.corredores[corredor]}-${nivel + 1}';
+    final codigo = porEndereco[end];
+    if (codigo == null) {
+      return CelulaMapa(cor: Cores.fundo, sigla: grade ? end : null, vazia: true, dica: '$end livre · toque para guardar um item', aoTocar: () => guardarNaPosicao(context, ref, local, end));
+    }
+    final i = cad.item(codigo);
+    final saldo = motor.saldoItem(codigo, local: local.codigo);
+    if (i == null) {
+      return CelulaMapa(cor: Cores.textoFraco, sigla: codigo, chave: codigo, dica: '$end · $codigo fora do cadastro');
+    }
+    final sit = SituacaoPosicao.de(saldo, i, regra);
+    final venc = validade[codigo];
+    return CelulaMapa(
+      cor: sit.cor == Cores.sucesso ? normal : sit.cor,
+      sigla: codigo,
+      titulo: i.descricao,
+      alerta: venc != null,
+      forma: i.formaNoMapa,
+      icone: i.categoria.icone,
+      chave: codigo,
+      volumes: sit.volumes,
+      selo: venc?.tipo == TipoAlerta.vencido
+          ? Icons.schedule_rounded
+          : sit.volumes <= 1
+          ? Icons.priority_high_rounded
+          : sit == SituacaoPosicao.atencao
+          ? Icons.trending_down_rounded
+          : venc != null
+          ? Icons.schedule_rounded
+          : null,
+      cartao: DicaPosicao(
+        item: i,
+        endereco: end,
+        saldo: saldo,
+        situacao: sit,
+        embutido: !grade,
+        regra: regra,
+        dias: motor.coberturaDias(codigo, hoje: hoje),
+        vencimento: venc == null ? null : '${venc.tipo.rotulo}: ${venc.explicacao}',
+      ),
+      dica: '$end · ${i.rotulo}\n${Formato.quantidade(saldo)} ${i.unidade} · ${sit.rotulo.toLowerCase()}',
+      acoes: [
+        (rotulo: 'Entrada', icone: Icons.south_west_rounded, principal: false, aoTocar: () => abrirEntrada(context, ref, item: codigo)),
+        (rotulo: 'Baixa', icone: Icons.north_east_rounded, principal: true, aoTocar: () => abrirSaida(context, ref, item: codigo)),
+        (rotulo: 'Contagem', icone: Icons.fact_check_outlined, principal: false, aoTocar: () => contarPosicao(context, ref, local, end, i)),
+        (rotulo: 'Transferir', icone: Icons.swap_horiz_rounded, principal: false, aoTocar: () => abrirTransferencia(context, ref, item: codigo)),
+        (rotulo: 'Mais', icone: Icons.more_horiz_rounded, principal: false, aoTocar: () => abrirPosicao(context, ref, local, end, codigo, venc != null)),
+      ],
+      aoTocar: () => abrirPosicao(context, ref, local, end, codigo, venc != null),
+    );
+  };
 }
 
 /// O tema do corredor: a categoria que mais tem nele.

@@ -18,7 +18,20 @@ export 'galpao_3d_partes.dart' show LegendaVolumes;
 /// o tour passa por tudo sozinho. Clique numa posição para operar nela.
 /// Sem WebGL (e nos testes) mostra as [Estantes3D] desenhadas.
 class Galpao3D extends StatefulWidget {
-  const Galpao3D({super.key, required this.corredores, required this.niveis, required this.celula, this.temas = const [], this.aoMover, this.altura = 620, this.telaCheia = false, this.aoTelaCheia, this.compacto = false, this.tituloPainel, this.extrasPainel});
+  const Galpao3D({
+    super.key,
+    required this.corredores,
+    required this.niveis,
+    required this.celula,
+    this.temas = const [],
+    this.aoMover,
+    this.altura = 620,
+    this.telaCheia = false,
+    this.aoTelaCheia,
+    this.compacto = false,
+    this.tituloPainel,
+    this.extrasPainel,
+  });
 
   final List<String> corredores;
   final int niveis;

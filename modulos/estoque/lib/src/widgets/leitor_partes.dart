@@ -46,7 +46,10 @@ class Disparo extends StatelessWidget {
             width: 78,
             height: 78,
             padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 3),
+            ),
             child: DecoratedBox(
               decoration: BoxDecoration(color: aoTocar == null ? Cores.textoFraco : Colors.white, shape: BoxShape.circle),
               child: Icon(icone, color: Cores.texto, size: 28),

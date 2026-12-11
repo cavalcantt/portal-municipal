@@ -33,7 +33,10 @@ class AvatarPessoa extends StatelessWidget {
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(cor, Colors.white, .3)!, cor]),
         boxShadow: [BoxShadow(color: cor.withValues(alpha: .3), blurRadius: 12, offset: const Offset(0, 4))],
       ),
-      child: Text(iniciais(nome), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: tamanho * .36)),
+      child: Text(
+        iniciais(nome),
+        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: tamanho * .36),
+      ),
     );
   }
 }
@@ -57,9 +60,22 @@ class CartaoPessoa extends StatelessWidget {
           children: [
             AvatarPessoa(pessoa.nome, tamanho: 72),
             const SizedBox(height: Espaco.m),
-            Text(pessoa.nome, textAlign: TextAlign.center, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-            if (pessoa.funcao != null) Text(pessoa.funcao!, textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: Cores.textoSuave)),
-            Text(empresa, textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: Cores.textoFraco)),
+            Text(
+              pessoa.nome,
+              textAlign: TextAlign.center,
+              style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            if (pessoa.funcao != null)
+              Text(
+                pessoa.funcao!,
+                textAlign: TextAlign.center,
+                style: t.bodyMedium?.copyWith(color: Cores.textoSuave),
+              ),
+            Text(
+              empresa,
+              textAlign: TextAlign.center,
+              style: t.bodySmall?.copyWith(color: Cores.textoFraco),
+            ),
           ],
         ),
       ),
@@ -84,7 +100,10 @@ class BotaoRedondo extends StatelessWidget {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: aoTocar,
-        child: SizedBox.square(dimension: tamanho, child: Icon(icone, size: tamanho * .55, color: aoTocar == null ? Cores.textoFraco : c)),
+        child: SizedBox.square(
+          dimension: tamanho,
+          child: Icon(icone, size: tamanho * .55, color: aoTocar == null ? Cores.textoFraco : c),
+        ),
       ),
     );
   }
@@ -93,8 +112,11 @@ class BotaoRedondo extends StatelessWidget {
 /// Cartão grande de um material: ícone, nome e quanto tem. Tocar soma 1;
 /// depois de escolhido aparecem o − e o + com o número bem grande.
 class CartaoMaterial extends StatelessWidget {
-  const CartaoMaterial({super.key, required this.item, required this.disponivel, required this.quantidade, required this.aoMudar});
+  const CartaoMaterial({super.key, required this.item, required this.disponivel, required this.quantidade, required this.aoMudar, this.critico = false});
   final ItemCadastro item;
+
+  /// Item crítico: o pedido espera o gestor aprovar (a pessoa vê antes de pedir).
+  final bool critico;
   final double disponivel;
   final double quantidade;
   final ValueChanged<double> aoMudar;
@@ -125,16 +147,31 @@ class CartaoMaterial extends StatelessWidget {
                   child: Icon(item.categoria.icone, size: 32, color: cor),
                 ),
                 const Spacer(),
+                if (critico && !escolhido)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: Cores.alerta.withValues(alpha: .14), borderRadius: BorderRadius.circular(Raio.total)),
+                    child: const Text(
+                      'Gestor aprova',
+                      style: TextStyle(color: Cores.alerta, fontWeight: FontWeight.w700, fontSize: 12),
+                    ),
+                  ),
                 if (escolhido)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(color: cor, borderRadius: BorderRadius.circular(Raio.total)),
-                    child: Text(Formato.quantidade(quantidade), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20)),
+                    child: Text(
+                      Formato.quantidade(quantidade),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20),
+                    ),
                   ),
               ],
             ),
             const SizedBox(height: Espaco.m),
-            Align(alignment: Alignment.centerLeft, child: Text(item.descricao, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(item.descricao, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            ),
             Align(
               alignment: Alignment.centerLeft,
               child: Text('Tem ${Formato.quantidade(disponivel)} ${item.unidade}', style: t.bodyMedium?.copyWith(color: Cores.textoSuave)),
@@ -174,11 +211,23 @@ class TituloPasso extends StatelessWidget {
           height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
-          child: Text('$numero', style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+          child: Text(
+            '$numero',
+            style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+          ),
         ),
         const SizedBox(width: Espaco.m),
-        Expanded(flex: 3, child: Text(texto, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800))),
-        if (direita != null) ...[const SizedBox(width: Espaco.m), Flexible(flex: 2, child: Align(alignment: Alignment.centerRight, child: direita))],
+        Expanded(
+          flex: 3,
+          child: Text(texto, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        ),
+        if (direita != null) ...[
+          const SizedBox(width: Espaco.m),
+          Flexible(
+            flex: 2,
+            child: Align(alignment: Alignment.centerRight, child: direita),
+          ),
+        ],
       ],
     );
   }

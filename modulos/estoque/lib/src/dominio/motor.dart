@@ -276,7 +276,13 @@ class MotorEstoque {
       final vencido = fisico - pode;
       final sobra = vencido > 1e-9 ? ' ${_n(vencido)} ${i.unidade} já venceram e não contam.' : '';
       if (pode <= 0) {
-        r.add(AlertaEstoque(TipoAlerta.semSaldo, i.codigo, vencido > 1e-9 ? 'Só resta lote vencido de ${i.descricao.toLowerCase()}: para uso, está zerado.' : 'Não há ${i.descricao.toLowerCase()} em nenhum local.'));
+        r.add(
+          AlertaEstoque(
+            TipoAlerta.semSaldo,
+            i.codigo,
+            vencido > 1e-9 ? 'Só resta lote vencido de ${i.descricao.toLowerCase()}: para uso, está zerado.' : 'Não há ${i.descricao.toLowerCase()} em nenhum local.',
+          ),
+        );
       } else if (pode < i.minimo) {
         final cob = coberturaDias(i.codigo, hoje: hoje);
         r.add(AlertaEstoque(TipoAlerta.abaixoMinimo, i.codigo, 'Saldo ${_n(pode)} ${i.unidade}, mínimo ${_n(i.minimo)}.${cob == null ? '' : ' Dá para ${cob.floor()} dias.'}$sobra'));

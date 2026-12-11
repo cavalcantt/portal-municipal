@@ -49,9 +49,7 @@ class _OQueTemAquiState extends ConsumerState<_OQueTemAqui> {
 
     // na posição, só o item endereçado ali; no local, tudo o que tem saldo
     final naPosicao = enderecos.itemEm(widget.local, widget.endereco);
-    final codigos = widget.endereco == null
-        ? (motor.saldos.where((s) => s.local == widget.local).map((s) => s.item).toSet().toList()..sort())
-        : [?naPosicao];
+    final codigos = widget.endereco == null ? (motor.saldos.where((s) => s.local == widget.local).map((s) => s.item).toSet().toList()..sort()) : [?naPosicao];
 
     final achados = <({ItemCadastro item, double pode, double vencido, String? prateleira, List<Saldo> lotes})>[];
     for (final c in codigos) {
@@ -80,10 +78,7 @@ class _OQueTemAquiState extends ConsumerState<_OQueTemAqui> {
             decoration: const InputDecoration(hintText: 'Nome, número ou lote', prefixIcon: Icon(Icons.search_rounded)),
           ),
           const SizedBox(height: Espaco.m),
-          Text(
-            achados.isEmpty ? 'Nada com saldo por aqui' : '${Formato.plural(achados.length, 'material', 'materiais')} com saldo',
-            style: t.bodySmall,
-          ),
+          Text(achados.isEmpty ? 'Nada com saldo por aqui' : '${Formato.plural(achados.length, 'material', 'materiais')} com saldo', style: t.bodySmall),
           const SizedBox(height: Espaco.m),
         ],
         if (achados.isEmpty)
@@ -131,11 +126,7 @@ class _CartaoAqui extends ConsumerWidget {
                   children: [
                     Text(item.descricao, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                     Text(
-                      [
-                        'Nº ${item.codigo}',
-                        if (dados.prateleira != null) 'prateleira ${dados.prateleira}',
-                        if (primeiro?.lote != null) 'sai o lote ${primeiro!.lote}',
-                      ].join(' · '),
+                      ['Nº ${item.codigo}', if (dados.prateleira != null) 'prateleira ${dados.prateleira}', if (primeiro?.lote != null) 'sai o lote ${primeiro!.lote}'].join(' · '),
                       style: t.bodySmall,
                     ),
                   ],
@@ -156,28 +147,18 @@ class _CartaoAqui extends ConsumerWidget {
             const SizedBox(height: Espaco.p),
             Align(
               alignment: Alignment.centerLeft,
-              child: EtiquetaAlerta(
-                '${Formato.quantidade(dados.vencido)} ${item.unidade} vencidos',
-                cor: Cores.perigo,
-                explicacao: 'Está na prateleira, mas não pode sair. Separe para descarte.',
-              ),
+              child: EtiquetaAlerta('${Formato.quantidade(dados.vencido)} ${item.unidade} vencidos', cor: Cores.perigo, explicacao: 'Está na prateleira, mas não pode sair. Separe para descarte.'),
             ),
           ],
           const SizedBox(height: Espaco.m),
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
-                  onPressed: () => lancarItemRapido(context, ref, item.codigo, entrada: true),
-                  child: const Text('Entrada'),
-                ),
+                child: OutlinedButton(onPressed: () => lancarItemRapido(context, ref, item.codigo, entrada: true), child: const Text('Entrada')),
               ),
               const SizedBox(width: Espaco.p),
               Expanded(
-                child: FilledButton(
-                  onPressed: dados.pode <= 0 ? null : () => lancarItemRapido(context, ref, item.codigo),
-                  child: const Text('Saída'),
-                ),
+                child: FilledButton(onPressed: dados.pode <= 0 ? null : () => lancarItemRapido(context, ref, item.codigo), child: const Text('Saída')),
               ),
             ],
           ),

@@ -70,7 +70,9 @@ class CartaoServico extends ConsumerWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(child: _Ponta(titulo: Formato.data(a.abertura), texto: 'Aberto · ${nomeLocal(cad, a.sala)}')),
+                        Expanded(
+                          child: _Ponta(titulo: Formato.data(a.abertura), texto: 'Aberto · ${nomeLocal(cad, a.sala)}'),
+                        ),
                         const SizedBox(width: Espaco.p),
                         Expanded(
                           child: _Ponta(
@@ -91,11 +93,7 @@ class CartaoServico extends ConsumerWidget {
           if (!concluido) ...[
             const SizedBox(height: Espaco.m),
             if (!a.kitBaixado && kit != null)
-              FilledButton.icon(
-                onPressed: () => confirmarBaixaKit(context, ref, a, kit!),
-                icon: const Icon(Icons.inventory_2_outlined, size: 18),
-                label: const Text('Baixar kit inteiro'),
-              )
+              FilledButton.icon(onPressed: () => confirmarBaixaKit(context, ref, a, kit!), icon: const Icon(Icons.inventory_2_outlined, size: 18), label: const Text('Baixar kit inteiro'))
             else if (a.kitBaixado)
               OutlinedButton.icon(
                 onPressed: () => ref.read(atendimentosProvider.notifier).avancar(a.codigo),
@@ -122,7 +120,11 @@ class _Ponta extends StatelessWidget {
     return Column(
       crossAxisAlignment: direita ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        Text(titulo, textAlign: alinhar, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+        Text(
+          titulo,
+          textAlign: alinhar,
+          style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
         Text(texto, textAlign: alinhar, style: t.bodySmall),
       ],
     );

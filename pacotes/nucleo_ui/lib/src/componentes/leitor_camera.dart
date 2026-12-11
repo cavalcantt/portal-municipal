@@ -23,7 +23,10 @@ Future<String?> lerCodigoComCamera(BuildContext context, {String titulo = 'Ler o
             Navigator.pop(ctx, v);
           },
           errorBuilder: (context, e) => const Center(
-            child: Padding(padding: EdgeInsets.all(24), child: Text('Não deu para abrir a câmera. Digite o número.', textAlign: TextAlign.center)),
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Não deu para abrir a câmera. Digite o número.', textAlign: TextAlign.center),
+            ),
           ),
         ),
       ),

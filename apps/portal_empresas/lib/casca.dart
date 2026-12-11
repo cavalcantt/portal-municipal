@@ -93,10 +93,9 @@ class _MenuState extends ConsumerState<_Menu> {
       for (final mod in catalogoModulos.values)
         if (m.contratou(mod.id) && (u?.podeAbrir(mod.id) ?? false)) mod,
     ];
-    final bloqueados = [
-      for (final id in ModuloId.disponiveisPara(m.tipo))
-        if (!m.contratou(id)) id,
-    ];
+    // módulos fora do contrato ficam escondidos do menu por enquanto (11/12/2026);
+    // a vitrine volta trocando por: [for (final id in ModuloId.disponiveisPara(m.tipo)) if (!m.contratou(id)) id]
+    const bloqueados = <ModuloId>[];
 
     void ir(String destino) {
       if (Scaffold.maybeOf(context)?.isDrawerOpen ?? false) Navigator.pop(context);

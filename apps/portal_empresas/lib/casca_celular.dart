@@ -12,7 +12,17 @@ import 'identidade_modulo.dart';
 /// Telas que abrem no celular. As outras (cadastros, configurações, kits,
 /// equipe e acessos, grades) ficam no computador; o link direto ainda abre.
 const telasNoCelular = {
-  '/estoque', '/estoque/mapa', '/estoque/atendimentos', '/estoque/leitor', '/estoque/itens', '/estoque/movimentacoes', '/estoque/validade', '/estoque/inventario', '/estoque/relatorios', '/estoque/requisicoes', '/estoque/balcao', //
+  '/estoque',
+  '/estoque/mapa',
+  '/estoque/atendimentos',
+  '/estoque/leitor',
+  '/estoque/itens',
+  '/estoque/movimentacoes',
+  '/estoque/validade',
+  '/estoque/inventario',
+  '/estoque/relatorios',
+  '/estoque/requisicoes',
+  '/estoque/balcao', //
   '/compras/painel', '/compras', '/compras/pedidos', //
   '/patrimonio', '/patrimonio/inventario', '/patrimonio/bens', //
   '/placas',
@@ -30,18 +40,11 @@ const _barras = <ModuloId, List<_Destino>>{
     _Destino('Conferir', Icons.fact_check_outlined, Icons.fact_check_rounded, caminho: '/patrimonio/inventario'),
     _Destino('Bens', Icons.chair_outlined, Icons.chair_rounded, caminho: '/patrimonio/bens'),
   ],
-  ModuloId.identificacao: [
-    _Destino('Placas', Icons.nfc_outlined, Icons.nfc_rounded, caminho: '/placas'),
-  ],
+  ModuloId.identificacao: [_Destino('Placas', Icons.nfc_outlined, Icons.nfc_rounded, caminho: '/placas')],
 };
 
 /// A primeira tela de cada módulo no celular (o seletor de módulos leva para ela).
-const inicioNoCelular = <ModuloId, String>{
-  ModuloId.almoxarifado: '/estoque',
-  ModuloId.compras: '/compras/painel',
-  ModuloId.patrimonio: '/patrimonio',
-  ModuloId.identificacao: '/placas',
-};
+const inicioNoCelular = <ModuloId, String>{ModuloId.almoxarifado: '/estoque', ModuloId.compras: '/compras/painel', ModuloId.patrimonio: '/patrimonio', ModuloId.identificacao: '/placas'};
 
 final _sombra = [BoxShadow(color: const Color(0xFF0F172A).withValues(alpha: .12), blurRadius: 28, offset: const Offset(0, 10))];
 
@@ -80,16 +83,16 @@ class CascaCelular extends ConsumerWidget {
             const _Destino('Mais', Icons.grid_view_outlined, Icons.grid_view_rounded),
           ]
         : <_Destino>[
-      if (pode('/estoque')) const _Destino('Início', Icons.home_outlined, Icons.home_rounded, caminho: '/estoque'),
-      if (operacao) ...[
-        if (pode('/estoque/itens')) const _Destino('Materiais', Icons.inventory_2_outlined, Icons.inventory_2_rounded, caminho: '/estoque/itens'),
-        if (pode('/estoque/movimentacoes')) const _Destino('Lançar', Icons.swap_vert_rounded, Icons.swap_vert_rounded, caminho: '/estoque/movimentacoes'),
-      ] else ...[
-        if (pode('/estoque/mapa')) const _Destino('Mapa 3D', Icons.view_in_ar_outlined, Icons.view_in_ar_rounded, caminho: '/estoque/mapa'),
-        if (pode('/estoque/relatorios')) const _Destino('Relatórios', Icons.summarize_outlined, Icons.summarize_rounded, caminho: '/estoque/relatorios'),
-      ],
-      const _Destino('Mais', Icons.grid_view_outlined, Icons.grid_view_rounded),
-    ];
+            if (pode('/estoque')) const _Destino('Início', Icons.home_outlined, Icons.home_rounded, caminho: '/estoque'),
+            if (operacao) ...[
+              if (pode('/estoque/itens')) const _Destino('Materiais', Icons.inventory_2_outlined, Icons.inventory_2_rounded, caminho: '/estoque/itens'),
+              if (pode('/estoque/movimentacoes')) const _Destino('Lançar', Icons.swap_vert_rounded, Icons.swap_vert_rounded, caminho: '/estoque/movimentacoes'),
+            ] else ...[
+              if (pode('/estoque/mapa')) const _Destino('Mapa 3D', Icons.view_in_ar_outlined, Icons.view_in_ar_rounded, caminho: '/estoque/mapa'),
+              if (pode('/estoque/relatorios')) const _Destino('Relatórios', Icons.summarize_outlined, Icons.summarize_rounded, caminho: '/estoque/relatorios'),
+            ],
+            const _Destino('Mais', Icons.grid_view_outlined, Icons.grid_view_rounded),
+          ];
     final atual = destinos.indexWhere((d) => d.caminho == caminho);
 
     final cor = Theme.of(context).colorScheme.primary;

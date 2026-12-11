@@ -61,9 +61,7 @@ Future<RespostaPlaca?> abrirOperacaoRapida(
         final t = Theme.of(ctx).textTheme;
         final motor = ref.read(motorProvider);
         final i = codigo == null ? null : cad.item(codigo!);
-        final aqui = i == null
-            ? 0.0
-            : (ehEntrada ? motor.saldoItem(i.codigo, local: local) : motor.disponivel(i.codigo, local, hoje: ref.read(hojeProvider)));
+        final aqui = i == null ? 0.0 : (ehEntrada ? motor.saldoItem(i.codigo, local: local) : motor.disponivel(i.codigo, local, hoje: ref.read(hojeProvider)));
         final fracionada = i != null && (cad.unidade(i.unidade)?.fracionada ?? false);
         // itens deste local para escolher num toque quando a prateleira não diz
         final sugestoes = <String>{
@@ -98,7 +96,11 @@ Future<RespostaPlaca?> abrirOperacaoRapida(
                   alignment: WrapAlignment.center,
                   children: [
                     for (final c in sugestoes) ActionChip(label: Text(cad.item(c)?.descricao ?? c), onPressed: () => atualizar(() => codigo = c)),
-                    ActionChip(avatar: const Icon(Icons.search_rounded, size: 18), label: const Text('Outro item'), onPressed: () => Navigator.pop(ctx, MaisOpcoes(entrada: ehEntrada))),
+                    ActionChip(
+                      avatar: const Icon(Icons.search_rounded, size: 18),
+                      label: const Text('Outro item'),
+                      onPressed: () => Navigator.pop(ctx, MaisOpcoes(entrada: ehEntrada)),
+                    ),
                   ],
                 )
               else ...[
@@ -123,7 +125,10 @@ Future<RespostaPlaca?> abrirOperacaoRapida(
                         alignment: PlaceholderAlignment.middle,
                         child: InkWell(
                           onTap: () => atualizar(() => codigo = null),
-                          child: Text('Trocar item', style: t.bodySmall?.copyWith(color: Theme.of(ctx).colorScheme.primary, fontWeight: FontWeight.w700)),
+                          child: Text(
+                            'Trocar item',
+                            style: t.bodySmall?.copyWith(color: Theme.of(ctx).colorScheme.primary, fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ),
                     ],
@@ -150,7 +155,11 @@ Future<RespostaPlaca?> abrirOperacaoRapida(
               ],
               if (erro != null) ...[
                 const SizedBox(height: Espaco.m),
-                Text(erro!, textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: Cores.perigo, fontWeight: FontWeight.w600)),
+                Text(
+                  erro!,
+                  textAlign: TextAlign.center,
+                  style: t.bodySmall?.copyWith(color: Cores.perigo, fontWeight: FontWeight.w600),
+                ),
               ],
             ],
           ),
@@ -217,7 +226,8 @@ Future<void> lancarItemRapido(BuildContext context, WidgetRef ref, String item, 
         context,
         forma: operacao.entrada ? FormaCaixa3D.pilha : FormaCaixa3D.caixa,
         titulo: operacao.entrada ? 'Entrada registrada!' : 'Saída registrada!',
-        texto: '${Formato.quantidade(operacao.quantidade)} ${i?.unidade ?? ''} de ${i?.descricao.toLowerCase() ?? operacao.item} '
+        texto:
+            '${Formato.quantidade(operacao.quantidade)} ${i?.unidade ?? ''} de ${i?.descricao.toLowerCase() ?? operacao.item} '
             '${operacao.entrada ? (um ? 'entrou' : 'entraram') : (um ? 'saiu' : 'saíram')} · ${nomeLocal(cad, local)}. O saldo e o mapa já foram atualizados.',
       );
     case MaisOpcoes(:final entrada):

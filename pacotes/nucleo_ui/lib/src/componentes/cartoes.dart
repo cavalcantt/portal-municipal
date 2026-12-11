@@ -102,9 +102,19 @@ class CartaoIndicador extends StatelessWidget {
                   child: Icon(icone, color: c, size: 18),
                 ),
             const SizedBox(height: Espaco.m),
-            Text(valor, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 21, fontFeatures: const [FontFeature.tabularFigures()])),
-            Text(rotulo, style: t.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: Cores.texto)),
-            if (variacao != null) Text(variacao!, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: corVar)),
+            Text(
+              valor,
+              style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 21, fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+            Text(
+              rotulo,
+              style: t.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: Cores.texto),
+            ),
+            if (variacao != null)
+              Text(
+                variacao!,
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: corVar),
+              ),
             if (detalhe != null) ...[const SizedBox(height: 2), Text(detalhe!, style: t.bodySmall)],
           ],
         ),

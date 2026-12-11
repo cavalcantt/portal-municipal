@@ -43,7 +43,8 @@ void main() {
     await tester.tap(find.text('Guilherme Cardassi'));
     await tester.pumpAndSettle();
     final ctx = tester.element(find.byType(Scaffold).first);
-    for (final m in catalogoModulos.values) {
+    // só os módulos do contrato (hoje a Cardassi tem só o estoque)
+    for (final m in catalogoModulos.values.where((m) => organizacaoAtual.contratou(m.id))) {
       for (final tela in m.todasAsTelas.where((t) => t.mostrarNoMenu)) {
         GoRouter.of(ctx).go(tela.caminho);
         await tester.pumpAndSettle();

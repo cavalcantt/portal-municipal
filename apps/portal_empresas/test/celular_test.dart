@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nucleo/nucleo.dart';
 import 'package:nucleo_ui/nucleo_ui.dart';
 import 'package:portal_empresas/casca_celular.dart';
+import 'package:portal_empresas/identidade_modulo.dart';
 import 'package:portal_empresas/integracoes.dart';
 import 'package:portal_empresas/main.dart';
 import 'package:portal_empresas/organizacoes.dart';
@@ -36,6 +37,7 @@ void main() {
     for (final r in ['Início', 'Mapa 3D', 'Relatórios', 'Mais']) {
       expect(find.text(r), findsOneWidget, reason: r);
     }
+    await tester.scrollUntilVisible(find.text('Precisa de atenção'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Precisa de atenção'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Últimos lançamentos'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Últimos lançamentos'), findsOneWidget);
@@ -62,7 +64,7 @@ void main() {
   testWidgets('celular: as telas do dia a dia abrem sem erro', (tester) async {
     await abrirNoCelular(tester);
     final ctx = tester.element(find.byType(Scaffold).first);
-    for (final c in telasNoCelular) {
+    for (final c in telasNoCelular.where((c) => organizacaoAtual.contratou(moduloDoCaminho(c) ?? ModuloId.almoxarifado))) {
       GoRouter.of(ctx).go(c);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: c);
@@ -212,7 +214,7 @@ void main() {
     expect(find.textContaining(r'R$'), findsNothing);
     await tester.scrollUntilVisible(find.text('Últimas transferências'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Últimas transferências'), findsOneWidget);
-    for (final c in telasNoCelular) {
+    for (final c in telasNoCelular.where((c) => organizacaoAtual.contratou(moduloDoCaminho(c) ?? ModuloId.almoxarifado))) {
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go(c);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: c);

@@ -38,9 +38,7 @@ class MarcaEmpresa extends StatelessWidget {
         ),
       );
     }
-    final imagem = logo != null
-        ? Image.memory(logo!, fit: BoxFit.contain, gaplessPlayback: true)
-        : Image.asset(asset!, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox.shrink());
+    final imagem = logo != null ? Image.memory(logo!, fit: BoxFit.contain, gaplessPlayback: true) : Image.asset(asset!, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox.shrink());
     return Container(
       width: largura ?? altura * 1.6,
       height: altura,

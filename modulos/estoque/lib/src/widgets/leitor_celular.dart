@@ -159,10 +159,7 @@ class _LeitorCelularState extends State<LeitorCelular> with SingleTickerProvider
           ),
         ),
       ),
-      if (widget.aoAjuda != null) ...[
-        const SizedBox(width: Espaco.p),
-        Redondo(icone: Icons.help_outline_rounded, dica: 'Como funciona', aoTocar: widget.aoAjuda!),
-      ],
+      if (widget.aoAjuda != null) ...[const SizedBox(width: Espaco.p), Redondo(icone: Icons.help_outline_rounded, dica: 'Como funciona', aoTocar: widget.aoAjuda!)],
     ],
   );
 
@@ -232,9 +229,7 @@ class _LeitorCelularState extends State<LeitorCelular> with SingleTickerProvider
                       child: Container(
                         height: 2,
                         margin: const EdgeInsets.symmetric(horizontal: Espaco.g),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white, Colors.white.withValues(alpha: 0)]),
-                        ),
+                        decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0), Colors.white, Colors.white.withValues(alpha: 0)])),
                       ),
                     ),
                   ),
@@ -297,7 +292,10 @@ class _LeitorCelularState extends State<LeitorCelular> with SingleTickerProvider
       ),
       child: Stack(
         fit: StackFit.expand,
-        children: [const Center(child: Caixa3D(forma: FormaCaixa3D.pilha, tamanho: 150)), _alvo(context)],
+        children: [
+          const Center(child: Caixa3D(forma: FormaCaixa3D.pilha, tamanho: 150)),
+          _alvo(context),
+        ],
       ),
     );
   }
@@ -335,4 +333,3 @@ class _LeitorCelularState extends State<LeitorCelular> with SingleTickerProvider
     );
   }
 }
-

@@ -20,10 +20,7 @@ Future<void> abrirFichaItemEmFolha(BuildContext context, WidgetRef ref, String c
   final item = cad.item(codigo);
   if (item == null) return;
 
-  final escolha = await mostrarCartaoAcao<AcaoFicha>(
-    context,
-    construir: (ctx) => _Conteudo(codigo: codigo),
-  );
+  final escolha = await mostrarCartaoAcao<AcaoFicha>(context, construir: (ctx) => _Conteudo(codigo: codigo));
   if (escolha == null || !context.mounted) return;
   switch (escolha) {
     case AcaoFicha.entrada:
@@ -78,7 +75,12 @@ class _Conteudo extends ConsumerWidget {
                     TextSpan(
                       text: Formato.quantidade(saldo),
                       style: t.headlineSmall?.copyWith(fontSize: 32, fontWeight: FontWeight.w800, color: cor),
-                      children: [TextSpan(text: ' ${item.unidade}', style: t.bodyMedium?.copyWith(color: cor))],
+                      children: [
+                        TextSpan(
+                          text: ' ${item.unidade}',
+                          style: t.bodyMedium?.copyWith(color: cor),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -123,10 +125,7 @@ class _Conteudo extends ConsumerWidget {
                     Expanded(child: Text(s.lote ?? 'sem lote', style: t.bodyMedium)),
                     Text(
                       '${Formato.quantidade(s.quantidade)} · ${_vencimento(s, hoje)}',
-                      style: t.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: (s.diasParaVencer(hoje) ?? 1) < 0 ? Cores.perigo : Cores.texto,
-                      ),
+                      style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: (s.diasParaVencer(hoje) ?? 1) < 0 ? Cores.perigo : Cores.texto),
                     ),
                   ],
                 ),

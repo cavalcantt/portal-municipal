@@ -39,7 +39,10 @@ Future<T?> mostrarCartaoAcao<T>(BuildContext context, {required WidgetBuilder co
           ),
           FadeTransition(
             opacity: c,
-            child: SlideTransition(position: Tween(begin: const Offset(0, .12), end: Offset.zero).animate(c), child: filho),
+            child: SlideTransition(
+              position: Tween(begin: const Offset(0, .12), end: Offset.zero).animate(c),
+              child: filho,
+            ),
           ),
         ],
       );
@@ -68,7 +71,10 @@ class _CartaoAcao extends StatelessWidget {
           color: Cores.superficie,
           borderRadius: BorderRadius.circular(Raio.xg),
           clipBehavior: Clip.antiAlias,
-          child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(Espaco.gg, Espaco.xg, Espaco.gg, Espaco.gg), child: Builder(builder: construir)),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(Espaco.gg, Espaco.xg, Espaco.gg, Espaco.gg),
+            child: Builder(builder: construir),
+          ),
         ),
       ),
     );
@@ -120,8 +126,19 @@ class ConteudoCartaoAcao extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (ilustracao != null) ...[Center(child: ilustracao), const SizedBox(height: Espaco.m)],
-        Text(titulo, textAlign: TextAlign.center, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2)),
-        if (texto != null) ...[const SizedBox(height: Espaco.p), Text(texto!, textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: Cores.textoSuave))],
+        Text(
+          titulo,
+          textAlign: TextAlign.center,
+          style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2),
+        ),
+        if (texto != null) ...[
+          const SizedBox(height: Espaco.p),
+          Text(
+            texto!,
+            textAlign: TextAlign.center,
+            style: t.bodyMedium?.copyWith(color: Cores.textoSuave),
+          ),
+        ],
         if (miolo != null) ...[const SizedBox(height: Espaco.gg), miolo!],
         const SizedBox(height: Espaco.gg),
         FilledButton(

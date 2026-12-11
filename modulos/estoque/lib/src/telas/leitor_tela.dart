@@ -45,7 +45,11 @@ class LeitorTela extends ConsumerStatefulWidget {
       titulo: 'Ler placa ou código',
       texto: 'O QR da placa e a tag NFC dão no mesmo lugar: abre o cartão para escolher entrada ou saída e confirmar a quantidade, digitando ou no menos e mais.',
     ),
-    PassoAjuda(alvo: 'modo', titulo: 'QR, NFC ou rótulo', texto: '"QR ou código" usa a câmera. "Tag NFC" lê a placa encostando o celular. "Rótulo" fotografa a embalagem para cadastrar um produto novo.'),
+    PassoAjuda(
+      alvo: 'modo',
+      titulo: 'QR, NFC ou rótulo',
+      texto: '"QR ou código" usa a câmera. "Tag NFC" lê a placa encostando o celular. "Rótulo" fotografa a embalagem para cadastrar um produto novo.',
+    ),
     PassoAjuda(alvo: 'resultado', titulo: 'O que foi lido', texto: 'Produto novo abre o cadastro preenchido para conferir. Nada é salvo sozinho.'),
   ];
 
@@ -149,11 +153,7 @@ class _LeitorTelaState extends ConsumerState<LeitorTela> {
     if (MediaQuery.sizeOf(context).width < Quebra.celular) {
       // celular: a câmera ocupa a tela e já abre lendo; o que foi lido vem em
       // cartão por cima, então aqui nada rola
-      return LeitorCelular(
-        aoLer: _ler,
-        aoFotografar: _fotografar,
-        aoAjuda: () => mostrarPassoAPasso(context, LeitorTela.passosCelular),
-      );
+      return LeitorCelular(aoLer: _ler, aoFotografar: _fotografar, aoAjuda: () => mostrarPassoAPasso(context, LeitorTela.passosCelular));
     }
     return TelaPadrao(
       titulo: 'Ler placa ou código',

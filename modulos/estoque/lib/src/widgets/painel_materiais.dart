@@ -63,15 +63,12 @@ class _PainelMateriaisState extends ConsumerState<PainelMateriais> {
         IntrinsicHeight(
           child: Row(
             children: [
-              Expanded(child: _Numero(icone: Icons.savings_outlined, rotulo: 'Guardado', valor: Formato.moedaCurta(motor.valorTotal))),
+              Expanded(
+                child: _Numero(icone: Icons.savings_outlined, rotulo: 'Guardado', valor: Formato.moedaCurta(motor.valorTotal)),
+              ),
               const SizedBox(width: Espaco.m),
               Expanded(
-                child: _Numero(
-                  icone: Icons.trending_down_rounded,
-                  cor: Cores.alerta,
-                  rotulo: 'Para repor',
-                  valor: Formato.inteiro(cad.itens.where((i) => repor(i.codigo)).length),
-                ),
+                child: _Numero(icone: Icons.trending_down_rounded, cor: Cores.alerta, rotulo: 'Para repor', valor: Formato.inteiro(cad.itens.where((i) => repor(i.codigo)).length)),
               ),
             ],
           ),
@@ -178,14 +175,7 @@ class _CartaoMaterial extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(item.descricao, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-                Text(
-                  [
-                    'Nº ${item.codigo}',
-                    if (porLocal.isNotEmpty) nomeLocal(cad, porLocal.keys.first),
-                    if (porLocal.length > 1) '+${porLocal.length - 1}',
-                  ].join(' · '),
-                  style: t.bodySmall,
-                ),
+                Text(['Nº ${item.codigo}', if (porLocal.isNotEmpty) nomeLocal(cad, porLocal.keys.first), if (porLocal.length > 1) '+${porLocal.length - 1}'].join(' · '), style: t.bodySmall),
                 if (principal != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
@@ -197,7 +187,10 @@ class _CartaoMaterial extends ConsumerWidget {
                         EtiquetaAlerta(principal.tipo.rotulo, cor: cor, explicacao: principal.explicacao),
                         if (principal.tipo == TipoAlerta.semSaldo || principal.tipo == TipoAlerta.abaixoMinimo)
                           TextButton(
-                            style: TextButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: Espaco.p)),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(0, 32),
+                              padding: const EdgeInsets.symmetric(horizontal: Espaco.p),
+                            ),
                             onPressed: () => abrirPedidoDeCompra(context, ref, item: item.codigo),
                             child: const Text('Pedir'),
                           ),

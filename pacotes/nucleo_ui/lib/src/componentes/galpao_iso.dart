@@ -40,7 +40,10 @@ class GalpaoIso extends StatelessWidget {
           final sel = selecionado;
           Widget? cartao;
           if (sel != null && sel < siglas.length) {
-            final ocupadas = [for (var n = 0; n < niveis; n++) if (!celula(sel, n).vazia) n].length;
+            final ocupadas = [
+              for (var n = 0; n < niveis; n++)
+                if (!celula(sel, n).vazia) n,
+            ].length;
             final topo = cena.topoDa(sel);
             const largura = 168.0;
             final esquerda = (topo.dx - largura / 2).clamp(Espaco.p, c.maxWidth - largura - Espaco.p).toDouble();
@@ -48,7 +51,9 @@ class GalpaoIso extends StatelessWidget {
               left: esquerda,
               top: (topo.dy - 78).clamp(Espaco.p, altura - 80).toDouble(),
               width: largura,
-              child: IgnorePointer(child: _CartaoCapacidade(titulo: 'Corredor ${siglas[sel]}', ocupadas: ocupadas, total: niveis, cor: cor)),
+              child: IgnorePointer(
+                child: _CartaoCapacidade(titulo: 'Corredor ${siglas[sel]}', ocupadas: ocupadas, total: niveis, cor: cor),
+              ),
             );
           }
           return ClipRRect(
@@ -141,9 +146,7 @@ class _Cena {
   /// Colunas no x; quando são muitas, as estantes vão para trás em fileiras.
   static _Cena montar(int n, int niveis, Size tamanho) {
     final colunas = n <= 3 ? math.max(n, 1) : (n <= 8 ? 4 : 5);
-    final origens = <Offset>[
-      for (var i = 0; i < n; i++) Offset((i % colunas) * (larg + corredor), (i ~/ colunas) * (fundo + rua)),
-    ];
+    final origens = <Offset>[for (var i = 0; i < n; i++) Offset((i % colunas) * (larg + corredor), (i ~/ colunas) * (fundo + rua))];
     final fileiras = (n / colunas).ceil();
     // piso com folga em volta, para os caminhos e os paletes soltos
     final w = colunas * (larg + corredor) - corredor + .5, d = fileiras * (fundo + rua) + .9;
@@ -235,10 +238,11 @@ class _PintorGalpao extends CustomPainter {
     }
 
     // estantes de trás para a frente
-    final ordem = [for (var i = 0; i < cena.estantes.length; i++) i]..sort((a, b) {
-      final oa = cena.estantes[a], ob = cena.estantes[b];
-      return (oa.dx + oa.dy).compareTo(ob.dx + ob.dy);
-    });
+    final ordem = [for (var i = 0; i < cena.estantes.length; i++) i]
+      ..sort((a, b) {
+        final oa = cena.estantes[a], ob = cena.estantes[b];
+        return (oa.dx + oa.dy).compareTo(ob.dx + ob.dy);
+      });
     const poste = Color(0xFF3C4A73);
     // caixa ocupada: a cor da marca um pouco mais viva, como nos apps de galpão
     final caixa = GalpaoIso.corCaixa(cor);
@@ -254,9 +258,7 @@ class _PintorGalpao extends CustomPainter {
         // prateleira (chapa) e as caixas do nível
         _bloco(canvas, o.dx, o.dy, z, _Cena.larg, _Cena.fundo, .04, const Color(0xFFB8C2D9));
         final cel = celula(i, n);
-        final base = cel.vazia
-            ? branco
-            : (cel.cor == Cores.perigo || cel.cor == Cores.alerta ? cel.cor : caixa);
+        final base = cel.vazia ? branco : (cel.cor == Cores.perigo || cel.cor == Cores.alerta ? cel.cor : caixa);
         final quantas = cel.vazia ? 1 : (cel.volumes >= 4 ? 3 : (cel.volumes >= 2 ? 2 : 1));
         final lc = (_Cena.larg - .16) / 3;
         for (var k = 0; k < quantas; k++) {
@@ -283,7 +285,10 @@ class _PintorGalpao extends CustomPainter {
       }
       // letra do corredor no piso, na frente da estante
       final letra = TextPainter(
-        text: TextSpan(text: siglas[i], style: TextStyle(fontSize: math.max(10, cena.escala * .28), fontWeight: FontWeight.w800, color: sel ? cor : Cores.textoSuave)),
+        text: TextSpan(
+          text: siglas[i],
+          style: TextStyle(fontSize: math.max(10, cena.escala * .28), fontWeight: FontWeight.w800, color: sel ? cor : Cores.textoSuave),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       final pos = p(o.dx + _Cena.larg / 2, o.dy + _Cena.fundo + .2, 0);

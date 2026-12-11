@@ -25,7 +25,12 @@ class ListaCelular extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
     children: [
-      for (final (i, f) in filhos.indexed) Entrada(atraso: Duration(milliseconds: math.min(i, 8) * 45), deslocamento: 14, child: f),
+      for (final (i, f) in filhos.indexed)
+        Entrada(
+          atraso: Duration(milliseconds: math.min(i, 8) * 45),
+          deslocamento: 14,
+          child: f,
+        ),
     ],
   );
 }
@@ -52,10 +57,7 @@ class SaudacaoCelular extends StatelessWidget {
         children: [
           Text('${_dias[agora.weekday - 1]}, ${agora.day} de ${_meses[agora.month - 1]}', style: t.bodyMedium?.copyWith(color: Cores.textoSuave)),
           const SizedBox(height: 2),
-          Text(
-            '$ola${primeiro.isEmpty ? '' : ',\n$primeiro'}',
-            style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.08, letterSpacing: -.6, fontSize: 32),
-          ),
+          Text('$ola${primeiro.isEmpty ? '' : ',\n$primeiro'}', style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.08, letterSpacing: -.6, fontSize: 32)),
         ],
       ),
     );
@@ -195,7 +197,11 @@ class DestaqueCelular extends StatelessWidget {
               children: [
                 Text(rotulo, style: t.bodySmall?.copyWith(fontSize: 13)),
                 const SizedBox(height: 4),
-                NumeroAnimado(valor: valor, formatar: formatar, estilo: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.5)),
+                NumeroAnimado(
+                  valor: valor,
+                  formatar: formatar,
+                  estilo: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.5),
+                ),
                 if (chips.isNotEmpty) ...[const SizedBox(height: 8), Wrap(spacing: 8, runSpacing: 6, children: chips)],
               ],
             ),
@@ -327,10 +333,7 @@ class CabecaCelular extends StatelessWidget {
             child: Row(
               children: [
                 Flexible(
-                  child: Text(
-                    titulo,
-                    style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 18),
-                  ),
+                  child: Text(titulo, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 18)),
                 ),
                 if (contagem != null && contagem! > 0) ...[const SizedBox(width: 8), ChipCelular(texto: '$contagem', cor: Cores.perigo)],
               ],
@@ -449,7 +452,10 @@ class ListaLinhasCelular extends StatelessWidget {
   Widget build(BuildContext context) => CartaoCelular(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
     child: linhas.isEmpty
-        ? Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text(vazio ?? 'Nada por aqui.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Cores.textoSuave)))
+        ? Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Text(vazio ?? 'Nada por aqui.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Cores.textoSuave)),
+          )
         : Column(
             children: [
               for (final (i, l) in linhas.indexed) ...[if (i > 0) const Divider(height: 1, indent: 54), l],

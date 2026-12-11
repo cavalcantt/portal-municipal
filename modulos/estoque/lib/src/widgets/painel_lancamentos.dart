@@ -58,9 +58,13 @@ class _PainelLancamentosState extends ConsumerState<PainelLancamentos> {
         IntrinsicHeight(
           child: Row(
             children: [
-              Expanded(child: _Numero(icone: Icons.south_west_rounded, cor: Cores.sucesso, rotulo: 'Entrou hoje', valor: Formato.moedaCurta(entrou))),
+              Expanded(
+                child: _Numero(icone: Icons.south_west_rounded, cor: Cores.sucesso, rotulo: 'Entrou hoje', valor: Formato.moedaCurta(entrou)),
+              ),
               const SizedBox(width: Espaco.m),
-              Expanded(child: _Numero(icone: Icons.north_east_rounded, cor: Cores.inclusao, rotulo: 'Saiu hoje', valor: Formato.moedaCurta(saiu))),
+              Expanded(
+                child: _Numero(icone: Icons.north_east_rounded, cor: Cores.inclusao, rotulo: 'Saiu hoje', valor: Formato.moedaCurta(saiu)),
+              ),
             ],
           ),
         ),
@@ -123,9 +127,7 @@ class _PainelLancamentosState extends ConsumerState<PainelLancamentos> {
         const SizedBox(height: Espaco.m),
         Superficie(
           padding: const EdgeInsets.all(Espaco.g),
-          child: lista.isEmpty
-              ? const Text('Nada lançado ainda.')
-              : LinhaDoTempo(eventos: [for (final m in lista.take(10)) eventoDoMovimento(m, cad, motor)], agora: hoje, limite: 10),
+          child: lista.isEmpty ? const Text('Nada lançado ainda.') : LinhaDoTempo(eventos: [for (final m in lista.take(10)) eventoDoMovimento(m, cad, motor)], agora: hoje, limite: 10),
         ),
       ],
     );

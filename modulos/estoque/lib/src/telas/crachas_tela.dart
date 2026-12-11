@@ -37,7 +37,10 @@ class _CrachasTelaState extends ConsumerState<CrachasTela> {
     final grupo = ref.watch(empresasGrupoProvider);
     final cad = ref.watch(cadastrosProvider);
     final q = _busca.trim().toLowerCase();
-    final lista = [for (final p in grupo.pessoas) if (q.isEmpty || '${p.nome} ${p.funcao ?? ''}'.toLowerCase().contains(q)) p]..sort((a, b) => a.nome.compareTo(b.nome));
+    final lista = [
+      for (final p in grupo.pessoas)
+        if (q.isEmpty || '${p.nome} ${p.funcao ?? ''}'.toLowerCase().contains(q)) p,
+    ]..sort((a, b) => a.nome.compareTo(b.nome));
     return TelaPadrao(
       titulo: 'Pessoas e crachás',
       subtitulo: 'Quem retira material e o crachá NFC e QR de cada um',
@@ -57,7 +60,10 @@ class _CrachasTelaState extends ConsumerState<CrachasTela> {
               inicio: AvatarPessoa(p.nome, tamanho: 44),
               titulo: p.nome,
               subtitulo: [?p.funcao, grupo.empresa(p.empresa)?.nome ?? p.empresa, ?cad.setor(p.setor ?? '')?.nome].join(' · '),
-              etiquetas: [Etiqueta(p.codigo, cor: Cores.textoSuave), if (!p.ativo) const Etiqueta('Inativa', cor: Cores.textoSuave)],
+              etiquetas: [
+                Etiqueta(p.codigo, cor: Cores.textoSuave),
+                if (!p.ativo) const Etiqueta('Inativa', cor: Cores.textoSuave),
+              ],
               onTap: () => _cracha(context, p, grupo),
             ),
           ),
@@ -80,7 +86,11 @@ class _CrachasTelaState extends ConsumerState<CrachasTela> {
           children: [
             AvatarPessoa(p.nome, tamanho: 64),
             const SizedBox(height: Espaco.m),
-            Text(p.nome, textAlign: TextAlign.center, style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              p.nome,
+              textAlign: TextAlign.center,
+              style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
             Text(grupo.empresa(p.empresa)?.nome ?? '', textAlign: TextAlign.center, style: Theme.of(ctx).textTheme.bodySmall),
             const SizedBox(height: Espaco.g),
             QrImageView(data: linkCracha(p), size: 170, padding: EdgeInsets.zero),
@@ -123,9 +133,15 @@ class _CrachasTelaState extends ConsumerState<CrachasTela> {
         builder: (ctx, set) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(controller: nome, decoration: const InputDecoration(labelText: 'Nome completo')),
+            TextField(
+              controller: nome,
+              decoration: const InputDecoration(labelText: 'Nome completo'),
+            ),
             const SizedBox(height: Espaco.g),
-            TextField(controller: funcao, decoration: const InputDecoration(labelText: 'Função (ex.: Cozinha, Motorista)')),
+            TextField(
+              controller: funcao,
+              decoration: const InputDecoration(labelText: 'Função (ex.: Cozinha, Motorista)'),
+            ),
             const SizedBox(height: Espaco.g),
             DropdownButtonFormField<String>(
               isExpanded: true,
@@ -139,7 +155,10 @@ class _CrachasTelaState extends ConsumerState<CrachasTela> {
               isExpanded: true,
               initialValue: setor,
               decoration: const InputDecoration(labelText: 'Setor (ajuda o balcão a sugerir os materiais)'),
-              items: [const DropdownMenuItem(value: null, child: Text('Sem setor')), for (final s in cad.setoresAtivos) DropdownMenuItem(value: s.codigo, child: Text(s.nome))],
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Sem setor')),
+                for (final s in cad.setoresAtivos) DropdownMenuItem(value: s.codigo, child: Text(s.nome)),
+              ],
               onChanged: (v) => set(() => setor = v),
             ),
           ],
@@ -151,9 +170,7 @@ class _CrachasTelaState extends ConsumerState<CrachasTela> {
           onPressed: () {
             final n = ref.read(empresasGrupoProvider.notifier);
             try {
-              n.salvarPessoa(
-                PessoaGrupo(codigo: n.proximaPessoa(), nome: nome.text, empresa: empresa, setor: setor, funcao: funcao.text.trim().isEmpty ? null : funcao.text.trim()),
-              );
+              n.salvarPessoa(PessoaGrupo(codigo: n.proximaPessoa(), nome: nome.text, empresa: empresa, setor: setor, funcao: funcao.text.trim().isEmpty ? null : funcao.text.trim()));
               Navigator.pop(ctx);
             } on ArgumentError catch (e) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${e.message}')));

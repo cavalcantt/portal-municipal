@@ -43,6 +43,7 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
   final _carrinho = <String, double>{};
   String _busca = '';
   String? _feito;
+  bool _esperaGestor = false;
   bool _ouvindoNfc = false;
   Timer? _volta;
   bool _lido = false;
@@ -128,7 +129,7 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
     final p = _pessoa!;
     final itens = [for (final e in _carrinho.entries) (item: e.key, quantidade: e.value)];
     final notifier = ref.read(requisicoesEstoqueProvider.notifier);
-    MotivoRepeticao? motivo;
+    String? motivo;
     if (notifier.repetidos(p.codigo, _carrinho.keys).isNotEmpty) {
       motivo = await _perguntarMotivo();
       if (motivo == null) return;
@@ -137,6 +138,7 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
       final r = notifier.pedirRetirada(local: _local!, pessoa: p.codigo, itens: itens, motivo: motivo);
       setState(() {
         _feito = r.codigo;
+        _esperaGestor = r.situacao == SituacaoRequisicao.aguardandoAprovacao;
         _passo = _Passo.pronto;
       });
       _volta = Timer(const Duration(seconds: 12), () => mounted ? _recomecar() : null);
@@ -145,17 +147,20 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
     }
   }
 
-  Future<MotivoRepeticao?> _perguntarMotivo() => mostrarModal<MotivoRepeticao>(
+  Future<String?> _perguntarMotivo() => mostrarModal<String>(
     context,
-    titulo: 'Você já pegou isso hoje',
+    titulo: ref.read(configuracaoProvider).diasRepeticao == 1 ? 'Você já pegou isso hoje' : 'Você já pegou isso nos últimos ${ref.read(configuracaoProvider).diasRepeticao} dias',
     subtitulo: 'Por que precisa de novo?',
     conteudo: (ctx) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final m in MotivoRepeticao.values) ...[
+        for (final m in ref.read(configuracaoProvider).motivosRepeticao) ...[
           SizedBox(
             height: 64,
-            child: FilledButton.tonal(onPressed: () => Navigator.pop(ctx, m), child: Text(m.rotulo, style: const TextStyle(fontSize: 20))),
+            child: FilledButton.tonal(
+              onPressed: () => Navigator.pop(ctx, m),
+              child: Text(m, style: const TextStyle(fontSize: 20)),
+            ),
           ),
           const SizedBox(height: Espaco.m),
         ],
@@ -195,7 +200,10 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
 
   List<Widget> _passoQuem(GrupoEmpresas grupo, Cadastros cad) {
     final q = _busca.trim().toLowerCase();
-    final pessoas = [for (final p in grupo.pessoasAtivas) if (q.isEmpty || p.nome.toLowerCase().contains(q)) p]..sort((a, b) => a.nome.compareTo(b.nome));
+    final pessoas = [
+      for (final p in grupo.pessoasAtivas)
+        if (q.isEmpty || p.nome.toLowerCase().contains(q)) p,
+    ]..sort((a, b) => a.nome.compareTo(b.nome));
     return [
       TituloPasso(
         numero: 1,
@@ -217,11 +225,7 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
             Icon(Icons.contactless_rounded, size: 56, color: Theme.of(context).colorScheme.primary),
             Text('Encoste o crachá no tablet', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
             if (nfcDisponivel)
-              FilledButton.icon(
-                onPressed: _ouvindoNfc ? null : _ouvirNfc,
-                icon: const Icon(Icons.nfc_rounded),
-                label: Text(_ouvindoNfc ? 'Esperando o crachá...' : 'Ligar o leitor do crachá'),
-              ),
+              FilledButton.icon(onPressed: _ouvindoNfc ? null : _ouvirNfc, icon: const Icon(Icons.nfc_rounded), label: Text(_ouvindoNfc ? 'Esperando o crachá...' : 'Ligar o leitor do crachá')),
             OutlinedButton.icon(onPressed: _lerQr, icon: const Icon(Icons.qr_code_scanner_rounded), label: const Text('Mostrar o QR do crachá')),
           ],
         ),
@@ -260,7 +264,11 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
                 children: [
                   const Icon(Icons.support_agent_rounded, size: 96, color: Cores.alerta),
                   const SizedBox(height: Espaco.g),
-                  Text('Chame o almoxarife.', textAlign: TextAlign.center, style: Theme.of(ctx).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(
+                    'Chame o almoxarife.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(ctx).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                  ),
                   const SizedBox(height: Espaco.p),
                   Text(
                     'Ele faz a sua retirada pelo sistema, em Requisições › Retirada pelo almoxarife, e entrega o material.',
@@ -287,9 +295,15 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
       pessoa: p.codigo,
       setor: p.setor,
       categoriaDoItem: (i) => cad.item(i)?.categoria.prefixo,
-      todas: [for (final c in cad.categoriasAtivas) if (comMaterial.contains(c.prefixo)) c.prefixo],
+      todas: [
+        for (final c in cad.categoriasAtivas)
+          if (comMaterial.contains(c.prefixo)) c.prefixo,
+      ],
     );
-    final mais = [for (final i in SugestoesBalcao.maisPegos(historico, p.codigo)) if (disponiveis.containsKey(i)) i];
+    final mais = [
+      for (final i in SugestoesBalcao.maisPegos(historico, p.codigo))
+        if (disponiveis.containsKey(i)) i,
+    ];
     Widget tile(String chave, IconData icone, String nome, String detalhe, {bool destaque = false}) => Toque(
       onTap: () => setState(() {
         _categoria = chave;
@@ -306,8 +320,16 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
           children: [
             Icon(icone, size: 56, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: Espaco.m),
-            Text(nome, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-            Text(detalhe, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Cores.textoSuave)),
+            Text(
+              nome,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            Text(
+              detalhe,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Cores.textoSuave),
+            ),
           ],
         ),
       ),
@@ -328,17 +350,19 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
 
   List<Widget> _passoMateriais(Cadastros cad, List<RequisicaoEstoque> historico, Map<String, double> disponiveis) {
     final itens = _categoria == '*'
-        ? [for (final i in SugestoesBalcao.maisPegos(historico, _pessoa!.codigo)) if (disponiveis.containsKey(i)) cad.item(i)!]
-        : [for (final c in disponiveis.keys) if (cad.item(c)!.categoria.prefixo == _categoria) cad.item(c)!];
+        ? [
+            for (final i in SugestoesBalcao.maisPegos(historico, _pessoa!.codigo))
+              if (disponiveis.containsKey(i)) cad.item(i)!,
+          ]
+        : [
+            for (final c in disponiveis.keys)
+              if (cad.item(c)!.categoria.prefixo == _categoria) cad.item(c)!,
+          ];
     return [
       TituloPasso(
         numero: 3,
         texto: _categoria == '*' ? 'Os que você mais pega' : cad.categoria(_categoria!)?.nome ?? '',
-        direita: OutlinedButton.icon(
-          onPressed: () => setState(() => _passo = _Passo.categoria),
-          icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('Outras categorias'),
-        ),
+        direita: OutlinedButton.icon(onPressed: () => setState(() => _passo = _Passo.categoria), icon: const Icon(Icons.arrow_back_rounded), label: const Text('Outras categorias')),
       ),
       Grade(
         maxColunas: 4,
@@ -349,6 +373,7 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
               item: i,
               disponivel: disponiveis[i.codigo]!,
               quantidade: _carrinho[i.codigo] ?? 0,
+              critico: ref.watch(configuracaoProvider).itensCriticos.contains(i.codigo),
               aoMudar: (v) => setState(() => v <= 0 ? _carrinho.remove(i.codigo) : _carrinho[i.codigo] = v),
             ),
         ],
@@ -364,11 +389,20 @@ class _BalcaoTelaState extends ConsumerState<BalcaoTela> {
           const SizedBox(height: Espaco.g),
           Text('Pedido feito!', style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: Espaco.p),
-          Text('Espere o almoxarife entregar.', style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Cores.textoSuave)),
+          Text(
+            _esperaGestor ? 'Tem item crítico: o gestor aprova e o almoxarife entrega.' : 'Espere o almoxarife entregar.',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Cores.textoSuave),
+          ),
           const SizedBox(height: Espaco.m),
           Text(_feito ?? '', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1)),
           const SizedBox(height: Espaco.gg),
-          SizedBox(height: 60, child: FilledButton(onPressed: _recomecar, child: const Text('Novo pedido', style: TextStyle(fontSize: 20)))),
+          SizedBox(
+            height: 60,
+            child: FilledButton(
+              onPressed: _recomecar,
+              child: const Text('Novo pedido', style: TextStyle(fontSize: 20)),
+            ),
+          ),
         ],
       ),
     ),

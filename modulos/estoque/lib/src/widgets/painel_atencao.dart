@@ -55,7 +55,7 @@ class _PainelAtencaoState extends ConsumerState<PainelAtencao> {
                 onPressed: () => abrirEntrada(ctx, ref, item: i.codigo),
                 child: const Text('Entrada'),
               ),
-              FilledButton.tonal(onPressed: () => ctx.go('/compras?itens=${i.codigo}'), child: const Text('Cotar')),
+              BotaoOutroModulo(modulo: ModuloId.compras, caminho: '/compras?itens=${i.codigo}', rotulo: 'Cotar'),
             ],
           ));
         case TipoAlerta.vencido || TipoAlerta.vencendo:
