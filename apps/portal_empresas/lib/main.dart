@@ -1,3 +1,4 @@
+import 'package:estoque/estoque.dart';
 import 'package:equipe/equipe.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // no app Android: pergunta uma vez se o aparelho tem NFC ligado
   await prepararNfc();
+  // banco da plataforma (login e dados reais)
+  await iniciarSupabase();
   // endereços sem # (/i/EST-0001), para o link gravado nas placas
   usePathUrlStrategy();
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();

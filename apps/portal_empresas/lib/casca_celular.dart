@@ -265,6 +265,7 @@ class CascaCelular extends ConsumerWidget {
                     TextButton(
                       onPressed: () {
                         Navigator.pop(ctx);
+                        if (ref.read(bancoAtivoProvider)) ref.read(bancoEstoqueProvider).sair();
                         ref.read(usuarioProvider.notifier).sair();
                       },
                       child: const Text('Sair'),

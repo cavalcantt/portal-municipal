@@ -11,6 +11,74 @@ Usuario usuarioDoProfissional(WidgetRef ref, Profissional p) {
   return RegrasAcesso.usuarioDe(p, telas, ref.read(regrasCargoProvider));
 }
 
+/// Usuário da sessão a partir do funcionário do banco: as telas do cargo vêm
+/// do cadastro de um profissional com o mesmo cargo (ou do primeiro).
+Usuario usuarioDoBanco(WidgetRef ref, ({String nome, Cargo cargo}) f) {
+  final todos = ref.read(profissionaisProvider);
+  final base = usuarioDoProfissional(ref, todos.where((p) => p.cargo == f.cargo).firstOrNull ?? todos.first);
+  return Usuario(nome: f.nome, cargo: f.cargo, modulos: base.modulos, telasExtras: base.telasExtras, telasOcultas: base.telasOcultas);
+}
+
+/// Login com e-mail e senha (banco da plataforma). Com login salvo, entra direto.
+class _EntrarComSenha extends ConsumerStatefulWidget {
+  const _EntrarComSenha();
+  @override
+  ConsumerState<_EntrarComSenha> createState() => _EntrarComSenhaState();
+}
+
+class _EntrarComSenhaState extends ConsumerState<_EntrarComSenha> {
+  final _email = TextEditingController();
+  final _senha = TextEditingController();
+  var _carregando = false;
+  String? _erro;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() async {
+      final f = await ref.read(bancoEstoqueProvider).retomar();
+      if (f != null && mounted) ref.read(usuarioProvider.notifier).entrar(usuarioDoBanco(ref, f));
+    });
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _senha.dispose();
+    super.dispose();
+  }
+
+  Future<void> _entrar() async {
+    setState(() {
+      _carregando = true;
+      _erro = null;
+    });
+    try {
+      final f = await ref.read(bancoEstoqueProvider).entrar(_email.text, _senha.text);
+      if (mounted) ref.read(usuarioProvider.notifier).entrar(usuarioDoBanco(ref, f));
+    } catch (e) {
+      if (mounted) setState(() => _erro = e is StateError ? e.message : '$e');
+    } finally {
+      if (mounted) setState(() => _carregando = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AutofillGroup(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(controller: _email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.username], decoration: const InputDecoration(labelText: 'E-mail')),
+        const SizedBox(height: Espaco.m),
+        TextField(controller: _senha, obscureText: true, autofillHints: const [AutofillHints.password], decoration: const InputDecoration(labelText: 'Senha'), onSubmitted: (_) => _entrar()),
+        if (_erro != null) Padding(padding: const EdgeInsets.only(top: Espaco.p), child: Text(_erro!, style: const TextStyle(color: Cores.perigo, fontWeight: FontWeight.w600))),
+        const SizedBox(height: Espaco.m),
+        FilledButton.icon(onPressed: _carregando ? null : _entrar, icon: const Icon(Icons.login_rounded), label: Text(_carregando ? 'Entrando…' : 'Entrar')),
+      ],
+    ),
+  );
+}
+
 /// Os dois acessos do app: um de administração e um de operação. O resto do
 /// time continua cadastrado e entra pelo computador.
 List<Profissional> acessosDoApp(List<Profissional> todos) {
@@ -48,7 +116,7 @@ class EntrarTela extends ConsumerWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  'Ambiente de demonstração · ${org.cidadeUf}',
+                  org.cidadeUf,
                   style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: cor),
                 ),
               ),
@@ -58,7 +126,9 @@ class EntrarTela extends ConsumerWidget {
           Text(org.nome, style: t.headlineSmall),
           Text('Gestão de estoque, compras, pessoas e financeiro', style: t.bodyMedium?.copyWith(color: Cores.textoSuave)),
           const SizedBox(height: Espaco.gg),
-          Text('ENTRAR COMO', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1)),
+          const _EntrarComSenha(),
+          const SizedBox(height: Espaco.gg),
+          Text('AMBIENTE DE DEMONSTRAÇÃO', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1)),
           const SizedBox(height: Espaco.p),
           // o app tem dois acessos: quem acompanha e quem opera o galpão.
           // O cadastro de pessoas continua completo no computador.

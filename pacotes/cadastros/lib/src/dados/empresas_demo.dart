@@ -40,6 +40,9 @@ class EmpresasGrupoNotifier extends Notifier<GrupoEmpresas> {
   @override
   GrupoEmpresas build() => const GrupoEmpresas(pontosApoio: _pontos, empresas: _empresas, pessoas: _pessoas);
 
+  /// Troca tudo pelo que veio do banco.
+  void substituir(GrupoEmpresas g) => state = g;
+
   /// Nova ou alterada. Nome e CNPJ obrigatórios; CNPJ sem repetir.
   void salvar(EmpresaGrupo e) {
     if (e.nome.trim().length < 3) throw ArgumentError('Informe o nome da empresa.');

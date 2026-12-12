@@ -65,6 +65,9 @@ final cadastrosProvider = NotifierProvider<CadastrosNotifier, Cadastros>(Cadastr
 /// Criar, editar e inativar. Nada se apaga: o que já foi usado fica inativo,
 /// para o histórico continuar fazendo sentido.
 class CadastrosNotifier extends Notifier<Cadastros> {
+  /// Troca tudo pelo que veio do banco.
+  void substituir(Cadastros c) => state = c;
+
   @override
   Cadastros build() => const Cadastros(
     categorias: CatalogoDemo.categorias,

@@ -5,6 +5,7 @@ import 'package:nucleo/nucleo.dart';
 import '../dominio/configuracao.dart';
 import '../dominio/movimento.dart';
 import '../dominio/requisicao.dart';
+import 'banco.dart';
 import 'providers.dart';
 
 final requisicoesEstoqueProvider = NotifierProvider<RequisicoesEstoqueNotifier, List<RequisicaoEstoque>>(RequisicoesEstoqueNotifier.new);
@@ -12,6 +13,9 @@ final requisicoesEstoqueProvider = NotifierProvider<RequisicoesEstoqueNotifier, 
 /// O fluxo da requisição: pedir → baixa → (em caminho → entrada) ou entregue.
 /// Quem pede nunca mexe no saldo: só o almoxarife dá a baixa.
 class RequisicoesEstoqueNotifier extends Notifier<List<RequisicaoEstoque>> {
+  void substituir(List<RequisicaoEstoque> v) => state = v;
+  BancoEstoque get _banco => ref.read(bancoEstoqueProvider);
+
   @override
   List<RequisicaoEstoque> build() {
     final hoje = ref.read(hojeProvider);
@@ -106,6 +110,7 @@ class RequisicoesEstoqueNotifier extends Notifier<List<RequisicaoEstoque>> {
     if (r.situacao != SituacaoRequisicao.aguardandoAprovacao) throw StateError('${r.codigo} não espera aprovação.');
     final feita = r.copyWith(situacao: SituacaoRequisicao.aberta, etapa: (rotulo: 'Aprovada', quem: _quem, quando: DateTime.now(), texto: 'Liberada pelo gestor'));
     _trocar(feita);
+    _banco.aprovar(codigo);
     return feita;
   }
 
@@ -168,6 +173,7 @@ class RequisicoesEstoqueNotifier extends Notifier<List<RequisicaoEstoque>> {
     );
     final feita = _conferirCriticos(r);
     state = [feita, ...state];
+    _banco.pedirRetirada(feita, local: local, pessoa: pessoa, canal: canal, motivo: motivo);
     return feita;
   }
 
@@ -210,7 +216,9 @@ class RequisicoesEstoqueNotifier extends Notifier<List<RequisicaoEstoque>> {
       ],
     );
     state = [r, ...state];
-    return atender(r.codigo);
+    final feita = _atenderLocal(r.codigo);
+    _banco.retiradaPeloAlmoxarife(feita, local: local, empresa: empresa, pessoa: pessoa, nome: nome);
+    return feita;
   }
 
   /// Um almoxarifado pede a outro (filial ao central, ou à filial mais perto).
@@ -234,6 +242,7 @@ class RequisicoesEstoqueNotifier extends Notifier<List<RequisicaoEstoque>> {
     );
     final feita = _conferirCriticos(r);
     state = [feita, ...state];
+    _banco.pedirTransferencia(feita, origem: origem, destino: destino, observacao: observacao, kit: kit);
     return feita;
   }
 
@@ -241,6 +250,12 @@ class RequisicoesEstoqueNotifier extends Notifier<List<RequisicaoEstoque>> {
   /// o material vai para "em caminho" (fora dos dois estoques) até a entrada.
   /// [quantidades] permite atender menos que o pedido (o que tem).
   RequisicaoEstoque atender(String codigo, {Map<String, double>? quantidades, String? levadoPor, String? recebidoPor}) {
+    final feita = _atenderLocal(codigo, quantidades: quantidades, levadoPor: levadoPor, recebidoPor: recebidoPor);
+    _banco.atender(codigo, quantidades: quantidades, levadoPor: levadoPor, recebidoPor: recebidoPor);
+    return feita;
+  }
+
+  RequisicaoEstoque _atenderLocal(String codigo, {Map<String, double>? quantidades, String? levadoPor, String? recebidoPor}) {
     final r = _achar(codigo);
     if (r.situacao != SituacaoRequisicao.aberta) throw StateError('${r.codigo} não está aberta.');
     final q = {for (final i in r.itens) i.item: quantidades?[i.item] ?? i.quantidade};
@@ -290,6 +305,12 @@ class RequisicoesEstoqueNotifier extends Notifier<List<RequisicaoEstoque>> {
   /// Chegou no destino: quem recebe confere e dá a entrada. O que faltou fica
   /// registrado como divergência (sai do "em caminho" com justificativa).
   RequisicaoEstoque receber(String codigo, {Map<String, double>? recebidos, ({String motivo, String? observacao})? divergencia}) {
+    final feita = _receberLocal(codigo, recebidos: recebidos, divergencia: divergencia);
+    _banco.receber(codigo, recebidos: recebidos, divergencia: divergencia);
+    return feita;
+  }
+
+  RequisicaoEstoque _receberLocal(String codigo, {Map<String, double>? recebidos, ({String motivo, String? observacao})? divergencia}) {
     final r = _achar(codigo);
     if (r.situacao != SituacaoRequisicao.emCaminho) throw StateError('${r.codigo} não está em caminho.');
     final rec = {for (final e in r.atendidos.entries) e.key: recebidos?[e.key] ?? e.value};
@@ -352,5 +373,6 @@ class RequisicoesEstoqueNotifier extends Notifier<List<RequisicaoEstoque>> {
     if (r.situacao != SituacaoRequisicao.aberta && r.situacao != SituacaoRequisicao.aguardandoAprovacao) throw StateError('Só dá para recusar uma requisição aberta.');
     if (motivo.trim().length < 3) throw ArgumentError('Diga o motivo da recusa.');
     _trocar(r.copyWith(situacao: SituacaoRequisicao.recusada, etapa: (rotulo: 'Recusada', quem: _quem, quando: DateTime.now(), texto: motivo.trim())));
+    _banco.recusar(codigo, motivo.trim());
   }
 }

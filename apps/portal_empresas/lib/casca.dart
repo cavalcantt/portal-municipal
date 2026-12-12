@@ -1,3 +1,4 @@
+import 'package:estoque/estoque.dart';
 import 'package:equipe/equipe.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -284,7 +285,10 @@ class _MenuState extends ConsumerState<_Menu> {
                       ),
                       IconButton(
                         tooltip: 'Sair',
-                        onPressed: () => ref.read(usuarioProvider.notifier).sair(),
+                        onPressed: () {
+                          if (ref.read(bancoAtivoProvider)) ref.read(bancoEstoqueProvider).sair();
+                          ref.read(usuarioProvider.notifier).sair();
+                        },
                         icon: const Icon(Icons.logout_rounded, size: 19, color: Cores.textoSuave),
                       ),
                     ],

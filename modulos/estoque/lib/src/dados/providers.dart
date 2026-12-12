@@ -10,6 +10,7 @@ import '../dominio/motor.dart';
 import '../dominio/movimento.dart';
 import '../dominio/operacoes.dart';
 import '../dominio/servicos.dart';
+import 'banco.dart';
 import 'demo_estoque.dart';
 import 'kits_demo.dart';
 
@@ -25,6 +26,7 @@ class LancamentosNotifier extends Notifier<List<Movimento>> {
   List<Movimento> build() => const [];
 
   void adicionar(List<Movimento> ms) => state = [...state, ...ms];
+  void limpar() => state = const [];
 }
 
 /// Ações das telas (entrada, saída, transferência, ajuste, descarte, baixa de
@@ -86,38 +88,69 @@ class EstoqueAcoes {
   String novoId() => _novoId();
   List<Movimento> lancar(List<Movimento> ms) => _somar(ms);
 
-  List<Movimento> entrada({required String item, required String local, required double quantidade, required double custoUnitario, String? lote, DateTime? validade, String? documento}) =>
-      _somar(_op().entrada(item: item, local: local, quantidade: quantidade, custoUnitario: custoUnitario, lote: lote, validade: validade, documento: documento));
+  BancoEstoque get _banco => ref.read(bancoEstoqueProvider);
+  double _saldo(String item, String local) => ref.read(motorProvider).saldoItem(item, local: local);
 
-  List<Movimento> saida({required String item, required String local, required double quantidade, String? setor, String? motivo}) =>
-      _somar(_op().saida(item: item, local: local, quantidade: quantidade, setor: setor, motivo: motivo));
+  List<Movimento> entrada({required String item, required String local, required double quantidade, required double custoUnitario, String? lote, DateTime? validade, String? documento}) {
+    final r = _somar(_op().entrada(item: item, local: local, quantidade: quantidade, custoUnitario: custoUnitario, lote: lote, validade: validade, documento: documento));
+    _banco.entrada(item: item, local: local, quantidade: quantidade, custoUnitario: custoUnitario, lote: lote, validade: validade, documento: documento);
+    return r;
+  }
 
-  List<Movimento> transferir({required String item, required String origem, required String destino, required double quantidade}) =>
-      _somar(_op().transferencia(item: item, origem: origem, destino: destino, quantidade: quantidade));
+  List<Movimento> saida({required String item, required String local, required double quantidade, String? setor, String? motivo}) {
+    final r = _somar(_op().saida(item: item, local: local, quantidade: quantidade, setor: setor, motivo: motivo));
+    _banco.saida(item: item, local: local, quantidade: quantidade, setor: setor, motivo: motivo);
+    return r;
+  }
 
-  Movimento ajustar({required String item, required String local, required double diferenca, required String justificativa, String? lote}) =>
-      _somar([_op().ajuste(item: item, local: local, diferenca: diferenca, justificativa: justificativa, lote: lote)]).first;
+  List<Movimento> transferir({required String item, required String origem, required String destino, required double quantidade}) {
+    final r = _somar(_op().transferencia(item: item, origem: origem, destino: destino, quantidade: quantidade));
+    _banco.transferir(item: item, origem: origem, destino: destino, quantidade: quantidade);
+    return r;
+  }
+
+  Movimento ajustar({required String item, required String local, required double diferenca, required String justificativa, String? lote}) {
+    final contado = _saldo(item, local) + diferenca;
+    final r = _somar([_op().ajuste(item: item, local: local, diferenca: diferenca, justificativa: justificativa, lote: lote)]).first;
+    _banco.ajustar(item: item, local: local, contado: contado, motivo: justificativa);
+    return r;
+  }
 
   /// Acerta a contagem repartindo a diferença pelos lotes (ver
   /// [OperacoesEstoque.ajusteDaContagem]).
-  List<Movimento> ajustarContagem({required String item, required String local, required double diferenca, required String justificativa}) =>
-      _somar(_op().ajusteDaContagem(item: item, local: local, diferenca: diferenca, justificativa: justificativa));
+  List<Movimento> ajustarContagem({required String item, required String local, required double diferenca, required String justificativa}) {
+    final contado = _saldo(item, local) + diferenca;
+    final r = _somar(_op().ajusteDaContagem(item: item, local: local, diferenca: diferenca, justificativa: justificativa));
+    _banco.ajustar(item: item, local: local, contado: contado, motivo: justificativa);
+    return r;
+  }
 
-  Movimento descartar({required String item, required String local, required String lote, required String motivo}) =>
-      _somar([_op().descarte(item: item, local: local, lote: lote, motivo: motivo)]).first;
+  Movimento descartar({required String item, required String local, required String lote, required String motivo}) {
+    final r = _somar([_op().descarte(item: item, local: local, lote: lote, motivo: motivo)]).first;
+    _banco.descartar(item: item, local: local, lote: lote, motivo: motivo);
+    return r;
+  }
 
   /// Desfaz movimentos lançados há pouco: lança o contrário como ajuste, com
   /// o motivo. Nada se apaga.
   List<Movimento> desfazer(List<Movimento> ms, {String motivo = 'Desfeito logo depois de lançar'}) {
     final op = _op();
     final r = <Movimento>[];
+    final alvo = <String, ({String item, String local, double dif})>{};
     for (final m in ms) {
       final local = m.tipo == TipoMovimento.entrada ? m.destino! : (m.origem ?? m.destino!);
       final sinal = m.tipo == TipoMovimento.entrada ? -1.0 : 1.0;
       if (m.tipo == TipoMovimento.transferencia || m.tipo == TipoMovimento.ajuste) continue;
       r.add(op.ajuste(item: m.item, local: local, diferenca: sinal * m.quantidade, justificativa: '$motivo (${m.id})', lote: m.lote));
+      final k = '${m.item}|$local';
+      alvo[k] = (item: m.item, local: local, dif: (alvo[k]?.dif ?? 0) + sinal * m.quantidade);
     }
-    return _somar(r);
+    final contados = [for (final x in alvo.values) (item: x.item, local: x.local, contado: _saldo(x.item, x.local) + x.dif)];
+    final feito = _somar(r);
+    for (final x in contados) {
+      _banco.ajustar(item: x.item, local: x.local, contado: x.contado, motivo: motivo);
+    }
+    return feito;
   }
 
   /// Conferência rápida (cega): a pessoa diz quanto contou e o sistema lança
@@ -126,6 +159,7 @@ class EstoqueAcoes {
     final sistema = ref.read(motorProvider).saldoItem(item, local: local);
     final dif = contado - sistema;
     if (dif.abs() < 1e-9) return 0;
+    _banco.ajustar(item: item, local: local, contado: contado, motivo: motivo);
     _somar([_op().ajuste(item: item, local: local, diferenca: dif, justificativa: motivo)]);
     final i = ref.read(cadastrosProvider).item(item);
     ref
@@ -197,8 +231,23 @@ final movimentosProvider = Provider<List<Movimento>>((ref) {
       }
     }
   }
+  final banco = ref.watch(movimentosBancoProvider);
+  if (banco != null) return [...banco, ...ref.watch(lancamentosProvider)];
   return [...demo.movimentos, ...daCompra, ...ref.watch(lancamentosProvider)];
 });
+
+/// Movimentos gravados no banco (com login). Nulo = demonstração.
+final movimentosBancoProvider = NotifierProvider<MovimentosBancoNotifier, List<Movimento>?>(MovimentosBancoNotifier.new);
+
+class MovimentosBancoNotifier extends Notifier<List<Movimento>?> {
+  @override
+  List<Movimento>? build() => null;
+
+  void substituir(List<Movimento> ms) {
+    state = ms;
+    ref.read(lancamentosProvider.notifier).limpar();
+  }
+}
 
 final motorProvider = Provider<MotorEstoque>((ref) => MotorEstoque(ref.watch(movimentosProvider), ref.watch(cadastrosProvider)));
 
@@ -207,6 +256,7 @@ final kitsProvider = NotifierProvider<KitsNotifier, List<KitServico>>(KitsNotifi
 class KitsNotifier extends Notifier<List<KitServico>> {
   @override
   List<KitServico> build() => kitsDemo;
+  void substituir(List<KitServico> v) => state = v;
 
   KitServico? kit(String codigo) {
     for (final k in state) {
@@ -233,6 +283,7 @@ final enderecosProvider = NotifierProvider<EnderecosNotifier, List<EnderecoItem>
 class EnderecosNotifier extends Notifier<List<EnderecoItem>> {
   @override
   List<EnderecoItem> build() => [for (final e in enderecosDemo.entries) (item: e.key, local: 'ALM', endereco: e.value)];
+  void substituir(List<EnderecoItem> v) => state = v;
 
   /// Põe o item na posição. Cada posição guarda um item só, e o mesmo item
   /// pode ter uma posição em cada local: endereçar na sala de preparo não
@@ -259,6 +310,7 @@ final configuracaoProvider = NotifierProvider<ConfiguracaoNotifier, Configuracao
 class ConfiguracaoNotifier extends Notifier<ConfiguracaoEstoque> {
   @override
   ConfiguracaoEstoque build() => const ConfiguracaoEstoque();
+  void substituir(ConfiguracaoEstoque v) => state = v;
 
   void salvar(ConfiguracaoEstoque c) {
     if (c.servico.trim().isEmpty || c.kit.trim().isEmpty) throw ArgumentError('Os nomes não podem ficar em branco');
@@ -272,6 +324,7 @@ final atendimentosProvider = NotifierProvider<AtendimentosNotifier, List<Atendim
 class AtendimentosNotifier extends Notifier<List<Atendimento>> {
   @override
   List<Atendimento> build() => ref.read(demoEstoqueProvider).atendimentos.reversed.toList();
+  void substituir(List<Atendimento> v) => state = v;
 
   /// Baixa o kit do atendimento no almoxarifado e avisa o Financeiro do custo.
   void baixarKit(String codigo) {
@@ -281,6 +334,7 @@ class AtendimentosNotifier extends Notifier<List<Atendimento>> {
     final motor = ref.read(motorProvider);
     final custo = ms.fold<double>(0, (s, m) => s + m.quantidade * motor.custoMedio(m.item));
     state = [for (final a in state) a.codigo == codigo ? a.copyWith(custoBaixado: custo, etapa: EtapaAtendimento.kitSeparado) : a];
+    ref.read(bancoEstoqueProvider).baixarKit(codigo);
     ref.read(integracaoProvider.notifier).publicar(ConsumoServico(quando: DateTime.now(), quem: ref.read(usuarioProvider)?.nome ?? 'Sistema', servico: codigo, plano: kit.nome, custoTotal: custo));
   }
 
