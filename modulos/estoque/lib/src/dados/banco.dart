@@ -10,6 +10,7 @@
 import 'dart:async';
 
 import 'package:cadastros/cadastros.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nucleo/nucleo.dart';
@@ -76,14 +77,16 @@ class BancoEstoque {
     return carregarSessao();
   }
 
+  /// Login com o Google. Na web, sai para o Google e volta para o app já logado
+  /// (quem retoma a sessão é o [retomar]). No celular, volta pelo link do app.
+  Future<void> entrarComGoogle() async {
+    await _sb.auth.signInWithOAuth(OAuthProvider.google, redirectTo: kIsWeb ? '${Uri.base.origin}/' : 'app.arcsys.gestao://login-callback');
+  }
+
   /// Já havia login salvo? Devolve o funcionário ou nulo.
   Future<({String nome, Cargo cargo})?> retomar() async {
     if (_sb.auth.currentSession == null) return null;
-    try {
-      return await carregarSessao();
-    } catch (_) {
-      return null;
-    }
+    return carregarSessao();
   }
 
   Future<void> sair() async {
@@ -96,8 +99,14 @@ class BancoEstoque {
   Future<({String nome, Cargo cargo})> carregarSessao() async {
     final uid = _sb.auth.currentUser?.id;
     if (uid == null) throw StateError('Faça login para continuar.');
+    // primeiro login (Google ou e-mail): liga ao funcionário cadastrado com o mesmo e-mail
+    await _sb.schema('nucleo').rpc('vincular_login');
     final f = await _sb.schema('nucleo').from('funcionarios').select('cod_funcionario, cod_grupo_empresa, nome, cargos(perfil)').eq('cod_usuario', uid).eq('ativo', true).order('cod_grupo_empresa').limit(1).maybeSingle();
-    if (f == null) throw StateError('Seu login ainda não está ligado a um funcionário. Peça ao administrador.');
+    if (f == null) {
+      final email = _sb.auth.currentUser?.email ?? 'este e-mail';
+      await _sb.auth.signOut();
+      throw StateError('$email não está cadastrado como funcionário. Peça ao administrador para cadastrar você com este e-mail.');
+    }
     grupo = f['cod_grupo_empresa'] as int;
     final perfil = (f['cargos'] as Linha?)?['perfil'] as String? ?? 'operacional';
     ref.read(bancoAtivoProvider.notifier).definir(true);
@@ -160,6 +169,8 @@ class BancoEstoque {
       _tudo('cadastros', 'itens', ordem: 'cod_item'),
       _tudo('estoque', 'locais', ordem: 'cod_local'),
       _tudo('nucleo', 'setores'),
+      _tudo('cadastros', 'fornecedores'),
+      _tudo('cadastros', 'fornecedores_categorias'),
       _tudo('nucleo', 'filiais', ordem: 'cod_filial'),
       _tudo('nucleo', 'empresas', ordem: 'cod_empresa'),
       _tudo('nucleo', 'funcionarios', colunas: 'cod_funcionario, cod_grupo_empresa, cod_empresa, cod_setor, cod_cargo, nome, ativo', ordem: 'nome'),
@@ -176,7 +187,7 @@ class BancoEstoque {
       _tudo('estoque', 'requisicoes_lotes', ordem: 'cod_requisicao_lote'),
       _tudo('estoque', 'requisicoes_historico', ordem: 'cod_requisicao_historico'),
     ]);
-    final [cats, unis, itens, locais, setores, filiais, empresas, funcs, cargos, params, motivos, kits, kitsItens, ends, atends, movs, reqs, reqItens, reqLotes, reqHist] = l;
+    final [cats, unis, itens, locais, setores, forn, fornCats, filiais, empresas, funcs, cargos, params, motivos, kits, kitsItens, ends, atends, movs, reqs, reqItens, reqLotes, reqHist] = l;
 
     _localPorSigla
       ..clear()
@@ -198,7 +209,6 @@ class BancoEstoque {
     final filialNome = {for (final f in filiais) f['cod_filial'] as int: f['descricao'] as String};
 
     // cadastros
-    final atual = ref.read(cadastrosProvider);
     ref.read(cadastrosProvider.notifier).substituir(
       Cadastros(
         categorias: [...categoriaPorCod.values],
@@ -220,7 +230,22 @@ class BancoEstoque {
               ativo: i['ativo'],
             ),
         ],
-        fornecedores: atual.fornecedores,
+        fornecedores: [
+          for (final f in forn)
+            Fornecedor(
+              codigo: '${f['cod_fornecedor']}',
+              razaoSocial: f['razao_social'],
+              nomeFantasia: f['descricao'],
+              cnpj: f['cnpj'],
+              cidade: f['cidade'] ?? '',
+              categorias: {for (final x in fornCats.where((x) => x['cod_fornecedor'] == f['cod_fornecedor'])) ?prefixo[x['cod_categoria']]},
+              prazoEntregaDias: f['prazo_entrega_dias'],
+              pontualidade: 1,
+              contato: f['contato'],
+              telefone: f['whatsapp'],
+              email: f['email'],
+            ),
+        ],
         locais: [
           for (final x in locais.where((x) => x['tipo'] != 'transito'))
             LocalEstoque(codigo: x['sigla'], nome: x['descricao'], tipo: _porNome(TipoLocal.values, x['tipo'], TipoLocal.almoxarifado), corredores: [...(x['corredores'] as List? ?? const []).cast<String>()], niveis: x['niveis'], ativo: x['ativo'], categorias: {for (final c in (x['categorias'] as List? ?? const [])) ?prefixo[c]}),

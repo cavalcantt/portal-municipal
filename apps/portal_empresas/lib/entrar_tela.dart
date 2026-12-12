@@ -36,8 +36,12 @@ class _EntrarComSenhaState extends ConsumerState<_EntrarComSenha> {
   void initState() {
     super.initState();
     Future.microtask(() async {
-      final f = await ref.read(bancoEstoqueProvider).retomar();
-      if (f != null && mounted) ref.read(usuarioProvider.notifier).entrar(usuarioDoBanco(ref, f));
+      try {
+        final f = await ref.read(bancoEstoqueProvider).retomar();
+        if (f != null && mounted) ref.read(usuarioProvider.notifier).entrar(usuarioDoBanco(ref, f));
+      } catch (e) {
+        if (mounted) setState(() => _erro = e is StateError ? e.message : '$e');
+      }
     });
   }
 
@@ -68,6 +72,18 @@ class _EntrarComSenhaState extends ConsumerState<_EntrarComSenha> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        OutlinedButton.icon(
+          onPressed: _carregando
+              ? null
+              : () => ref.read(bancoEstoqueProvider).entrarComGoogle().catchError((Object e) {
+                  if (mounted) setState(() => _erro = '$e');
+                }),
+          icon: const Icon(Icons.account_circle_outlined),
+          label: const Text('Entrar com o Google'),
+        ),
+        const SizedBox(height: Espaco.m),
+        Text('ou com e-mail e senha', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Cores.textoSuave)),
+        const SizedBox(height: Espaco.p),
         TextField(controller: _email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.username], decoration: const InputDecoration(labelText: 'E-mail')),
         const SizedBox(height: Espaco.m),
         TextField(controller: _senha, obscureText: true, autofillHints: const [AutofillHints.password], decoration: const InputDecoration(labelText: 'Senha'), onSubmitted: (_) => _entrar()),
